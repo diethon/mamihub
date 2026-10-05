@@ -151,7 +151,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
           <nav aria-label="Đường dẫn trang" className="mb-4 flex items-center gap-2 text-xs text-secondary"><Link to="/" className="rounded-sm hover:text-action-hover focus-visible:outline-2 focus-visible:outline-primary">Trang chủ</Link><span aria-hidden="true">/</span><span aria-current="page">Cho tặng 0đ</span></nav>
           <header className="mb-5 flex min-h-[200px] flex-wrap items-center justify-between gap-5 rounded-3xl bg-surface-container-low px-5 py-6 md:px-8 md:py-7">
             <div className="max-w-2xl">
-              <h1 className="flex items-center gap-2 text-sm font-semibold text-primary"><Gift size={18} aria-hidden="true" />Cho tặng 0đ</h1>
+              <h1 className="flex items-center gap-2 text-sm font-semibold text-action-hover"><Gift size={18} aria-hidden="true" />Cho tặng 0đ</h1>
               <p className="mt-2 font-display text-[28px] font-semibold leading-tight text-on-surface md:text-[34px]">Đồ còn tốt, mình trao lại nhau.</p>
               <p className="mt-3 text-sm leading-6 text-secondary">Những món đồ được cộng đồng Mamihub chia sẻ lại hoàn toàn miễn phí.</p>
               <p className="mt-1 text-[13px] leading-6 text-secondary">Món đồ cũ của mẹ có thể hữu ích cho một gia đình khác.</p>

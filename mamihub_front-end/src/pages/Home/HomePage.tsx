@@ -74,11 +74,11 @@ export function HomePage() {
             data={mockHomeFlashDealsData}
             flashDeals={flashDeals}
           />
+          <HomeGiveawayPreview products={giveawayPreview} />
           <HomeProductFeed
             data={mockHomeProductFeedData}
             homeProducts={homeProducts}
           />
-          <HomeGiveawayPreview products={giveawayPreview} />
           <HomeCommunityGuarantee />
           {testimonials.length > 0 && <HomeTestimonials testimonials={testimonials} />}
         </div>
