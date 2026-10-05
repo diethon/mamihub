@@ -7,7 +7,6 @@
 .explore-filter-group[open] > summary svg { transform: rotate(180deg); }
 .explore-sidebar { display: none; }
 body:has(.explore-page) .mamihub-search input { background: var(--palette-white); border-color: var(--palette-brand-light); box-shadow: 0 0 0 3px var(--palette-soft); }
-body:has(.explore-page:not(.giveaway-page)) .mamihub-header nav > a[href="/products"] { color: var(--palette-brand-strong); border-bottom-color: var(--palette-brand); font-weight: 600; }
 .explore-page a:focus-visible { outline-color: var(--palette-brand-strong); }
 .explore-page + footer { margin-top: 0; }
 @media (min-width: 420px) { .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -17,4 +16,3 @@ body:has(.explore-page:not(.giveaway-page)) .mamihub-header nav > a[href="/produ
   .explore-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 1400px) { .explore-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
-@media (max-width: 767px) { body:has(.explore-page) .mamihub-header nav { gap: 16px; font-size: 13px; } }
