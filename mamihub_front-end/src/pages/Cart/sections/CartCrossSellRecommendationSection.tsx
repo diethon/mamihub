@@ -2,6 +2,7 @@ import type { CartCrossSellRecommendationSectionData } from "../../../types/scre
 import type { RecommendedProductCardData } from "../../../types/cards";
 import { Icon } from "../../../components/common/Icon";
 import { RecommendedProductCard } from "../../../components/product/RecommendedProductCard";
+import { Link } from 'react-router';
 export function CartCrossSellRecommendationSection({
   data,
   cartRecommendations,
@@ -9,32 +10,31 @@ export function CartCrossSellRecommendationSection({
   data: CartCrossSellRecommendationSectionData;
   cartRecommendations: RecommendedProductCardData[];
 }) {
+  if (!cartRecommendations.length) return null;
   return (
-    <div className="pt-space-lg stitch-space-y-space-md">
+    <section aria-labelledby="cart-recommendation-heading" className="pt-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-headline-md text-headline-md text-on-surface font-bold">
+          <h2 id="cart-recommendation-heading" className="text-xl text-on-surface font-semibold">
             {"Khám phá thêm sản phẩm"}
           </h2>
-          <p className="font-body-sm text-body-sm text-secondary">
+          <p className="mt-1 text-sm leading-5 text-secondary">
             {data.nearbyAreaDescription}
           </p>
         </div>
-        <a
+        <Link
           className="font-label-md text-label-md text-primary hover:underline flex items-center gap-1 font-semibold"
-          href="#"
-          data-demo-action="navigate"
-          data-demo-id={"/products"}
+          to="/products"
         >
           {" Xem tất cả "}
           <Icon name="chevron_right" className="text-[16px]" />
-        </a>
+        </Link>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-space-md">
+      <div className="cart-recommendations">
         {cartRecommendations.map((data) => (
           <RecommendedProductCard key={data.id} data={data} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

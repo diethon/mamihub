@@ -14,6 +14,10 @@ import { Link } from "react-router";
 import { CartLeftColumn } from "./sections/CartLeftColumn";
 import { CartRightColumn } from "./sections/CartRightColumn";
 import { CartCrossSellRecommendationSection } from "./sections/CartCrossSellRecommendationSection";
+import { EmptyState } from '../../components/common/EmptyState';
+import { Button } from '../../components/ui/button';
+import { ShoppingBag } from 'lucide-react';
+import './CartPage.css';
 export function CartPage() {
   const { state, account, mode, catalog } = useDemo();
   const cardContext = (id: string) =>
@@ -35,16 +39,16 @@ export function CartPage() {
   const cartRecommendations = (mode === 'api' ? catalog?.productIds ?? [] : cartRecommendationsIds)
     .filter(
       (id) =>
-        state.products.find((product) => product.id === id)?.status ===
-        "ACTIVE",
+        state.products.some((product) => product.id === id && product.status === 'ACTIVE' && product.listingType === 'SALE'),
     )
+    .slice(0, items.length ? 8 : 4)
     .map((id) => toRecommendedProductCard(cardContext(id)));
   return (
-    <main className="w-full pt-28 bg-surface">
+    <main className="cart-page w-full pt-28 bg-surface">
       <div className="flex flex-col w-full">
-        <div className="max-w-[1320px] w-full mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6">
+        <div className="max-w-[1320px] w-full mx-auto px-4 md:px-6 pt-6 md:pt-8 pb-16 md:pb-20 space-y-6">
           <div className="flex flex-col gap-space-xs">
-            <nav className="flex items-center gap-2 font-label-sm text-label-sm text-secondary">
+            <nav aria-label="Đường dẫn giỏ hàng" className="flex flex-wrap items-center gap-2 text-[13px] text-secondary">
               <Link
                 className="hover:text-primary transition-colors flex items-center gap-1"
                 to="/"
@@ -60,7 +64,7 @@ export function CartPage() {
             <div className="bg-secondary-container/50 rounded-xl px-4 py-2.5 flex items-center justify-between text-on-surface">
               <div className="flex items-center gap-2.5">
                 <Icon name="local_shipping" className="text-primary" />
-                <p className="font-body-sm text-body-sm text-on-surface">
+                <p className="text-[13px] leading-5 text-secondary">
                   <span className="font-bold text-primary">
                     {mode === 'api' ? 'Phí vận chuyển được tính lại bởi hệ thống' : 'Mẹ đang được hỗ trợ Freeship kết hợp'}
                   </span>
@@ -77,7 +81,7 @@ export function CartPage() {
           </div>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pb-1">
             <div>
-              <h1 className="font-display text-3xl md:text-4xl text-on-surface font-bold flex items-center gap-3">
+              <h1 className="text-[28px] md:text-[32px] text-on-surface font-bold flex flex-wrap items-center gap-3">
                 {" Giỏ hàng của mẹ "}
                 <span className="font-label-md text-label-md px-3 py-1 bg-secondary-fixed text-primary rounded-full font-bold">
                   {data.readyItems}
@@ -104,12 +108,12 @@ export function CartPage() {
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+          {items.length ? <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             <CartLeftColumn items={items} />
             <CartRightColumn data={rightColumn} />
-          </div>
+          </div> : <EmptyState icon={ShoppingBag} title="Giỏ hàng của mẹ đang trống" description="Khám phá những món đồ phù hợp cho mẹ và bé."><Button asChild className="rounded-xl"><Link to="/products">Khám phá sản phẩm</Link></Button></EmptyState>}
           <CartCrossSellRecommendationSection
-            data={{ ...mockCartCrossSellRecommendationSectionData, nearbyAreaDescription: 'Những món đồ đang hiển thị trên Mamihub.' }}
+            data={{ ...mockCartCrossSellRecommendationSectionData, nearbyAreaDescription: 'Những món đồ đang bán trên Mamihub' }}
             cartRecommendations={cartRecommendations}
           />
         </div>

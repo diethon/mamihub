@@ -1,0 +1,11 @@
+.cart-page :is(a, button, input):focus-visible { outline: 2px solid var(--palette-brand-strong); outline-offset: 3px; }
+.cart-page input[type="checkbox"] { accent-color: var(--palette-brand); }
+.cart-summary dd.font-display { font-family: var(--font-ui); font-size: 22px; }
+.cart-recommendations { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.cart-page + footer { margin-top: 0; }
+@media (min-width: 420px) { .cart-recommendations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .cart-recommendations { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .cart-recommendations { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cart-summary { position: sticky; top: 144px; max-height: calc(100dvh - 160px); overflow-y: auto; scrollbar-width: thin; }
+}
