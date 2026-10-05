@@ -1,0 +1,338 @@
+[
+  {
+    "productId": "catalog-antilop",
+    "sourcePage": "https://www.ikea.com/gb/en/p/antilop-highchair-with-tray-white-white-s79597515/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/antilop-highchair-with-tray-white-white__1416405_pe975540_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-antilop/1.jpg",
+    "bytes": 18643,
+    "retrievedAt": "2026-10-04T16:27:57.622Z"
+  },
+  {
+    "productId": "catalog-antilop",
+    "sourcePage": "https://www.ikea.com/gb/en/p/antilop-highchair-with-tray-white-white-s79597515/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/antilop-highchair-with-tray-white-white__1417287_pe976001_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-antilop/2.jpg",
+    "bytes": 87500,
+    "retrievedAt": "2026-10-04T16:27:57.686Z"
+  },
+  {
+    "productId": "catalog-antilop",
+    "sourcePage": "https://www.ikea.com/gb/en/p/antilop-highchair-with-tray-white-white-s79597515/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/antilop-highchair-with-tray-white-white__1417298_pe976009_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-antilop/3.jpg",
+    "bytes": 128160,
+    "retrievedAt": "2026-10-04T16:27:57.758Z"
+  },
+  {
+    "productId": "catalog-antilop",
+    "sourcePage": "https://www.ikea.com/gb/en/p/antilop-highchair-with-tray-white-white-s79597515/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/antilop-highchair-with-tray-white-white__1417273_pe975992_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-antilop/4.jpg",
+    "bytes": 79094,
+    "retrievedAt": "2026-10-04T16:27:57.814Z"
+  },
+  {
+    "productId": "catalog-antilop",
+    "sourcePage": "https://www.ikea.com/gb/en/p/antilop-highchair-with-tray-white-white-s79597515/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/antilop-highchair-with-tray-white-white__1417304_pe976014_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-antilop/5.jpg",
+    "bytes": 144549,
+    "retrievedAt": "2026-10-04T16:27:58.057Z"
+  },
+  {
+    "productId": "catalog-sniglar-cot",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-cot-beech-30248537/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-cot-beech__0637930_pe698615_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-cot/1.jpg",
+    "bytes": 66951,
+    "retrievedAt": "2026-10-04T16:28:01.513Z"
+  },
+  {
+    "productId": "catalog-sniglar-cot",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-cot-beech-30248537/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-cot-beech__1191088_pe900454_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-cot/2.jpg",
+    "bytes": 86907,
+    "retrievedAt": "2026-10-04T16:28:01.574Z"
+  },
+  {
+    "productId": "catalog-sniglar-cot",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-cot-beech-30248537/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-cot-beech__1508872_pe1009609_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-cot/3.jpg",
+    "bytes": 100463,
+    "retrievedAt": "2026-10-04T16:28:01.896Z"
+  },
+  {
+    "productId": "catalog-sniglar-cot",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-cot-beech-30248537/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-cot-beech__1474957_pe998315_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-cot/4.jpg",
+    "bytes": 100020,
+    "retrievedAt": "2026-10-04T16:28:02.110Z"
+  },
+  {
+    "productId": "catalog-fabler-bear",
+    "sourcePage": "https://www.ikea.com/gb/en/p/fabler-bjoern-soft-toy-beige-00141401/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/fabler-bjoern-soft-toy-beige__0710165_pe727396_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-fabler-bear/1.jpg",
+    "bytes": 85523,
+    "retrievedAt": "2026-10-04T16:28:03.559Z"
+  },
+  {
+    "productId": "catalog-fabler-bear",
+    "sourcePage": "https://www.ikea.com/gb/en/p/fabler-bjoern-soft-toy-beige-00141401/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/fabler-bjoern-soft-toy-beige__1208910_pe908905_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-fabler-bear/2.jpg",
+    "bytes": 205350,
+    "retrievedAt": "2026-10-04T16:28:03.854Z"
+  },
+  {
+    "productId": "catalog-fabler-bear",
+    "sourcePage": "https://www.ikea.com/gb/en/p/fabler-bjoern-soft-toy-beige-00141401/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/fabler-bjoern-soft-toy-beige__1208876_pe908870_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-fabler-bear/3.jpg",
+    "bytes": 94820,
+    "retrievedAt": "2026-10-04T16:28:04.506Z"
+  },
+  {
+    "productId": "catalog-fabler-bear",
+    "sourcePage": "https://www.ikea.com/gb/en/p/fabler-bjoern-soft-toy-beige-00141401/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/fabler-bjoern-soft-toy-beige__1208796_pe908823_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-fabler-bear/4.jpg",
+    "bytes": 97691,
+    "retrievedAt": "2026-10-04T16:28:04.902Z"
+  },
+  {
+    "productId": "catalog-fabler-bear",
+    "sourcePage": "https://www.ikea.com/gb/en/p/fabler-bjoern-soft-toy-beige-00141401/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/fabler-bjoern-soft-toy-beige__1208897_pe908891_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-fabler-bear/5.jpg",
+    "bytes": 120868,
+    "retrievedAt": "2026-10-04T16:28:05.571Z"
+  },
+  {
+    "productId": "catalog-uppsta-cups",
+    "sourcePage": "https://www.ikea.com/gb/en/p/uppsta-building-beakers-multicolour-70513884/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/uppsta-building-beakers-multicolour__1041615_pe841100_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-uppsta-cups/1.jpg",
+    "bytes": 24267,
+    "retrievedAt": "2026-10-04T16:28:07.025Z"
+  },
+  {
+    "productId": "catalog-uppsta-cups",
+    "sourcePage": "https://www.ikea.com/gb/en/p/uppsta-building-beakers-multicolour-70513884/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/uppsta-building-beakers-multicolour__1052307_pe846050_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-uppsta-cups/2.jpg",
+    "bytes": 50257,
+    "retrievedAt": "2026-10-04T16:28:07.297Z"
+  },
+  {
+    "productId": "catalog-uppsta-cups",
+    "sourcePage": "https://www.ikea.com/gb/en/p/uppsta-building-beakers-multicolour-70513884/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/uppsta-building-beakers-multicolour__1046216_pe842897_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-uppsta-cups/3.jpg",
+    "bytes": 102890,
+    "retrievedAt": "2026-10-04T16:28:07.501Z"
+  },
+  {
+    "productId": "catalog-uppsta-cups",
+    "sourcePage": "https://www.ikea.com/gb/en/p/uppsta-building-beakers-multicolour-70513884/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/uppsta-building-beakers-multicolour__1044888_pe842325_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-uppsta-cups/4.jpg",
+    "bytes": 53985,
+    "retrievedAt": "2026-10-04T16:28:07.713Z"
+  },
+  {
+    "productId": "catalog-uppsta-cups",
+    "sourcePage": "https://www.ikea.com/gb/en/p/uppsta-building-beakers-multicolour-70513884/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/uppsta-building-beakers-multicolour__1234702_pe051287_p.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-uppsta-cups/5.jpg",
+    "bytes": 96516,
+    "retrievedAt": "2026-10-04T16:28:08.557Z"
+  },
+  {
+    "productId": "catalog-laettsam-bath",
+    "sourcePage": "https://www.ikea.com/gb/en/p/laettsam-baby-bath-white-turquoise-10591573/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/laettsam-baby-bath-white-turquoise__1383243_pe962505_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-laettsam-bath/1.jpg",
+    "bytes": 16865,
+    "retrievedAt": "2026-10-04T16:28:11.092Z"
+  },
+  {
+    "productId": "catalog-laettsam-bath",
+    "sourcePage": "https://www.ikea.com/gb/en/p/laettsam-baby-bath-white-turquoise-10591573/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/laettsam-baby-bath-white-turquoise__1406287_pe970801_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-laettsam-bath/2.jpg",
+    "bytes": 97034,
+    "retrievedAt": "2026-10-04T16:28:11.307Z"
+  },
+  {
+    "productId": "catalog-laettsam-bath",
+    "sourcePage": "https://www.ikea.com/gb/en/p/laettsam-baby-bath-white-turquoise-10591573/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/laettsam-baby-bath-white-turquoise__1406290_pe970804_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-laettsam-bath/3.jpg",
+    "bytes": 142156,
+    "retrievedAt": "2026-10-04T16:28:11.550Z"
+  },
+  {
+    "productId": "catalog-laettsam-bath",
+    "sourcePage": "https://www.ikea.com/gb/en/p/laettsam-baby-bath-white-turquoise-10591573/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/laettsam-baby-bath-white-turquoise__1406291_pe970805_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-laettsam-bath/4.jpg",
+    "bytes": 93750,
+    "retrievedAt": "2026-10-04T16:28:11.716Z"
+  },
+  {
+    "productId": "catalog-laettsam-bath",
+    "sourcePage": "https://www.ikea.com/gb/en/p/laettsam-baby-bath-white-turquoise-10591573/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/laettsam-baby-bath-white-turquoise__1418362_pe976544_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-laettsam-bath/5.jpg",
+    "bytes": 29794,
+    "retrievedAt": "2026-10-04T16:28:11.913Z"
+  },
+  {
+    "productId": "catalog-len-towel",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-baby-towel-with-hood-beige-bunny-shaped-00625111/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-baby-towel-with-hood-beige-bunny-shaped__1489497_pe1003832_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-towel/1.jpg",
+    "bytes": 111169,
+    "retrievedAt": "2026-10-04T16:28:13.463Z"
+  },
+  {
+    "productId": "catalog-len-towel",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-baby-towel-with-hood-beige-bunny-shaped-00625111/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-baby-towel-with-hood-beige-bunny-shaped__1517020_pe1012075_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-towel/2.jpg",
+    "bytes": 208910,
+    "retrievedAt": "2026-10-04T16:28:15.526Z"
+  },
+  {
+    "productId": "catalog-len-towel",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-baby-towel-with-hood-beige-bunny-shaped-00625111/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-baby-towel-with-hood-beige-bunny-shaped__1562554_ph209737_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-towel/3.jpg",
+    "bytes": 87052,
+    "retrievedAt": "2026-10-04T16:28:16.383Z"
+  },
+  {
+    "productId": "catalog-len-towel",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-baby-towel-with-hood-beige-bunny-shaped-00625111/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-baby-towel-with-hood-beige-bunny-shaped__1517022_pe1012076_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-towel/4.jpg",
+    "bytes": 152742,
+    "retrievedAt": "2026-10-04T16:28:16.788Z"
+  },
+  {
+    "productId": "catalog-len-towel",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-baby-towel-with-hood-beige-bunny-shaped-00625111/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-baby-towel-with-hood-beige-bunny-shaped__1517021_pe1012077_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-towel/5.jpg",
+    "bytes": 116261,
+    "retrievedAt": "2026-10-04T16:28:17.003Z"
+  },
+  {
+    "productId": "catalog-len-blanket",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-blanket-white-beige-dot-pattern-muslin-90625098/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-blanket-white-beige-dot-pattern-muslin__1503086_pe1007773_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-blanket/1.jpg",
+    "bytes": 158896,
+    "retrievedAt": "2026-10-04T16:28:18.271Z"
+  },
+  {
+    "productId": "catalog-len-blanket",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-blanket-white-beige-dot-pattern-muslin-90625098/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-blanket-white-beige-dot-pattern-muslin__1516843_pe1011982_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-blanket/2.jpg",
+    "bytes": 165783,
+    "retrievedAt": "2026-10-04T16:28:18.529Z"
+  },
+  {
+    "productId": "catalog-len-blanket",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-blanket-white-beige-dot-pattern-muslin-90625098/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-blanket-white-beige-dot-pattern-muslin__1516844_pe1011984_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-blanket/3.jpg",
+    "bytes": 65150,
+    "retrievedAt": "2026-10-04T16:28:18.703Z"
+  },
+  {
+    "productId": "catalog-len-blanket",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-blanket-white-beige-dot-pattern-muslin-90625098/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-blanket-white-beige-dot-pattern-muslin__1516845_pe1011983_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-blanket/4.jpg",
+    "bytes": 53708,
+    "retrievedAt": "2026-10-04T16:28:18.954Z"
+  },
+  {
+    "productId": "catalog-len-blanket",
+    "sourcePage": "https://www.ikea.com/gb/en/p/len-blanket-white-beige-dot-pattern-muslin-90625098/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/len-blanket-white-beige-dot-pattern-muslin__1562550_ph209724_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-len-blanket/5.jpg",
+    "bytes": 60295,
+    "retrievedAt": "2026-10-04T16:28:19.221Z"
+  },
+  {
+    "productId": "catalog-sniglar-changing",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-changing-table-beech-white-20045205/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-changing-table-beech-white__0627299_pe693283_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-changing/1.jpg",
+    "bytes": 33075,
+    "retrievedAt": "2026-10-04T16:28:21.322Z"
+  },
+  {
+    "productId": "catalog-sniglar-changing",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-changing-table-beech-white-20045205/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-changing-table-beech-white__1191088_pe900454_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-changing/2.jpg",
+    "bytes": 86907,
+    "retrievedAt": "2026-10-04T16:28:21.376Z"
+  },
+  {
+    "productId": "catalog-sniglar-changing",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-changing-table-beech-white-20045205/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-changing-table-beech-white__0948638_ph157791_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-changing/3.jpg",
+    "bytes": 139580,
+    "retrievedAt": "2026-10-04T16:28:21.523Z"
+  },
+  {
+    "productId": "catalog-sniglar-changing",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-changing-table-beech-white-20045205/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-changing-table-beech-white__0874168_pe611038_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-changing/4.jpg",
+    "bytes": 64675,
+    "retrievedAt": "2026-10-04T16:28:21.724Z"
+  },
+  {
+    "productId": "catalog-sniglar-changing",
+    "sourcePage": "https://www.ikea.com/gb/en/p/sniglar-changing-table-beech-white-20045205/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/sniglar-changing-table-beech-white__0743727_ph157789_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-sniglar-changing/5.jpg",
+    "bytes": 92430,
+    "retrievedAt": "2026-10-04T16:28:21.915Z"
+  },
+  {
+    "productId": "catalog-vaedra-mat",
+    "sourcePage": "https://www.ikea.com/gb/en/p/vaedra-babycare-mat-80226137/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/vaedra-babycare-mat__0606116_pe682034_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-vaedra-mat/1.jpg",
+    "bytes": 12525,
+    "retrievedAt": "2026-10-04T16:28:23.528Z"
+  },
+  {
+    "productId": "catalog-vaedra-mat",
+    "sourcePage": "https://www.ikea.com/gb/en/p/vaedra-babycare-mat-80226137/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/vaedra-babycare-mat__0873644_pe632003_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-vaedra-mat/2.jpg",
+    "bytes": 50417,
+    "retrievedAt": "2026-10-04T16:28:23.713Z"
+  },
+  {
+    "productId": "catalog-vaedra-mat",
+    "sourcePage": "https://www.ikea.com/gb/en/p/vaedra-babycare-mat-80226137/",
+    "imageUrl": "https://www.ikea.com/gb/en/images/products/vaedra-babycare-mat__0873651_pe633862_s5.jpg?f=xl",
+    "localPath": "/assets/catalog/catalog-vaedra-mat/3.jpg",
+    "bytes": 18499,
+    "retrievedAt": "2026-10-04T16:28:23.883Z"
+  }
+]

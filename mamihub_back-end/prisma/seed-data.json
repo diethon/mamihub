@@ -1,0 +1,299 @@
+{
+  "categories": [
+    {
+      "id": "category-sua-va-dinh-duong",
+      "name": "Sữa & dinh dưỡng",
+      "slug": "sua-va-dinh-duong",
+      "listingCount": 1400
+    },
+    {
+      "id": "category-bim-va-ve-sinh",
+      "name": "Bỉm & vệ sinh",
+      "slug": "bim-va-ve-sinh",
+      "listingCount": 920
+    },
+    {
+      "id": "category-quan-ao-be",
+      "name": "Quần áo bé",
+      "slug": "quan-ao-be",
+      "listingCount": 3800
+    },
+    {
+      "id": "category-do-choi",
+      "name": "Đồ chơi",
+      "slug": "do-choi",
+      "listingCount": 2100
+    },
+    {
+      "id": "category-xe-day",
+      "name": "Xe đẩy",
+      "slug": "xe-day",
+      "listingCount": 650
+    },
+    {
+      "id": "category-ghe-an",
+      "name": "Ghế ăn",
+      "slug": "ghe-an",
+      "listingCount": 430
+    },
+    {
+      "id": "category-do-so-sinh",
+      "name": "Đồ sơ sinh",
+      "slug": "do-so-sinh",
+      "listingCount": 1900
+    },
+    {
+      "id": "category-do-dung-me",
+      "name": "Đồ dùng cho mẹ",
+      "slug": "do-dung-me",
+      "listingCount": 880
+    },
+    {
+      "id": "category-cham-soc-suc-khoe",
+      "name": "Chăm sóc sức khỏe",
+      "slug": "cham-soc-suc-khoe",
+      "listingCount": 720
+    },
+    {
+      "id": "category-thiet-bi-cho-be",
+      "name": "Thiết bị cho bé",
+      "slug": "thiet-bi-cho-be",
+      "listingCount": 510
+    }
+  ],
+  "products": [
+    {
+      "id": "product-001",
+      "slug": "product-001",
+      "name": " Xe đẩy du lịch gấp gọn siêu nhẹ Aprica ",
+      "price": 850000,
+      "originalPrice": 1450000,
+      "images": [
+        "/assets/images/f4f29f8acd4774d3.jpg"
+      ],
+      "imageAlt": "High quality studio shot of a modern pastel baby stroller in blush pink and warm beige tones with clean minimalist background, pristine condition for infant gear.",
+      "imageDescription": "High quality studio shot of a modern pastel baby stroller in blush pink and warm beige tones with clean minimalist background, pristine condition for infant gear.",
+      "categoryId": "category-xe-day",
+      "sellerId": "user-003",
+      "condition": "LIKE_NEW",
+      "conditionDescription": "Như mới",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "Hà Nội",
+      "createdAt": "2026-10-02T07:15:00.000Z"
+    },
+    {
+      "id": "product-002",
+      "slug": "product-002",
+      "name": " Máy hâm sữa và tiệt trùng đa năng MamaLove ",
+      "price": 380000,
+      "originalPrice": 550000,
+      "images": [
+        "/assets/images/8159204255fefcc9.jpg"
+      ],
+      "imageAlt": "Product photograph of a compact modern baby bottle warmer and sterilizer machine in soft blush pink and white plastic on a clean kitchen wooden countertop.",
+      "imageDescription": "Product photograph of a compact modern baby bottle warmer and sterilizer machine in soft blush pink and white plastic on a clean kitchen wooden countertop.",
+      "categoryId": "category-thiet-bi-cho-be",
+      "sellerId": "user-004",
+      "condition": "NEW",
+      "conditionDescription": "Mới 100%",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "TP. HCM",
+      "createdAt": "2026-10-02T06:59:59.000Z"
+    },
+    {
+      "id": "product-003",
+      "slug": "product-003",
+      "name": " Bộ quần áo cotton cho bé gái hình gấu ",
+      "price": 120000,
+      "originalPrice": 180000,
+      "images": [
+        "/assets/images/82489d00b573f99f.jpg"
+      ],
+      "imageAlt": "Neatly folded organic cotton baby clothes set and matching bib with cute bear prints on soft beige linen fabric in warm bright lighting.",
+      "imageDescription": "Neatly folded organic cotton baby clothes set and matching bib with cute bear prints on soft beige linen fabric in warm bright lighting.",
+      "categoryId": "category-quan-ao-be",
+      "sellerId": "user-005",
+      "condition": "GOOD",
+      "conditionDescription": "Tốt 95%",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "Đà Nẵng",
+      "createdAt": "2026-10-02T05:59:58.000Z"
+    },
+    {
+      "id": "product-004",
+      "slug": "product-004",
+      "name": "Ghế ăn dặm cao cấp Hanbei gấp gọn",
+      "price": 420000,
+      "originalPrice": 690000,
+      "images": [
+        "/assets/images/e151a53371041bf5.jpg"
+      ],
+      "imageAlt": "Scandinavian style high chair for baby feeding made of light beech wood and soft pink cushion in a sunlit dining room.",
+      "imageDescription": "Scandinavian style high chair for baby feeding made of light beech wood and soft pink cushion in a sunlit dining room.",
+      "categoryId": "category-ghe-an",
+      "sellerId": "user-006",
+      "condition": "LIKE_NEW",
+      "conditionDescription": "Như mới",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "Cầu Giấy",
+      "createdAt": "2026-10-02T07:44:57.000Z"
+    },
+    {
+      "id": "product-005",
+      "slug": "product-005",
+      "name": "Địu ngồi 4 tư thế Ergobaby Omni 360 Cool Air",
+      "price": 1250000,
+      "originalPrice": 2800000,
+      "images": [
+        "/assets/images/18b483319b4f2494.jpg"
+      ],
+      "imageAlt": "Ergonomic baby carrier in soft rose pastel fabric laid flat on a clean textured cream background.",
+      "imageDescription": "Ergonomic baby carrier in soft rose pastel fabric laid flat on a clean textured cream background.",
+      "categoryId": "category-do-dung-me",
+      "sellerId": "user-007",
+      "condition": "LIKE_NEW",
+      "conditionDescription": "Mới 99%",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "Q.3, HCM",
+      "createdAt": "2026-10-02T06:59:56.000Z"
+    },
+    {
+      "id": "product-006",
+      "slug": "product-006",
+      "name": "Bộ đồ chơi gỗ giáo dục Montessori cho bé 1 tuổi",
+      "price": 190000,
+      "originalPrice": 350000,
+      "images": [
+        "/assets/images/c606e7f8f1e3f787.jpg"
+      ],
+      "imageAlt": "Wooden educational Montessori baby toys including shape sorter and pastel rings laid out neatly on warm wooden table.",
+      "imageDescription": "Wooden educational Montessori baby toys including shape sorter and pastel rings laid out neatly on warm wooden table.",
+      "categoryId": "category-do-choi",
+      "sellerId": "user-008",
+      "condition": "GOOD",
+      "conditionDescription": "Tốt 95%",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "Bình Thạnh",
+      "createdAt": "2026-10-02T05:59:55.000Z"
+    },
+    {
+      "id": "product-007",
+      "slug": "product-007",
+      "name": "Nôi cũi gỗ sồi đa năng tặng kèm đệm & ga",
+      "price": 1600000,
+      "originalPrice": 2400000,
+      "images": [
+        "/assets/images/a7b4228a36eba139.jpg"
+      ],
+      "imageAlt": "Natural wood baby crib nursery bed with soft pastel pink bumper bedding in a bright airy bedroom.",
+      "imageDescription": "Natural wood baby crib nursery bed with soft pastel pink bumper bedding in a bright airy bedroom.",
+      "categoryId": "category-do-so-sinh",
+      "sellerId": "user-009",
+      "condition": "NEW",
+      "conditionDescription": "Mới 100%",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "Đống Đa",
+      "createdAt": "2026-10-02T04:59:54.000Z"
+    },
+    {
+      "id": "product-008",
+      "slug": "product-008",
+      "name": "Xe đẩy em bé Aprica Karoon Air siêu nhẹ 3.9kg bản hồng phấn pastel",
+      "price": 1450000,
+      "originalPrice": 3800000,
+      "images": [
+        "/assets/images/0fee446a7db8d082.jpg"
+      ],
+      "imageAlt": "Xe đẩy gấp gọn cao cấp cho bé",
+      "categoryId": "category-xe-day",
+      "sellerId": "user-010",
+      "condition": "LIKE_NEW",
+      "conditionDescription": "Như mới 98%",
+      "status": "ACTIVE",
+      "listingType": "SALE",
+      "location": "Hà Nội",
+      "distanceKm": 1.8,
+      "createdAt": "2026-10-02T07:59:53.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "user-003",
+      "name": "Thu Trang (Mẹ Bắp)",
+      "role": "USER",
+      "avatar": "/assets/images/4a388c8702bc67f0.jpg",
+      "avatarAlt": "Close up portrait photo of a warm friendly Vietnamese mother smiling gently, soft natural lighting.",
+      "location": "Hà Nội",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    },
+    {
+      "id": "user-004",
+      "name": "Nguyễn Thị Mai",
+      "role": "USER",
+      "avatar": "/assets/images/362fec2a4c7dea7b.jpg",
+      "avatarAlt": "Friendly young Asian mother posing with soft natural makeup, pastel warm tones.",
+      "location": "TP. HCM",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    },
+    {
+      "id": "user-005",
+      "name": "Hải Yến",
+      "role": "USER",
+      "avatar": "/assets/images/02a56de1ea6ef36a.jpg",
+      "avatarAlt": "Portrait of an energetic cheerful Vietnamese mom in a cosy knit sweater, smiling warmly.",
+      "location": "Đà Nẵng",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    },
+    {
+      "id": "user-006",
+      "name": "Mẹ Sam",
+      "role": "USER",
+      "avatar": "/assets/images/324b0344c60a77b4.jpg",
+      "avatarAlt": "Profile avatar portrait of smiling Vietnamese mother with kind eyes.",
+      "location": "Cầu Giấy",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    },
+    {
+      "id": "user-007",
+      "name": "Trâm Anh",
+      "role": "USER",
+      "avatar": "/assets/images/65e5a06b92d1d57e.jpg",
+      "avatarAlt": "Vietnamese mother avatar smiling in soft studio light.",
+      "location": "Q.3, HCM",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    },
+    {
+      "id": "user-008",
+      "name": "Mẹ Minh Khoi",
+      "role": "USER",
+      "avatar": "/assets/images/0ed35e1765157cbf.jpg",
+      "avatarAlt": "Portrait photo of a young mom wearing glasses and smiling cheerfully.",
+      "location": "Bình Thạnh",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    },
+    {
+      "id": "user-009",
+      "name": "Linh Chi",
+      "role": "USER",
+      "avatar": "/assets/images/555c32ea4b7e8533.jpg",
+      "avatarAlt": "Portrait photo of a friendly Vietnamese mother wearing home clothes.",
+      "location": "Đống Đa",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    },
+    {
+      "id": "user-010",
+      "name": "Mẹ Thảo Vy",
+      "role": "USER",
+      "avatar": "/assets/images/b3ad457c3372293b.jpg",
+      "avatarAlt": "Mẹ Thảo Vy",
+      "joinedAt": "2024-08-15T08:00:00+07:00"
+    }
+  ]
+}

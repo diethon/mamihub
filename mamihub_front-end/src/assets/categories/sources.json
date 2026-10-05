@@ -1,0 +1,112 @@
+[
+  {
+    "file": "diaper.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 11316,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "healthcare.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 11152,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "toys.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 11126,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "mom.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 11520,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "newborn.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 15524,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "high-chair.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 12086,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "clothes.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 25174,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "nutrition.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 9386,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "baby-device.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 10570,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  },
+  {
+    "file": "stroller.webp",
+    "source": "Custom AI-generated MamiHub category render",
+    "generator": "Built-in image_gen",
+    "styleReference": "diaper render from this set",
+    "promptFile": "prompts.json",
+    "width": 512,
+    "height": 512,
+    "bytes": 19576,
+    "changes": "Resize square source to 512x512 and encode WebP quality 88; no cropping"
+  }
+]

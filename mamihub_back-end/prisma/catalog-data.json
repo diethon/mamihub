@@ -1,0 +1,163 @@
+{
+  "products": [
+    {
+      "id": "catalog-antilop",
+      "slug": "ghe-an-dam-ikea-antilop-trang",
+      "name": "Ghế ăn dặm IKEA ANTILOP màu trắng",
+      "categoryId": "category-ghe-an",
+      "price": 450000,
+      "condition": "NEW",
+      "description": "Ghế ăn dặm màu trắng với khay ăn và dây đai. Kiểu dáng đơn giản, dễ phối với bàn ăn gia đình; mặt khay thuận tiện lau chùi sau bữa ăn. Gallery gồm ảnh tổng thể và các góc chi tiết của ghế.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/antilop-highchair-with-tray-white-white-s79597515/",
+      "imageStem": "antilop-highchair-with-tray-white-white",
+      "images": [
+        "/assets/catalog/catalog-antilop/1.jpg",
+        "/assets/catalog/catalog-antilop/2.jpg",
+        "/assets/catalog/catalog-antilop/3.jpg",
+        "/assets/catalog/catalog-antilop/4.jpg",
+        "/assets/catalog/catalog-antilop/5.jpg"
+      ]
+    },
+    {
+      "id": "catalog-sniglar-cot",
+      "slug": "cui-go-ikea-sniglar-60x120",
+      "name": "Cũi gỗ IKEA SNIGLAR 60 × 120 cm",
+      "categoryId": "category-do-so-sinh",
+      "price": 1850000,
+      "condition": "NEW",
+      "description": "Cũi gỗ dẻ gai có tông màu tự nhiên, phù hợp phòng ngủ sáng và tối giản. Đáy cũi điều chỉnh được hai độ cao. Kích thước nằm 60 × 120 cm; đệm và ga không kèm theo. Tham khảo ảnh tổng thể và cách bố trí trong phòng bé.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/sniglar-cot-beech-30248537/",
+      "imageStem": "sniglar-cot-beech",
+      "images": [
+        "/assets/catalog/catalog-sniglar-cot/1.jpg",
+        "/assets/catalog/catalog-sniglar-cot/2.jpg",
+        "/assets/catalog/catalog-sniglar-cot/3.jpg",
+        "/assets/catalog/catalog-sniglar-cot/4.jpg"
+      ]
+    },
+    {
+      "id": "catalog-fabler-bear",
+      "slug": "gau-bong-ikea-fabler-bjorn-21cm",
+      "name": "Gấu bông IKEA FABLER BJÖRN 21 cm",
+      "categoryId": "category-do-choi",
+      "price": 95000,
+      "condition": "NEW",
+      "description": "Gấu bông màu be với khuôn mặt vui nhộn và các chi tiết tương phản. Kích thước 21 cm, dễ mang theo khi đi chơi hoặc đặt ở góc đọc sách của bé. Gallery có ảnh toàn thân và chi tiết chất liệu.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/fabler-bjoern-soft-toy-beige-00141401/",
+      "imageStem": "fabler-bjoern-soft-toy-beige",
+      "images": [
+        "/assets/catalog/catalog-fabler-bear/1.jpg",
+        "/assets/catalog/catalog-fabler-bear/2.jpg",
+        "/assets/catalog/catalog-fabler-bear/3.jpg",
+        "/assets/catalog/catalog-fabler-bear/4.jpg",
+        "/assets/catalog/catalog-fabler-bear/5.jpg"
+      ]
+    },
+    {
+      "id": "catalog-uppsta-cups",
+      "slug": "bo-coc-xep-chong-ikea-uppsta",
+      "name": "Bộ cốc xếp chồng nhiều màu IKEA UPPSTÅ",
+      "categoryId": "category-do-choi",
+      "price": 135000,
+      "condition": "NEW",
+      "description": "Bộ cốc nhiều màu có thể xếp chồng thành tháp hoặc lồng vào nhau khi cất. Một món đồ chơi gọn cho góc chơi trong nhà. Các ảnh minh họa cách sắp xếp và chi tiết từng chiếc cốc.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/uppsta-building-beakers-multicolour-70513884/",
+      "imageStem": "uppsta-building-beakers-multicolour",
+      "images": [
+        "/assets/catalog/catalog-uppsta-cups/1.jpg",
+        "/assets/catalog/catalog-uppsta-cups/2.jpg",
+        "/assets/catalog/catalog-uppsta-cups/3.jpg",
+        "/assets/catalog/catalog-uppsta-cups/4.jpg",
+        "/assets/catalog/catalog-uppsta-cups/5.jpg"
+      ]
+    },
+    {
+      "id": "catalog-laettsam-bath",
+      "slug": "chau-tam-ikea-lattsam-trang-xanh",
+      "name": "Chậu tắm cho bé IKEA LÄTTSAM trắng xanh",
+      "categoryId": "category-bim-va-ve-sinh",
+      "price": 390000,
+      "condition": "NEW",
+      "description": "Chậu tắm màu trắng với chi tiết xanh ngọc, thiết kế gọn cho phòng tắm gia đình. Lòng chậu bo tròn; các ảnh cho thấy hình dáng, mặt trong và phần đáy. Luôn có người lớn bên cạnh khi tắm cho bé.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/laettsam-baby-bath-white-turquoise-10591573/",
+      "imageStem": "laettsam-baby-bath-white-turquoise",
+      "images": [
+        "/assets/catalog/catalog-laettsam-bath/1.jpg",
+        "/assets/catalog/catalog-laettsam-bath/2.jpg",
+        "/assets/catalog/catalog-laettsam-bath/3.jpg",
+        "/assets/catalog/catalog-laettsam-bath/4.jpg",
+        "/assets/catalog/catalog-laettsam-bath/5.jpg"
+      ]
+    },
+    {
+      "id": "catalog-len-towel",
+      "slug": "khan-tam-mu-tho-ikea-len",
+      "name": "Khăn tắm có mũ tai thỏ IKEA LEN màu be",
+      "categoryId": "category-do-so-sinh",
+      "price": 320000,
+      "condition": "NEW",
+      "description": "Khăn tắm màu be có mũ hình tai thỏ, kích thước 60 × 125 cm. Tông màu nhẹ nhàng để dùng cùng đồ sơ sinh trung tính. Gallery gồm ảnh khăn trải rộng, mũ tai thỏ và cách sử dụng.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/len-baby-towel-with-hood-beige-bunny-shaped-00625111/",
+      "imageStem": "len-baby-towel-with-hood-beige-bunny-shaped",
+      "images": [
+        "/assets/catalog/catalog-len-towel/1.jpg",
+        "/assets/catalog/catalog-len-towel/2.jpg",
+        "/assets/catalog/catalog-len-towel/3.jpg",
+        "/assets/catalog/catalog-len-towel/4.jpg",
+        "/assets/catalog/catalog-len-towel/5.jpg"
+      ]
+    },
+    {
+      "id": "catalog-len-blanket",
+      "slug": "chan-muslin-cham-bi-ikea-len",
+      "name": "Chăn muslin IKEA LEN trắng be chấm bi",
+      "categoryId": "category-do-so-sinh",
+      "price": 280000,
+      "condition": "NEW",
+      "description": "Chăn muslin trắng be với họa tiết chấm bi nhỏ, kích thước 80 × 100 cm. Kiểu dáng nhẹ nhàng, có thể gấp gọn để mang theo. Gallery gồm ảnh toàn bộ chăn và cận cảnh họa tiết vải.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/len-blanket-white-beige-dot-pattern-muslin-90625098/",
+      "imageStem": "len-blanket-white-beige-dot-pattern-muslin",
+      "images": [
+        "/assets/catalog/catalog-len-blanket/1.jpg",
+        "/assets/catalog/catalog-len-blanket/2.jpg",
+        "/assets/catalog/catalog-len-blanket/3.jpg",
+        "/assets/catalog/catalog-len-blanket/4.jpg",
+        "/assets/catalog/catalog-len-blanket/5.jpg"
+      ]
+    },
+    {
+      "id": "catalog-sniglar-changing",
+      "slug": "ban-thay-ta-go-ikea-sniglar",
+      "name": "Bàn thay tã gỗ IKEA SNIGLAR",
+      "categoryId": "category-thiet-bi-cho-be",
+      "price": 1150000,
+      "condition": "NEW",
+      "description": "Bàn thay tã khung gỗ màu tự nhiên, mặt trắng và tầng dưới để đồ. Kích thước 53 × 72 × 87 cm. Có thể bố trí khăn, tã và phụ kiện chăm sóc bé ở kệ dưới; đệm thay tã mua riêng.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/sniglar-changing-table-beech-white-20045205/",
+      "imageStem": "sniglar-changing-table-beech-white",
+      "images": [
+        "/assets/catalog/catalog-sniglar-changing/1.jpg",
+        "/assets/catalog/catalog-sniglar-changing/2.jpg",
+        "/assets/catalog/catalog-sniglar-changing/3.jpg",
+        "/assets/catalog/catalog-sniglar-changing/4.jpg",
+        "/assets/catalog/catalog-sniglar-changing/5.jpg"
+      ]
+    },
+    {
+      "id": "catalog-vaedra-mat",
+      "slug": "dem-thay-ta-ikea-vadra-48x74",
+      "name": "Đệm thay tã IKEA VÄDRA 48 × 74 cm",
+      "categoryId": "category-bim-va-ve-sinh",
+      "price": 550000,
+      "condition": "NEW",
+      "description": "Đệm thay tã màu trắng kích thước 48 × 74 cm, với phần viền nâng cao ở các cạnh. Gallery cho thấy bề mặt và hình dáng của đệm. Vỏ bọc trang trí trong ảnh phối cảnh không đi kèm.",
+      "sourceUrl": "https://www.ikea.com/gb/en/p/vaedra-babycare-mat-80226137/",
+      "imageStem": "vaedra-babycare-mat",
+      "images": [
+        "/assets/catalog/catalog-vaedra-mat/1.jpg",
+        "/assets/catalog/catalog-vaedra-mat/2.jpg",
+        "/assets/catalog/catalog-vaedra-mat/3.jpg"
+      ]
+    }
+  ]
+}

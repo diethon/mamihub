@@ -1,0 +1,358 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ListingType {
+  SALE
+  FREE_EXCHANGE
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  REJECTED
+  SOLD
+  HIDDEN
+}
+
+enum ProductCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  USED
+}
+
+enum ExchangeStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum OrderStatus {
+  PROCESSING
+  DELIVERED
+  CANCELLED
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  IGNORED
+}
+
+enum ReportReason {
+  SCAM
+  SPAM
+  PROHIBITED_PRODUCT
+  MISLEADING_INFORMATION
+  INAPPROPRIATE_CONTENT
+  OTHER
+}
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  name String
+  role Role @default(USER)
+  passwordHash String?
+  googleId String? @unique
+  emailVerifiedAt DateTime?
+  suspendedAt DateTime?
+  avatar String?
+  avatarUploadId String?
+  avatarUpload Upload? @relation("UserAvatar", fields: [avatarUploadId], references: [id], onDelete: Restrict)
+  location String?
+  provinceCode String?
+  provinceName String?
+  wardCode String?
+  wardName String?
+  joinedAt DateTime @default(now())
+  listings Listing[]
+  sessions Session[]
+  verifications EmailVerification[]
+  resets PasswordReset[]
+  addresses Address[]
+  favorites Favorite[]
+  cartItems CartItem[]
+  orders Order[]
+  requestedExchanges ExchangeRequest[]
+  filedReports Report[] @relation("Reporter")
+  receivedReports Report[] @relation("ReportedUser")
+  uploads Upload[]
+  chatParticipants ConversationParticipant[]
+  chatMessages ChatMessage[]
+}
+
+model Session {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
+
+model EmailVerification {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  attempts Int @default(0)
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model PasswordReset {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
+
+model Category {
+  id String @id @default(uuid())
+  name String
+  slug String @unique
+  hidden Boolean @default(false)
+  listings Listing[]
+}
+
+model Listing {
+  id String @id @default(uuid())
+  slug String @unique
+  name String
+  description String @default("")
+  price Int
+  originalPrice Int @default(0)
+  stock Int @default(1)
+  imageAlt String
+  categoryId String
+  category Category @relation(fields: [categoryId], references: [id])
+  sellerId String
+  seller User @relation(fields: [sellerId], references: [id])
+  condition ProductCondition
+  conditionDescription String
+  listingType ListingType @default(SALE)
+  status ListingStatus @default(PENDING)
+  rejectionReason String?
+  location String
+  provinceCode String?
+  provinceName String?
+  wardCode String?
+  wardName String?
+  allowInspection Boolean @default(false)
+  allowCod Boolean @default(true)
+  ageMin Int?
+  ageMax Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  images ListingImage[]
+  favorites Favorite[]
+  cartItems CartItem[]
+  orderItems OrderItem[]
+  exchanges ExchangeRequest[]
+  reports Report[]
+  conversations Conversation[]
+  @@index([status, createdAt])
+  @@index([categoryId, status])
+  @@index([sellerId])
+}
+
+model Upload {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id])
+  url String
+  publicId String @unique
+  createdAt DateTime @default(now())
+  images ListingImage[]
+  chatMessages ChatMessage[]
+  @@index([ownerId])
+  avatars User[] @relation("UserAvatar")
+}
+
+model ListingImage {
+  id String @id @default(uuid())
+  listingId String
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url String
+  publicId String?
+  uploadId String?
+  upload Upload? @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+  sortOrder Int
+  @@unique([listingId, sortOrder])
+}
+
+model Favorite {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product Listing @relation(fields: [productId], references: [id])
+  @@id([userId, productId])
+}
+
+model CartItem {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product Listing @relation(fields: [productId], references: [id])
+  quantity Int
+  @@id([userId, productId])
+}
+
+model Address {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipientName String
+  phone String
+  address String
+  provinceCode String?
+  provinceName String?
+  wardCode String?
+  wardName String?
+  addressLine String?
+  formattedAddress String?
+  placeId String?
+  latitude Float?
+  longitude Float?
+  isDefault Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  label String @default("Nhà")
+  instructions String @default("")
+  quietStart Int @default(13)
+  quietEnd Int @default(15)
+  deletedAt DateTime?
+  orders Order[]
+  @@index([userId])
+}
+
+model Order {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  addressId String
+  address Address @relation(fields: [addressId], references: [id])
+  addressSnapshot Json
+  createdAt DateTime @default(now())
+  status OrderStatus @default(PROCESSING)
+  paymentMethod String @default("COD")
+  subtotal Int
+  shipping Int
+  total Int
+  inspection String?
+  items OrderItem[]
+  @@index([userId, createdAt])
+}
+
+model OrderItem {
+  id String @id @default(uuid())
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product Listing @relation(fields: [productId], references: [id])
+  sellerId String
+  productName String
+  image String
+  quantity Int
+  unitPrice Int
+  @@index([sellerId, orderId])
+}
+
+model ExchangeRequest {
+  id String @id @default(uuid())
+  productId String
+  product Listing @relation(fields: [productId], references: [id])
+  requesterId String
+  requester User @relation(fields: [requesterId], references: [id])
+  message String @default("")
+  status ExchangeStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([productId, status])
+  @@index([requesterId])
+}
+
+model Report {
+  id String @id @default(uuid())
+  reporterId String
+  reporter User @relation("Reporter", fields: [reporterId], references: [id])
+  productId String?
+  product Listing? @relation(fields: [productId], references: [id])
+  userId String?
+  user User? @relation("ReportedUser", fields: [userId], references: [id])
+  reason ReportReason
+  description String @default("")
+  status ReportStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  @@index([status, createdAt])
+}
+
+enum ChatMessageType {
+  TEXT
+  IMAGE
+}
+
+model Conversation {
+  id String @id @default(uuid())
+  key String @unique
+  productId String?
+  product Listing? @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lastMessageAt DateTime @default(now())
+  participants ConversationParticipant[]
+  messages ChatMessage[]
+  @@index([lastMessageAt, id])
+}
+
+model ConversationParticipant {
+  conversationId String
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  lastReadAt DateTime?
+  joinedAt DateTime @default(now())
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id String @id @default(uuid())
+  conversationId String
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId String
+  sender User @relation(fields: [senderId], references: [id])
+  type ChatMessageType @default(TEXT)
+  content String @default("")
+  uploadId String?
+  upload Upload? @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+  imageUrl String?
+  clientId String
+  createdAt DateTime @default(now())
+  @@unique([senderId, clientId])
+  @@index([conversationId, createdAt, id])
+}
