@@ -59,9 +59,9 @@ export function Footer() {
               Cộng đồng mua bán và chia sẻ đồ dùng cho mẹ và bé.
             </p>
             <p className="mt-2 text-[13px] leading-5 text-secondary">Mua bán · Chia sẻ · Kết nối</p>
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-secondary-container bg-surface px-3 py-2 text-[13px] font-medium leading-5">
-              <Icon name="verified" className="text-[18px] text-primary-container" />
-              Cộng đồng có kiểm duyệt
+            <p className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-secondary-container bg-surface px-3 py-2 text-[13px] font-medium leading-5 text-secondary">
+              <Icon name="favorite" className="shrink-0 text-[18px] text-primary-container" />
+              <span className="min-w-0">Trao đồ cũ · Gửi yêu thương</span>
             </p>
             <div className="mt-3 flex gap-2" role="group" aria-label="Mạng xã hội Mamihub">
               {socialChannels.map(({ name, href, path }) => {
