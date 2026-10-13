@@ -1056,3 +1056,18 @@ No migration/schema blocker. Existing16 migration files and schema unchanged; no
 Rollback unregister isolated acceptance provider/route/runner collection; no production new writer to disable, no SQL downgrade/backfill/history repair/evidence purge/key deletion. This PR does not implement PR-3C.2 contact API/UI, PR-3A.3 scheduler, PR-3A.4 cart revision, PR-3D support/returns, frontend cutover, retention purge, real rotation or production deployment. Existing legacy origin denial should remain until separately reviewed Model B lifecycle exists.
 
 **PR-3A.2 COMPLETE scoped working tree/synthetic sandbox.** Gate1B NOT COMPLETE; CONSENT-01 publication PENDING/NOT LIVE; PRIVACY-01 PENDING; SUPPORT-01 verification PENDING; CONTRACT-01 activation BLOCKED; Production NO-GO. Sandbox PASS does not verify legal/privacy/publication/support/provider/key/backup operations. No commit/push/merge/deploy; stop after this task.
+
+
+## 24. Automatic Model B worktree integration ? 13/10/2026
+
+**MERGE COMPLETE local only**, owner authorized safe scoped commits + no-ff merge of feat/model-b-frontend into feat/model-b-backend. [Full discovery/commit/conflict/source/API/results report](MODEL_B_INTEGRATION_REPORT.md). Initial BE9e1a69d already contained real Antigravity Model B source; FE worktree at checkpointf01634a had none, causing its pathspec failure. Copied20 source/test files with originals preserved; no fake files. Existing broad user commit preserved without resetting/rebasing checkpoint.
+
+New BE harness2e77754, FE07e4dc1, merge9824dd4 (parents2e77754/07e4dc1). Five add/add conflicts reviewed/resolved by hunk; only Mock selection context/preview notices/test changes retained. Buyer confirmation no longer hardcodes another request's selection; current own reference, missing/stale denial and2 regression cases. No production Model B route/API activation, no new public contact capture/read endpoint. Backend src/prisma/16 migrations/Auth/crypto/policy unchanged, PR-3A.2 acceptance/origin guard/baseline23 preserved.
+
+Actual guarded commands: model-b-ui23 PASS (original21 +2), FE type/lint/build PASS, up/full16 migrate/repeat/verify/safety7 PASS, unit680 PASS/234 SKIP, PG229 PASS/5 archived SKIP, HTTP41 PASS, BE lint/type/build PASS (8 existing warnings), browser12 PASS, release74 PASS/5 archived SKIP, privacy-ui12/support-ui3 PASS, Prisma validate/drift PASS, down PASS. All heavy suites sequential. Immutable task slice/logs in .tmp/git-integration and .tmp/baseline.
+
+**Intermediate unit32 retained:679 PASS/1 FAIL/234 SKIP**, unchanged configure-app.spec.ts direct-IP5000ms timeout matching prior history; exact timing cause NOT VERIFIED. Unit workers reduced2?1, full rerun unit33 PASS680, no timeout/retry/skip/assertion change. Existing bundle warning and archived skips retained. Initial frontend whitespace staging check refusal corrected only copied test blank-line whitespace; no assertion removed. Earlier Already up to date merge attempt before FE commit created no merge and does not substitute for actual9824dd4.
+
+Three unrelated untracked public image assets appeared during task; preserved unstaged, not committed. No secrets/env/.tmp/runtime/build artifacts staged. Baseline1?23 byte prefix preserved. Final related documentation/serialized-runner commit recorded separately from the merge. Both source groups retained; no unresolved conflict. All Model B screens still MOCK/PREVIEW/unmounted; staging and live API transport remain separate activation work.
+
+**Production NO-GO; Gate1B NOT COMPLETE.** CONSENT-01 publication/PRIVACY-01/SUPPORT-01 verification PENDING; CONTRACT-01 activation BLOCKED. No push/deployment/PR-3A.3/PR-3C.2 or subsequent PR.

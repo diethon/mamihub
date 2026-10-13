@@ -127,8 +127,8 @@ if (['up', 'down'].includes(action)) {
     // Do not force disabled AI flags/blank model defaults into tests of mocked providers.
     // Units have no AppModule/dotenv import; provider calls are blocked by unit-setup.
     const unitEnv = Object.fromEntries(Object.entries(env).filter(([key]) => /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|USERPROFILE|HOME|APPDATA|LOCALAPPDATA|PROGRAMFILES|PROGRAMFILES\(X86\)|PROGRAMDATA|NUMBER_OF_PROCESSORS|PROCESSOR_ARCHITECTURE|NODE_ENV|DOTENV_CONFIG_PATH|DOTENV_CONFIG_QUIET|CI|FORCE_COLOR)$/i.test(key)));
-    // Bound resource contention on the small test host; keep every test and timeout intact.
-    status = await node('unit', backend, ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers', '2'], unitEnv);
+    // Serialize cold Nest application bootstraps on the local test host; retain every test and timeout.
+    status = await node('unit', backend, ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers', '1'], unitEnv);
   } else {
     const [cwd, args] = commands[action]; status = await node(action, cwd, args);
   }
