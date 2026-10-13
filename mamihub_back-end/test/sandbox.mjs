@@ -16,7 +16,7 @@ const action = process.argv[2];
 // Narrow browser filters preserve the same guarded environment/server/config.
 const browserArgs = process.argv.slice(3);
 if (browserArgs.length && (action !== 'browser' || browserArgs.length !== 2 || browserArgs[0] !== '--grep' || !browserArgs[1] || browserArgs[1].startsWith('-'))) throw new Error('Only browser --grep <pattern> is supported');
-const actions = ['init', 'up', 'down', 'migrate', 'verify', 'seed', 'unit', 'integration', 'e2e', 'browser', 'release', 'support-ui', 'privacy-ui', 'lint-backend', 'lint-frontend', 'type-backend', 'type-frontend', 'build-backend', 'build-frontend', 'validate', 'generate', 'drift', 'safety'];
+const actions = ['init', 'up', 'down', 'migrate', 'verify', 'seed', 'unit', 'integration', 'e2e', 'browser', 'release', 'support-ui', 'privacy-ui', 'model-b-ui', 'lint-backend', 'lint-frontend', 'type-backend', 'type-frontend', 'build-backend', 'build-frontend', 'validate', 'generate', 'drift', 'safety'];
 if (!actions.includes(action)) throw new Error(`Use one of: ${actions.join(', ')}`);
 // Reject inherited targets BEFORE constructing our own environment; never silently mask a dangerous URL.
 if (databaseKeys.some(key => process.env[key]) || process.env.MAMIHUB_TEST_DATABASE) assertTestEnvironment();
@@ -116,6 +116,7 @@ if (['up', 'down'].includes(action)) {
     release: [frontend, ['node_modules/@playwright/test/cli.js', 'test', '--config', 'playwright.release.config.ts']],
     'support-ui': [frontend, [join(backend, 'node_modules/tsx/dist/cli.mjs'), '--tsconfig', 'tsconfig.app.json', '--test', 'tests/support-email.test.ts']],
     'privacy-ui': [frontend, [join(backend, 'node_modules/tsx/dist/cli.mjs'), '--tsconfig', 'tsconfig.app.json', '--test', 'tests/privacy-session.test.ts']],
+    'model-b-ui': [frontend, [join(backend, 'node_modules/tsx/dist/cli.mjs'), '--tsconfig', 'tsconfig.app.json', '--test', 'tests/purchase-requests.test.ts', 'tests/purchase-requests-quality.test.ts']],
     safety: [backend, ['--test', 'test/test-safety.test.mjs', 'test/network-isolation.test.mjs']],
   };
   if (action === 'validate') status = await prisma('validate');
