@@ -55,7 +55,8 @@ export interface DemoContextValue {
   markRead: (conversationId?: string) => void;
   toggleMuted: (conversationId: string) => void;
   block: (conversationId: string) => void;
-  inspect: (orderId: string, accepted: boolean) => void;
+  inspect: (orderId: string, accepted: boolean, sellerId?: string) => void;
+  cancelOrder?: (orderId: string, sellerId?: string) => void;
   requireSession: () => boolean;
   preference: (key: string, value: string) => void;
 }

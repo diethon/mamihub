@@ -28,7 +28,7 @@ export function ForgotPasswordSection() {
   return (
     <AuthCard
       title="Quên mật khẩu?"
-      description="Nhập email đã đăng ký để đặt lại mật khẩu."
+      description="Nhập email đã đăng ký để đặt lại mật khẩu. Tài khoản Google cũng có thể dùng cách này để tạo mật khẩu Mamihub."
       mode="recovery"
     >
       <form

@@ -6,9 +6,9 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   const route = process.argv[2] ?? '/products';
-  const authenticated = /^\/(profile|messages|cart|checkout|listings|orders|exchanges|admin)(\/|\?|$)/.test(route);
+  const authenticated = /^\/(profile|cart|checkout|listings|orders|exchanges|admin)(\/|\?|$)/.test(route);
   if (authenticated) {
-    process.loadEnvFile('../mevebe_back-end/.env');
+    process.loadEnvFile('../mamihub_back-end/.env');
     const response = await fetch('http://localhost:3000/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: route.startsWith('/admin') ? 'admin@mamihub.test' : 'buyer@mamihub.test', password: process.env.SEED_DEMO_PASSWORD }) });
     if (!response.ok) throw new Error(`Visual authentication failed: ${response.status}`);
     const session = await response.json();
@@ -20,7 +20,6 @@ try {
     await page.locator('.mamihub-header').waitFor();
     await page.getByRole('main').waitFor();
     if (route.startsWith('/profile')) await page.getByRole('navigation', { name: 'Tài khoản Mamihub' }).waitFor();
-    else if (route.startsWith('/messages')) await page.getByRole('heading', { name: 'Tin nhắn', exact: true }).waitFor();
     else if (route === '/products') await page.getByRole('heading', { name: 'Khám phá sản phẩm', exact: true }).waitFor();
     else if (route.startsWith('/products/')) await page.locator('#main-gallery-view').waitFor();
     else if (route === '/cart') await page.getByRole('heading', { name: 'Giỏ hàng của mẹ', exact: false }).waitFor();

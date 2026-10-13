@@ -129,7 +129,6 @@ export interface CheckoutSummaryData {
   itemCountLabel: number;
   totals: OrderTotals;
   shippingLabel: string;
-  voucherLabel: string;
   submitLabel: number;
 }
 
@@ -297,7 +296,6 @@ export interface ProductDetailRightColumnData {
   sellerRating: string;
   sellerBio: string;
   sellerResponse: string;
-  sellerChatLabel: string;
 }
 
 export interface ProductDetailLeftColumnData {

@@ -6,12 +6,13 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerClose } from '../ui/drawer';
 
 export function Navbar() {
-  const { categories = [] } = useDemo();
+  const { categories = [], user } = useDemo();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const category = new URLSearchParams(location.search).get('category');
   const categoryActive = location.pathname === '/products' && Boolean(category);
-  const navigation = [{ label: 'Trang chủ', to: '/' }, { label: 'Khám phá', to: '/products' }, { label: 'Cho tặng 0đ', to: '/giveaway' }];
+  const navigation = [{ label: 'Trang chủ', to: '/' }, { label: 'Khám phá', to: '/products' }, { label: 'Cho tặng 0đ', to: '/giveaway' },
+    ...(user?.role === 'ADMIN' ? [{ label: 'Quản trị', to: '/admin' }] : [])];
   const isActive = (to: string) => location.pathname === to && !(to === '/products' && categoryActive);
   const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
   const linkClass = (active: boolean) => `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm border-b-2 transition-colors duration-200 motion-reduce:transition-none ${focusClass} ${active ? 'border-primary-container text-action font-semibold' : 'border-transparent text-secondary hover:text-action'}`;

@@ -1,6 +1,91 @@
 # Mamihub REST API v1
 
-## October 2026 extensions: locations, addresses, chat and account security
+## PR-3A.1 quote/confirmation — isolated sandbox only (13 October 2026)
+
+These extend the test-only PR-2C.2 application. Production AppModule does not mount them; production-shaped HTTP tests require 404. All routes use real JWT/session authorization and `Cache-Control: no-store` on success and errors. ADMIN is not a participant override. No Order, stock allocation or counterpart contact access is provided.
+
+| Method/path | Contract |
+| --- | --- |
+| GET `/api/seller/purchase-requests` | Own seller rows, bounded page/limit as buyer list |
+| GET `/api/seller/purchase-requests/:id` | Own commercial detail; foreign/missing indistinguishable 404 |
+| POST `/api/seller/purchase-requests/:id/reject` | PENDING to REJECTED, trusted resolvedAt; repeated REJECTED returns current state |
+| POST `/api/seller/purchase-requests/:id/quote` | Structured quote and seller consent in one transaction |
+| POST `/api/purchase-requests/:id/confirm` | Buyer latest quote confirmation and consent event |
+| POST `/api/purchase-requests/:id/delivery-selection` | Buyer replaces own immutable selection and renews SELF consent |
+| POST `/api/purchase-requests/:id/withdraw-consent` | Either participant withdraws their own CONTACT; only buyer may withdraw CONFIRMATION |
+
+All POST actions return 200 and reject query parameters/unknown body fields, including couponCode null/empty. Revision base is `{expectedVersion, expectedQuoteRevision}`, positive Int32 version and nonnegative Int32 quote revision.
+
+- Quote additionally requires `deliveryMethod`, `requiresDeliveryAddress`, integer nonnegative `shippingFee`, `collectionTerms`, owned immutable `selectionId/selectionVersion`, `consentGiven=true`, exact `policyVersion="mamihub-transaction-contact-v1"`. No caller price, quantity or total. Collection allowlist: collector SELLER/CARRIER, sellerAdvancesShipping=true, buyerPaysConfirmedTotal=true, optional boolean carrierCodSupportedDeclared. SELLER_DELIVERY requires SELLER; MANUAL_CARRIER requires a delivery address, CARRIER and declared COD support=true. Meeting is SELLER_DELIVERY/address-required=false, no PICKUP enum. Declaration is not payment verification.
+- Confirm additionally requires `expectedQuoteFingerprint` (64 lowercase hex), `expectedSelectionId/expectedSelectionVersion`, `confirmationGiven=true`, exact policy version. A valid unchanged confirmed revision replay does not append evidence or renew TTL. Stale commercial preconditions return409.
+- Delivery selection additionally requires owned `selectionId/selectionVersion`, optional owned `deliveryAddressId` UUID (not null), recipientKind=SELF, selfDeclared=true, consentGiven=true and exact policy. After a complete quote, mode must match the seller proposal. Contact change requires a new selection version, invalidates buyer confirmation and requires renewed seller quote consent. Internal staging is not an HTTP contact-capture endpoint.
+- Withdrawal adds `target=CONTACT|CONFIRMATION`; server derives the actor's current predecessor. Append-only WITHDRAWAL, no delete/rewrite/cancel/stock effects; repeated withdrawal is unchanged replay. Only unexpired PENDING evidence is writable under existing SQL16; post-terminal privacy requests need future reviewed support handling.
+
+Buyer GET detail and seller list/detail add `version`, `quoteFingerprint`, `quote` (delivery mode, fee, collection summary, subtotal, discountAmount=0,total) and `buyerConfirmed` to the existing safe request projection. No selection/Address/envelope/event entities or private contact are returned. Buyer GET list retains its PR-2C.2 compact shape. Action hints are advisory; mutation services revalidate eligibility and evidence.
+
+Server snapshot price/quantity are immutable here. Current Listing price or product name mismatch returns409 requiring deliberate new intent; no silent repricing. Material quote changes increment revision and clear confirmation; unchanged quote replay does neither. Default unpublished policy fails closed503 for new grants. All clocks remain server-owned, TTL stays48h, overdue actions commit EXPIRED then return409 without allocating inventory. See [actual technical contract §12.10](../../docs/PR_2C1_IMPLEMENTATION_SPEC.md) and [baseline §22](../../docs/BASELINE_TEST_REPORT.md).
+
+## PR-2C.2 buyer requests — isolated sandbox contract, NOT production routes
+
+Production `AppModule` does not import this controller. The guarded test module lives under `test/`; there is no production environment switch. All four routes require the existing JWT/session guard and return `Cache-Control: no-store`, including denied/error responses.
+
+| Method/path (global prefix included) | Success | Scope |
+| --- | --- | --- |
+| POST `/api/purchase-requests` | 201, including same-key replay | Create one SALE intent with no inventory/order/cart writes |
+| GET `/api/purchase-requests?page=1&limit=24` | 200 | Own rows only; page 1–100000, limit 1–100 |
+| GET `/api/purchase-requests/:id` | 200 | Own detail; foreign or missing ID 404 |
+| POST `/api/purchase-requests/:id/cancel`, body `{}` | 200 | Own PENDING→CANCELLED, overdue→EXPIRED; repeated CANCELLED/EXPIRED returns unchanged state; other terminal states 409 |
+
+Create body: `listingId` UUID, integer `quantity` 1–99, `requestKey` 8–128 ASCII letters/digits/underscore/hyphen, `selectionId` UUID, positive integer `selectionVersion`, `recipientKind="SELF"`, `selfDeclared=true`, `consentGiven=true`, `policyVersion="mamihub-transaction-contact-v1"`, optional owned `deliveryAddressId` UUID (not null). Unknown fields and create/cancel query parameters are rejected; couponCode rejected even null/empty. Actor, seller, price, times and policy digest are server-owned. Selection staging is an **internal adapter**, not a public endpoint; caller must retain the opaque immutable reference before retries.
+
+Response allowlist: `id`, product `{id,name,image}`, `quantity`, `unitPrice`, effective `status`, `createdAt`, `expiresAt`, `effectiveExpired`, `quoteRevision`, `confirmationRequired`, coarse `deliveryArea`, `actions.cancel`. List wraps `items,total,page,limit`. No Address/selection/envelope/consent/User entity or counterpart contact. Same key/different intent 409; different key/live owned pending pair 409 with owned `requestId`. Unknown/unpublished policy fails closed; synthetic policy is not legally published consent. See [implementation contract](../../docs/PR_2C1_IMPLEMENTATION_SPEC.md).
+
+## Production MVP: no Coupon/Voucher (09 October 2026)
+
+`POST /api/orders` and `POST /api/cart/quote` reject `couponCode` in body or query with HTTP 400, including empty/null values. Checkout/quote DTOs no longer advertise that field; service policy rejects direct coupon calls before mutations. New orders store `couponId=null`, `couponCode=null`, `discountAmount=0`, server-calculated `subtotal=Σ(unitPrice×quantity)` and `total=subtotal+shipping`. Client price/total/discount/seller authority remains forbidden.
+
+`/api/admin/coupons` routes are not registered in the MVP (404). Legacy module/controller/service source, tables, migrations and Order read fields remain for compatibility; historical nonzero discount/code/total snapshots are returned unchanged. Future Model B PurchaseRequest/confirm/accept contracts must reject coupons too; those endpoints are not implemented by this change. See root `docs/PRODUCT_DECISIONS.md` DR-A10 and baseline report section 10. Coupon documentation below or in COUPONS_AND_AUDIT.md describes retained legacy source, not an enabled production feature.
+
+## Privacy-L1 legacy Order read contract (12 October 2026)
+
+- `GET /api/seller/orders`: JWT/session required; summaries contain only owned items, id/status/inspection/createdAt and seller subtotal/shipping/discountAmount/total. No Address snapshot, buyer email/phone, coordinates or other seller items.
+- **New legacy-only** `GET /api/seller/orders/:id`: authenticated actor must own an OrderItem; missing/foreign Order returns404, invalid/missing/revoked session401. Response combines the same summary with `delivery`.
+- Delivery is `{ available: true, address: { recipientName, phone, address, instructions? } }` only for an unlinked legacy Order with a uniform owned item group in PREPARING/SHIPPING and a usable snapshot. PROCESSING, RETURN_REQUESTED, CANCELLED, DELIVERED, mixed groups, invalid snapshots and linked Model B Orders return `{ available: false, reason }` without private fields. Reasons: NOT_IN_DELIVERY_STATE, AMBIGUOUS_GROUP, INVALID_SNAPSHOT, LINKED_ORDER_UNSUPPORTED. No role=ADMIN override; actual item ownership is required.
+- `GET /api/admin/orders` and `GET /api/admin/orders/:id`: operational/financial projections only, buyer `{ id, name }`; no address/addressId/addressSnapshot, private buyer email, phone or delivery data. Case-scoped sensitive admin reads are not implemented by this PR.
+- Buyer-owned `/api/orders` list/detail/create/action responses preserve financial history, discounts, multi-seller groups and known Address fields through a typed JSON allowlist; arbitrary snapshot keys/nested entities are not passed through. Ownership remains backend enforced.
+- Order routes set `Cache-Control: no-store` before guards/filters, including authorization errors. Seller detail loads on demand, not through global MarketplaceProvider or persistent browser storage. RLS/schema/migrations/snapshots/stock/lifecycle/email behavior are unchanged.
+
+This is not Model B contact handover, consent capture,7-day contact enforcement, retention or support case authorization. Gate1B remains NOT COMPLETE; Model B activation remains blocked. See root baseline section17 for actual verification results.
+
+## Listing metadata (October 2026)
+
+`POST /api/products` and owner-only `PATCH /api/products/:id` retain their routes,
+upload ownership and moderation behavior. Product responses now include:
+
+- Optional nullable `brand` / `model` (100 chars each).
+- Nullable `usageDuration`: `UNUSED`, `UNDER_3_MONTHS`, `THREE_TO_SIX_MONTHS`,
+  `SIX_TO_TWELVE_MONTHS`, `ONE_TO_TWO_YEARS`, `OVER_TWO_YEARS`.
+- Nullable `hasDefects`, `defectDescription` (1500 chars; at least 3 when defects
+  are declared). A false/unknown defect flag clears its description.
+- `accessories` (unique enum array, default empty): `COMPLETE_SET`, `BOX`,
+  `MANUAL`, `RECEIPT`, `EXTRA_ACCESSORIES`, `OTHER`; `accessoriesOther` (300 chars)
+  only when OTHER is selected.
+- Nullable `warrantyStatus` (`NONE` / `ACTIVE`) and optional date-only
+  `warrantyExpiresAt` (`YYYY-MM-DD`), cleared unless warranty is ACTIVE.
+- `negotiable` (default false, always false for FREE_EXCHANGE).
+- Category-specific nullable `clothingSize` (50), `material` (100), `expiresAt`
+  (date-only), `isSealed` and `quantityLabel` (50).
+
+PATCH preserves omitted fields; send null to clear nullable fields, [] to clear
+accessories. SALE still requires a positive price; FREE_EXCHANGE requires 0.
+Description must contain at least 10 characters. Search also matches brand/model.
+Run `npm run prisma:generate` and `npm run prisma:migrate` before deploying the
+updated API. Migration `202610050001_listing_metadata` adds columns and enums
+without deleting old listing data. Pricing is documented below and in
+[AI_PRICING.md](AI_PRICING.md); product contexts exclude account contacts and
+detailed delivery addresses.
+
+## October 2026 extensions: locations, addresses and account security
 
 All endpoints retain the `/api` prefix and direct response convention. Protected
 routes derive the actor from JWT plus the live, unrevoked session. Request fields
@@ -17,13 +102,6 @@ not declared in the DTO are rejected, including forged sender/owner identifiers.
 | PATCH | `/addresses/:id` | Owner; complete structured address; returns Address |
 | DELETE | `/addresses/:id` | Owner; soft delete, promotes oldest remaining address if needed |
 | PATCH | `/addresses/:id/default` | Owner; sets only this live address as default |
-| GET | `/chat/conversations?cursor=...&limit=30` | Auth; `{items:Conversation[],nextCursor:string|null}`, latest first, max 50 |
-| POST | `/chat/conversations` | `{participantId,productId?}`; find/create same pair + product; 201 |
-| GET | `/chat/conversations/:id` | Member only; Conversation |
-| GET | `/chat/conversations/:id/messages?cursor=...&limit=30` | Member; `{items:ChatMessage[],nextCursor}`, newest first, max 50 |
-| POST | `/chat/conversations/:id/messages` | Member; `{type:TEXT|IMAGE,content?,uploadId?,clientId:UUIDv4}`; persisted ChatMessage, 201; 30/minute |
-| PATCH | `/chat/conversations/:id/read` | Member; `{messageId?}`, read through visible message, or current latest; monotonic watermark |
-| GET | `/chat/unread` | Auth; `{unreadCount:number}` across all conversations |
 | PATCH | `/auth/change-password` | Auth; `{currentPassword,newPassword}`, each 8–128 chars; verifies current hash, updates hash and revokes all sessions; sign in again |
 
 Structured address input: `recipientName` (2–100 chars), Vietnamese `phone`,
@@ -72,33 +150,7 @@ accepts `provinceCode` + `wardCode` to set canonical, coarse public seller locat
 and `avatarUploadId`, validated against the authenticated upload owner; client
 image URL is never trusted. Referenced listing/chat/avatar uploads cannot be deleted.
 
-Conversation includes public participants `{user,lastReadAt}`, optional compact
-product reference `{id,name,price,listingType,status,image}`, last message, unread
-count and timestamps. ChatMessage includes id, conversationId, senderId, type,
-content, imageUrl/uploadId nullable, clientId and createdAt. TEXT is trimmed and
-requires nonempty content, max 4000 chars; IMAGE requires an owned upload through
-existing JPEG/PNG/WebP byte validation and 5MB limit. Sender/clientId uniqueness
-makes exact retries idempotent. Self-conversations and foreign reads/writes are
-rejected (400/404). Locked participants cannot send (409/401). Products must belong
-to the selected peer; no duplicate product snapshot is stored.
-
-Socket.IO namespace `/chat`, transport websocket, same HTTP port. Connect with
-`auth:{token:accessToken}` and permitted `FRONTEND_URL` origin; server derives user
-room from authenticated identity. Session/user are checked on connection, every
-typing event and before each private delivery; periodic checks disconnect expired,
-revoked or suspended sessions. REST remains authoritative for history and sends.
-
-| Direction | Event | Payload |
-| --- | --- | --- |
-| server → client | `message.new` | persisted ChatMessage (only after transaction commits) |
-| server → client | `conversation.read` | `{conversationId,userId,lastReadAt}` |
-| client → server | `typing` | `{conversationId,active:boolean}`; membership validated, 800ms throttle |
-| server → client | `typing` | `{conversationId,userId,active}`; transient, UI expires after 3.5s |
-| server → client | `session.invalid` | disconnect; client refreshes through existing REST session policy |
-
-Reconnect invalidates REST queries; pending sends show sending/failed with retry.
-Messages render as React text, never injected HTML. No separate notification,
-presence infrastructure or barter is added. FREE_EXCHANGE remains giveaway 0đ.
+Messaging is removed from the active MVP. ChatModule is not registered, so chat REST endpoints and the Socket.IO gateway are unavailable. The frontend has no messaging pages, navigation, actions or realtime connection. Existing conversation and message records remain intact; no destructive migration is required.
 
 No pre-existing contract was present. This contract was derived from the React
 models/flows with the user's explicit authorization. `/products` represents the
@@ -144,6 +196,18 @@ uses a conditional database update. Reuse of an old token revokes that session.
 Google tokens are verified against `GOOGLE_CLIENT_ID` with Google's library;
 verified email is required. An existing password account with the same email
 returns 409 and must use its existing login (automatic account linking excluded).
+
+Password login returns 401 with `code: "EMAIL_NOT_VERIFIED"` only after the
+password is checked successfully for an eligible, unverified account. The UI
+then opens email verification and preserves the requested destination. Wrong
+credentials and suspended accounts receive a generic 401 without this code.
+Verified accounts do not see a verification prompt. Verified Google accounts
+can use `/auth/forgot-password` to create a Mamihub password through the same
+single-use email reset flow; Google login remains available afterward.
+Private User responses (`/users/me` and successful authentication) include
+`hasPassword: boolean`, derived from the stored hash. Account security shows
+password creation only when false, otherwise password change. Public User
+responses never expose this flag, the password hash or Google identity.
 
 ## Profiles, categories and listings
 
@@ -210,7 +274,11 @@ and retains their images. Unattached images can be removed explicitly.
 | GET /orders | Buyer / owner | 200 page of Order |
 | GET /orders/:id | Buyer / owner | 200 Order |
 | GET /seller/orders | Auth; only the seller's own items and shipping address | 200 page of seller Order projection |
-| POST /orders/:id/inspection | Buyer, `{accepted:boolean}`, PROCESSING and uninspected | 201 Order |
+| POST /orders/:id/inspection | Buyer, `{accepted:boolean}`, single seller, SHIPPING and uninspected | 201 Order |
+| POST /orders/:id/sellers/:sellerId/inspection | Buyer / order owner; shipped seller group only | 201 Order |
+| POST /orders/:id/cancel | Buyer / owner; all groups still awaiting seller confirmation | 201 Order |
+| POST /orders/:id/sellers/:sellerId/cancel | Buyer / owner; pending group only | 201 Order |
+| POST /seller/orders/:id/action | Owning seller; `{action:ACCEPT\|REJECT\|SHIP\|RECEIVE_RETURN}` | 201 Message |
 
 Totals: `{subtotal,shipping,shippingDiscount,voucherDiscount,total,savings}`.
 MVP shipping is **30,000 VND per distinct seller**, discounts/savings are 0.
@@ -222,12 +290,17 @@ Prices/totals/discounts/ownership are rejected as extra client fields.
 
 Checkout runs in a serializable Prisma transaction: validate address/cart,
 calculate totals, conditionally decrement stock, create order/items/address
-snapshots, mark exhausted listings SOLD, clear selected cart items. Concurrent
+snapshots, mark exhausted listings RESERVED, clear selected cart items. Concurrent
 stock conflicts return 409 (client refreshes/retries explicitly, no silent retry).
 Order items retain productName/image/unitPrice even after the listing changes.
 Seller projection excludes other sellers' items, buyer userId and full order
-total. Accepted inspection moves the order to DELIVERED; rejected inspection
-records REJECTED without claiming automatic cancellation/refund.
+total. Seller acceptance moves their group to PREPARING, then SHIP to SHIPPING.
+Buyer confirmation is allowed only after SHIPPING. Accepted inspection completes
+that group; rejected inspection records REJECTED and RETURN_REQUESTED without
+restocking or refunding automatically. Seller RECEIVE_RETURN restores stock only
+after actual receipt/check. Cancellation before shipping restores stock exactly
+once. Original order totals remain immutable; new fulfillments and payableTotal
+describe active seller groups. See [ORDER_LIFECYCLE.md](ORDER_LIFECYCLE.md).
 
 ## Free exchange and reports
 
@@ -278,3 +351,10 @@ concurrent change; 429 rate limit/cooldown; 503 email/image provider unavailable
 Supabase RLS is enabled on all marketplace tables with no browser-access
 policies. Prisma connects with a database owner/backend role that bypasses RLS;
 Supabase anon/authenticated SDK access is not a marketplace API.
+
+### Listing detailed address
+
+`POST /products` and `PATCH /products/:id` accept optional `addressLine` (trimmed text up to 300 characters; blank or null clears it). The listing owner receives it in save responses and `GET /users/me/products`. Public listing, favorites and cart serializers omit it. Public `location` remains ward/province; detailed addresses are excluded from PricingContext.
+## AI pricing
+
+Authenticated `POST /api/products/pricing-suggestion` returns a validated AI or local baseline suggestion for `SALE`, or `INSUFFICIENT_DATA`. Responses add `marketSources: { internalCount, externalCount }`. See [AI_PRICING.md](AI_PRICING.md) and [EXTERNAL_MARKET.md](EXTERNAL_MARKET.md) for request/response, opt-in external references, policy, fallback and configuration. Prices remain seller-controlled. `FREE_EXCHANGE` is rejected. No listing is modified.

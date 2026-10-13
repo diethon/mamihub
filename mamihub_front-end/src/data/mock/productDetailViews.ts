@@ -29,7 +29,6 @@ export const mockProductDetailRightColumnData: ProductDetailRightColumnData = {
   sellerRating: " 5.0 (38) ",
   sellerBio: "Bé Bắp (2.5 tuổi)",
   sellerResponse: "Phản hồi: ~5 phút",
-  sellerChatLabel: " Nhắn tin hỏi mẹ Hằng ",
 };
 
 export const mockProductDetailLeftColumnData: ProductDetailLeftColumnData = {

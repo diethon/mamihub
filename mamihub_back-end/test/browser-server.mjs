@@ -1,9 +1,11 @@
 // Development test harness only. Never import this file into the application.
 import 'reflect-metadata';
-import dotenv from 'dotenv';
+import './network-isolation.mjs';
+import { assertTestEnvironment, verifyTestDatabase } from './test-safety.mjs';
 import { randomUUID } from 'node:crypto';
 import argon2 from 'argon2';
 import { Test } from '@nestjs/testing';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { configureApp } from '../dist/configure-app.js';
 import { PrismaService } from '../dist/database/prisma.service.js';
 import { MailService } from '../dist/modules/mail/mail.service.js';
@@ -12,7 +14,8 @@ import { PhotonPlacesService } from '../dist/modules/locations/photon-places.ser
 import { locationFixture, placesFixture } from './location-fixture.mjs';
 import { AuthService } from '../dist/modules/auth/auth.service.js';
 import { UploadsService, imageMime } from '../dist/modules/uploads/uploads.service.js';
-dotenv.config({ quiet: true });
+assertTestEnvironment();
+await verifyTestDatabase();
 process.env.NODE_ENV = 'test';
 process.env.FRONTEND_URL = 'http://127.0.0.1:4173';
 process.env.JWT_ACCESS_SECRET = 'browser-test-access-secret-at-least-32-characters';
@@ -24,7 +27,7 @@ const messages = new Map();
 let db;
 let category;
 let cleaned = false;
-const mail = { sendVerification: async (email, code) => { messages.set(email, { code }); }, sendReset: async (email, token) => { messages.set(email, { token }); } };
+const mail = { sendVerification: async (email, code) => { messages.set(email, { code }); }, sendReset: async (email, token) => { messages.set(email, { token }); }, sendOrderConfirmation: async () => {}, sendSellerOrderNotification: async () => {} };
 const fixture = await Test.createTestingModule({ imports: [AppModule] })
   .overrideProvider(VietnamLocationsService).useValue(locationFixture)
   .overrideProvider(PhotonPlacesService).useValue(placesFixture)
@@ -51,11 +54,11 @@ for (const [name, listingType, price] of [['sale', 'SALE', 100000], ['free', 'FR
 await db.address.create({ data: { userId: users.buyer.id, recipientName: 'Browser Buyer', phone: '0901234567', address: '12 Test Street' } });
 async function cleanup() {
   if (cleaned) return;
+  await verifyTestDatabase();
   const ids = (await db.user.findMany({ where: { email: { startsWith: prefix } }, select: { id: true } })).map(user => user.id);
   const productIds = (await db.listing.findMany({ where: { sellerId: { in: ids } }, select: { id: true } })).map(row => row.id);
-  // Development browser tests share the hosted DB. A different account may
-  // favorite a visible fixture; archive our fixture instead of deleting their
-  // favorite or failing cleanup on its foreign key.
+  // Never use a hosted database. Other sandbox suites may reference fixtures;
+  // archive rather than deleting records outside this fixture's ownership.
   const externalFavorites = await db.favorite.count({ where: { productId: { in: productIds }, userId: { notIn: ids } } });
   const externalChats = await db.conversation.count({ where: { OR: [{productId: {in: productIds}}, {participants: {some: {userId: {in: ids}}}}], participants: {some: {userId: {notIn: ids}}} } });
   if (externalFavorites || externalChats) {
@@ -85,6 +88,10 @@ async function cleanup() {
   cleaned = true;
 }
 const server = app.getHttpAdapter().getInstance();
+server.post('/__test__/reset-throttle', (_request, response) => {
+  app.get(ThrottlerStorage).onApplicationShutdown();
+  response.json({ reset: true });
+});
 server.get('/__test__/fixture', (_request, response) => response.json({ prefix, password, users: Object.fromEntries(Object.entries(users).map(([name, user]) => [name, { id: user.id, email: user.email }])), categoryId: category.id, saleId: listings.sale.id, freeId: listings.free.id, chatId: listings.chat.id, addressId: listings.address.id }));
 server.get('/__test__/mail/:email', (request, response) => response.json(request.params.email.startsWith(prefix) ? messages.get(request.params.email) ?? {} : {}));
 server.get('/__test__/token/:role', async (request, response) => {

@@ -85,9 +85,7 @@ export const mockCheckoutBPackagesByMotherSplitData: CheckoutBPackagesByMotherSp
 export const mockCheckoutSummaryData: CheckoutSummaryData = {
   totals: mockCheckoutTotals,
   itemCountLabel: 3,
-  shippingLabel: "Phí vận chuyển (2 kiện)",
-  voucherLabel: " Voucher Mẹ Mới (YÊU THƯƠNG) ",
-  submitLabel: 2005000,
+  shippingLabel: "Phí vận chuyển (2 kiện)",  submitLabel: 2005000,
 };
 
 export const mockCheckoutCPaymentMethodsData: CheckoutCPaymentMethodsData = {

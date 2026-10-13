@@ -1,10 +1,5 @@
 export const screens = [
   {
-    source: "01-messages/index.html",
-    page: "MessagesPage",
-    path: "/messages",
-  },
-  {
     source: "02-explore-search/index.html",
     page: "ExplorePage",
     path: "/products",

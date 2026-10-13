@@ -25,9 +25,6 @@ export function CheckoutPage() {
     totals,
     itemCountLabel: items.length,
     shippingLabel: `Phí vận chuyển (${new Set(items.map((item) => item.seller.id)).size} kiện)`,
-    voucherLabel: account.voucher
-      ? "Voucher demo MAMI50"
-      : "Chưa áp dụng voucher",
     submitLabel: totals.total,
     subtotalLabel: `Tạm tính (${account.selected.length} món)`,
   };
@@ -61,7 +58,7 @@ export function CheckoutPage() {
                     </h3>
                     <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
                       {
-                        " Đọc mô tả và trao đổi yêu cầu vệ sinh, đóng gói với người bán. Ghi chú tại địa chỉ nhận hàng để người bán theo dõi. "
+                        " Đọc kỹ mô tả, tình trạng và thông tin vệ sinh sản phẩm. Ghi chú giao nhận tại địa chỉ nhận hàng để người bán theo dõi. "
                       }
                     </p>
                   </div>

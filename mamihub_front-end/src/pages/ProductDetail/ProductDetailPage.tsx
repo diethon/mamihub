@@ -25,7 +25,7 @@ export function ProductDetailPage() {
   const product = state.products.find(
     (product) => product.id === id || product.slug === id,
   );
-  if (!product || !["ACTIVE", "SOLD"].includes(product.status))
+  if (!product || !["ACTIVE", "SOLD", "RESERVED"].includes(product.status))
     return (
       <main className="pt-36 px-margin pb-16">
         <h1>Không tìm thấy sản phẩm</h1>
@@ -50,7 +50,6 @@ export function ProductDetailPage() {
     sellerAvatarAlt: seller?.name ?? "Người bán",
     sellerName: seller?.name ?? "Người bán",
     sellerRating: String(seller?.rating ?? "—"),
-    sellerChatLabel: `Nhắn ${seller?.name ?? "người bán"}`,
     sellerBio: mode === 'api' ? '' : mockProductDetailRightColumnData.sellerBio,
     sellerResponse: mode === 'api' ? '' : mockProductDetailRightColumnData.sellerResponse,
     brandDescription:

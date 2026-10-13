@@ -12,7 +12,6 @@ export function CartLeftColumn({ items }: { items: CartItemView[] }) {
     removeCart,
     favorite,
     updateCart,
-    openConversation,
     mode,
     pending,
   } = useDemo();
@@ -107,13 +106,6 @@ export function CartLeftColumn({ items }: { items: CartItemView[] }) {
               </div>
               <div className="ml-auto flex flex-wrap items-center gap-3">
               <span className="text-xs text-secondary">{group.length} sản phẩm</span>
-              <button
-                className="py-1 text-secondary rounded-sm text-[13px] hover:text-primary flex items-center gap-1.5"
-                onClick={() => openConversation(group[0].product.id)}
-              >
-                <Icon name="chat" className="text-[16px]" />
-                Nhắn người bán
-              </button>
               </div>
             </div>
             {group.map(({ product, quantity }) => (

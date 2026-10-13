@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { assertTestEnvironment, verifyTestDatabase } from '../test/test-safety.mjs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import * as argon2 from 'argon2';
@@ -13,6 +13,8 @@ function condition(value: string): ProductCondition {
 }
 
 if (process.env.NODE_ENV !== 'development') throw new Error('Mamihub seed is development-only');
+assertTestEnvironment();
+await verifyTestDatabase();
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
 const demoEnabled = process.env.SEED_DEMO_DATA === 'true';
 const demoPassword = process.env.SEED_DEMO_PASSWORD;

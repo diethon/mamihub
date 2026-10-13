@@ -10,6 +10,8 @@ export interface User {
   location?: string;
   provinceCode?: string | null; provinceName?: string | null; wardCode?: string | null; wardName?: string | null;
   email?: string;
+  emailVerified?: boolean;
+  hasPassword?: boolean;
   rating?: number;
   joinedAt: string;
 }

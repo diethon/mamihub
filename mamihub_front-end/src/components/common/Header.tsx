@@ -1,7 +1,6 @@
 import { Heart, ShoppingBag, Plus, UserRound, ChevronDown, LogOut, Package, Truck, Gift, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { useDemo } from '../../context/DemoContext';
-import { ChatLink } from '../chat/ChatLink';
 import { Button } from '../ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '../ui/dropdown-menu';
 import { Navbar } from './Navbar';
@@ -18,7 +17,6 @@ export function Header({ user }: { user: User | undefined }) {
         <SearchBar />
         <div className="mamihub-actions flex items-center justify-end gap-1 lg:gap-2">
           <Link to="/favorites" aria-label="Yêu thích" title="Yêu thích" className="hidden rounded-xl p-2.5 text-secondary hover:bg-accent md:inline-flex"><Heart size={22} /></Link>
-          <ChatLink />
           <Link to="/cart" aria-label="Giỏ hàng" title="Giỏ hàng" className="relative rounded-xl p-2.5 text-secondary hover:bg-accent"><ShoppingBag size={22} />{count > 0 && <span className="absolute right-0 top-0 min-w-5 rounded-full bg-action px-1 text-center text-xs font-semibold text-white">{count > 99 ? '99+' : count}</span>}</Link>
           {user ? <DropdownMenu>
             <DropdownMenuTrigger asChild><button aria-label="Menu tài khoản" className="flex min-w-0 items-center gap-2 rounded-xl p-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary">
