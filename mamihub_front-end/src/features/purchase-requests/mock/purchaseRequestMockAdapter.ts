@@ -326,13 +326,33 @@ export function createInitialMockData(): InternalStoreData {
 
 export class PurchaseRequestMockAdapter implements ContactStagingAdapter {
   private data: InternalStoreData;
+  private buyerSelectionIds = new Map<string, string>();
 
   constructor(initialData?: InternalStoreData) {
     this.data = initialData ?? createInitialMockData();
+    this.resetBuyerSelectionReferences();
   }
 
   reset(initialData?: InternalStoreData): void {
     this.data = initialData ?? createInitialMockData();
+    this.resetBuyerSelectionReferences();
+  }
+
+  private resetBuyerSelectionReferences(): void {
+    this.buyerSelectionIds.clear();
+    for (const selection of this.data.selections.values()) {
+      if (selection.kind === 'BUYER_DELIVERY' && selection.boundRequestId) {
+        this.buyerSelectionIds.set(selection.boundRequestId, selection.id);
+      }
+    }
+  }
+
+  // Preview-only own context; this is not a public HTTP contact capture endpoint.
+  async getBuyerConfirmationSelection(actorId: string, requestId: string): Promise<PrivateContactSelection | null> {
+    const id = this.buyerSelectionIds.get(requestId);
+    if (!id) return null;
+    const selection = await this.getOwnSelection(actorId, id);
+    return selection?.kind === 'BUYER_DELIVERY' && selection.boundRequestId === requestId ? selection : null;
   }
 
   // Contact staging adapter (in-memory, no PII leakage to generic DTO)
@@ -475,7 +495,7 @@ export class PurchaseRequestMockAdapter implements ContactStagingAdapter {
   }
 
   async confirmBuyerQuote(
-    _buyerId: string,
+    buyerId: string,
     id: string,
     input: BuyerConfirmInput
   ): Promise<PurchaseRequest> {
@@ -487,6 +507,10 @@ export class PurchaseRequestMockAdapter implements ContactStagingAdapter {
     }
     if (req.quoteFingerprint !== input.expectedQuoteFingerprint) {
       throw new PurchaseRequestConflictError('Chữ ký báo giá không khớp.');
+    }
+    const selection = await this.getBuyerConfirmationSelection(buyerId, id);
+    if (!selection || selection.id !== input.expectedSelectionId || selection.version !== input.expectedSelectionVersion) {
+      throw new PurchaseRequestConflictError('Lựa chọn giao nhận đã thay đổi.');
     }
 
     const updated: PurchaseRequest = {
@@ -515,6 +539,7 @@ export class PurchaseRequestMockAdapter implements ContactStagingAdapter {
     }
 
     const nextQuoteRevision = req.quoteRevision > 0 ? req.quoteRevision + 1 : 0;
+    this.buyerSelectionIds.set(id, input.selectionId);
     const updated: PurchaseRequest = {
       ...req,
       version: req.version + 1,

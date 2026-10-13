@@ -592,7 +592,7 @@ export const SellerRequestDetail: React.FC<SellerRequestDetailProps> = ({
             <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-950 text-xs flex items-start gap-2.5">
               <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <div className="leading-relaxed">
-                <strong>Thông báo tích hợp hệ thống:</strong> Tính năng tạo Order chính thức đang được Codex hoàn thiện ở PR-3A.2. Đây là bản xem trước xác nhận đơn hàng khi người mua đã đồng ý báo giá.
+                <strong>Thông báo tích hợp hệ thống:</strong> Backend PR-3A.2 đã có trong sandbox cô lập. Giao diện này vẫn là bản xem trước, không gọi API chấp nhận, tạo Order hoặc cấp quyền xem liên lạc.
               </div>
             </div>
 

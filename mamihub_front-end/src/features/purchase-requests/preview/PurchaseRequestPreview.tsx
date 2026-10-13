@@ -197,7 +197,7 @@ export const PurchaseRequestPreview: React.FC<PurchaseRequestPreviewProps> = ({ 
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
                 <p className="font-semibold">Trạng thái tích hợp hiện tại:</p>
                 <p className="leading-relaxed">
-                  Backend API PR-2C.2 và PR-3A.1 hiện đang hoạt động trong sandbox module cô lập (`test/sandbox-purchase-requests.module.ts`).
+                  Backend API PR-2C.2, PR-3A.1 và seller acceptance PR-3A.2 chỉ có trong sandbox module cô lập (`test/sandbox-purchase-requests.module.ts`).
                   Giao diện này sử dụng `PurchaseRequestMockAdapter` được gõ kiểu nghiêm ngặt (strict TypeScript) để mô phỏng chính xác hợp đồng DTO,
                   đáp ứng đầy đủ các kịch bản 409 conflict, hết hạn, và chuyển đổi trạng thái mà không ghi đè vào luồng Cart hay Checkout hiện có.
                 </p>

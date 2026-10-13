@@ -193,12 +193,16 @@ export const BuyerRequestDetail: React.FC<BuyerRequestDetailProps> = ({
     setIsConfirmingQuote(true);
     setConflictError(null);
     try {
+      const selection = await effectiveAdapter.getBuyerConfirmationSelection(buyerId, request.id);
+      if (!selection || !request.quoteFingerprint) {
+        throw new PurchaseRequestConflictError('Cần lựa chọn giao nhận và báo giá hiện tại trước khi xác nhận.');
+      }
       const updated = await effectiveAdapter.confirmBuyerQuote(buyerId, request.id, {
         expectedVersion: request.version,
         expectedQuoteRevision: request.quoteRevision,
-        expectedQuoteFingerprint: request.quoteFingerprint ?? '',
-        expectedSelectionId: 'sel-buyer-001',
-        expectedSelectionVersion: 1,
+        expectedQuoteFingerprint: request.quoteFingerprint,
+        expectedSelectionId: selection.id,
+        expectedSelectionVersion: selection.version,
         confirmationGiven: true,
         policyVersion: CONTACT_POLICY_VERSION,
       });

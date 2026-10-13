@@ -37,7 +37,7 @@ import {
 test('Mock adapter initialization provides deterministic seed requests across all lifecycle states', async () => {
   const adapter = new PurchaseRequestMockAdapter();
   const buyerList = await adapter.getBuyerRequests('buyer-synth-01');
-  
+
   assert.equal(buyerList.total, 6);
   assert.equal(buyerList.items.length, 6);
 
@@ -105,7 +105,7 @@ test('Buyer can create a purchase request with 48-hour expiration and strict ini
 
 test('Buyer can cancel pending request; cannot cancel terminal requests', async () => {
   const adapter = new PurchaseRequestMockAdapter(createInitialMockData());
-  
+
   // Cancel pending req-001
   const cancelled = await adapter.cancelBuyerRequest('buyer-001', 'req-001');
   assert.equal(cancelled.status, 'CANCELLED');
@@ -125,7 +125,7 @@ test('Buyer can cancel pending request; cannot cancel terminal requests', async 
 
 test('Seller can reject pending request; cannot reject cancelled requests or reject with version mismatch', async () => {
   const adapter = new PurchaseRequestMockAdapter(createInitialMockData());
-  
+
   // Rejecting with stale version on PENDING request throws 409 conflict
   await assert.rejects(
     async () =>
@@ -554,7 +554,7 @@ test('QuoteSummaryCard displays subtotal, shipping fee, total in VND, handles ze
   };
 
   const html = renderToStaticMarkup(React.createElement(QuoteSummaryCard, { request: dummyRequest }));
-  
+
   // Header details
   assert.ok(html.includes('Chi tiết báo giá'));
   assert.ok(html.includes('Phiên bản #1'));
@@ -639,4 +639,31 @@ test('TimelineStatus visualizes 4-step negotiation flow and terminal state alert
   const expiredReq: PurchaseRequest = { ...pendingReq, status: 'EXPIRED' };
   const htmlExpired = renderToStaticMarkup(React.createElement(TimelineStatus, { request: expiredReq }));
   assert.ok(htmlExpired.includes('Yêu cầu đã quá hạn thời gian hiệu lực (48 giờ) và tự động đóng.'));
+});
+
+
+test('Confirmation uses the request-specific own selection reference without disclosing contact', async () => {
+  const adapter = new PurchaseRequestMockAdapter();
+  const selection = await adapter.getBuyerConfirmationSelection('buyer-synth-01', 'req-002');
+  assert.equal(selection?.id, 'sel-buyer-002');
+  assert.equal(selection?.version, 1);
+  assert.equal(await adapter.getBuyerConfirmationSelection('foreign-buyer', 'req-002'), null);
+  assert.ok(!JSON.stringify(selection).includes('phone'));
+  assert.ok(!JSON.stringify(selection).includes('payload'));
+});
+
+test('Stale selection IDs/versions fail; staged choices become confirmation context only after replacement', async () => {
+  const adapter = new PurchaseRequestMockAdapter();
+  const request = await adapter.getBuyerRequestDetail('buyer-synth-01', 'req-002');
+  const input: BuyerConfirmInput = { expectedVersion: request.version, expectedQuoteRevision: request.quoteRevision,
+    expectedQuoteFingerprint: request.quoteFingerprint!, expectedSelectionId: 'sel-buyer-002', expectedSelectionVersion: 1,
+    confirmationGiven: true, policyVersion: CONTACT_POLICY_VERSION };
+  await assert.rejects(adapter.confirmBuyerQuote('buyer-synth-01', request.id, { ...input, expectedSelectionId: 'sel-buyer-001' }), PurchaseRequestConflictError);
+  await assert.rejects(adapter.confirmBuyerQuote('buyer-synth-01', request.id, { ...input, expectedSelectionVersion: 2 }), PurchaseRequestConflictError);
+  const staged = await adapter.stageSelection('buyer-synth-01', request.id, 'buyer', { name: 'Synthetic buyer', phone: '0900000000', requiresDeliveryAddress: false });
+  assert.equal((await adapter.getBuyerConfirmationSelection('buyer-synth-01', request.id))?.id, 'sel-buyer-002');
+  await adapter.updateBuyerDeliverySelection('buyer-synth-01', request.id, { expectedVersion: request.version,
+    expectedQuoteRevision: request.quoteRevision, selectionId: staged.id, selectionVersion: staged.version,
+    recipientKind: 'SELF', selfDeclared: true, consentGiven: true, policyVersion: CONTACT_POLICY_VERSION });
+  assert.deepEqual(await adapter.getBuyerConfirmationSelection('buyer-synth-01', request.id), staged);
 });
