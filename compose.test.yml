@@ -1,0 +1,31 @@
+name: mamihub-test
+
+# Only disposable local PostgreSQL. Never combine with compose.production.yml.
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: mamihub_test
+      POSTGRES_DB: mamihub_test
+      POSTGRES_PASSWORD: ${MAMIHUB_TEST_PASSWORD:?Run node mamihub_back-end/test/sandbox.mjs init first}
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./mamihub_back-end/test/postgres-init.sql:/docker-entrypoint-initdb.d/00-test-identity.sql:ro
+    networks: [test-only]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U mamihub_test -d mamihub_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m
+    cpus: 1
+    restart: "no"
+
+networks:
+  test-only:
+    # A separate bridge; Docker Desktop internal networks suppress host publishing.
+    # Only PostgreSQL is attached. Host test processes enforce provider egress guards.
+    driver: bridge

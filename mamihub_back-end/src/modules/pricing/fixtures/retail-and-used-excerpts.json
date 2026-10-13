@@ -1,0 +1,17 @@
+{
+  "provenance": {
+    "kind": "public-source-excerpts-not-an-openrouter-response",
+    "retrievedAt": "2026-10-08",
+    "note": "Short public product/price excerpts only. Seller names, contact details, reviews and full HTML are omitted. Tests wrap these excerpts in mocked OpenRouter annotations."
+  },
+  "ikea": {
+    "title": "Ghế ăn dặm IKEA Antilop Trắng",
+    "url": "https://www.chotot.com/mua-ban-do-dung-me-va-be-quan-12-tp-ho-chi-minh/133441168.htm",
+    "content": "300.000 đ. Mình pass ghế ăn dặm trắng IEKIA Antilop giá 300k như hình."
+  },
+  "joie": {
+    "title": "Ghế Rung Trẻ Em Joie Dreamer",
+    "url": "https://chiaki.vn/ghe-rung-tre-em-joie-dreamer",
+    "content": "Ghế Rung Trẻ Em Joie Dreamer. Giá bán: 3.990.000^{đ}"
+  }
+}

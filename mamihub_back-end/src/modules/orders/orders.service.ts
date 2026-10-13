@@ -70,6 +70,7 @@ export class OrdersService {
     // cannot race each other or run twice. Authenticated identity never comes from DTOs.
     const order = await tx.order.findFirst({ where: { id, ...(seller ? { items: { some: { sellerId: userId } } } : { userId }) }, include: { items: true } });
     if (!order) throw new NotFoundException('Không tìm thấy đơn hàng của bạn.');
+    if (order.purchaseRequestId != null) throw new ConflictException('Linked transaction lifecycle is not active');
     // A no-op UPDATE locks the authenticated order row through Prisma's schema-
     // qualified table. Serializable transactions retry concurrent row changes.
     await tx.order.updateMany({ where: { id }, data: { status: order.status } });

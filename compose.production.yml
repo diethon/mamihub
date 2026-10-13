@@ -1,0 +1,80 @@
+name: mamihub
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  migrate:
+    build:
+      context: ./mamihub_back-end
+      target: migrate
+    env_file: ./.env.production
+    environment:
+      NODE_ENV: production
+    profiles: [tools]
+    restart: "no"
+    logging: *logging
+
+  backend:
+    build:
+      context: ./mamihub_back-end
+      target: runtime
+    env_file: ./.env.production
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      FRONTEND_URL: https://${APP_DOMAIN:?Set APP_DOMAIN in .env.production}
+      TRUST_PROXY_HOPS: "1"
+      MARKET_SEARCH_DEBUG: "false"
+    expose: ["3000"]
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api', {signal: AbortSignal.timeout(4000)}).then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: *logging
+
+  frontend:
+    build:
+      context: ./mamihub_front-end
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env.production}
+        VITE_FACEBOOK_URL: ${VITE_FACEBOOK_URL:-}
+        VITE_INSTAGRAM_URL: ${VITE_INSTAGRAM_URL:-}
+        VITE_TIKTOK_URL: ${VITE_TIKTOK_URL:-}
+        VITE_TERMS_URL: ${VITE_TERMS_URL:-}
+        VITE_PRIVACY_URL: ${VITE_PRIVACY_URL:-}
+        VITE_CONTACT_URL: ${VITE_CONTACT_URL:-}
+        VITE_SUPPORT_EMAIL: ${VITE_SUPPORT_EMAIL:-}
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env.production}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:2019/config/]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:
