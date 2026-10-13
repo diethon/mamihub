@@ -71,15 +71,8 @@ export function ProductCard({ data }: { data: ProductCardData }) {
             {data.location}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-1.5 pt-1">
-          <button
-            className="py-1.5 bg-secondary-container text-primary rounded-xl font-label-sm text-label-sm font-semibold hover:bg-primary-fixed"
-            type="button"
-            data-demo-action="chat"
-            data-demo-id={data.product.id}
-          >
-            {"Nhắn tin"}
-          </button>
+        <div className="grid gap-1.5 pt-1">
+
           {free ? <Link to={data.detailHref} className="flex items-center justify-center rounded-xl bg-secondary-container py-1.5 text-xs font-semibold text-primary hover:bg-primary-fixed focus-visible:outline-2 focus-visible:outline-primary">Xem món đồ</Link> : (
           <button
             className="py-1.5 bg-action text-on-primary rounded-xl font-label-sm text-label-sm font-semibold hover:bg-primary"

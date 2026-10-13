@@ -4,7 +4,6 @@ import { referenceHtml, screenContent, screenGeometry } from "./reference";
 
 // Live screens now show account/filter/cart/order state instead of the fixed HTML population.
 const dynamicScreens = new Set([
-  "MessagesPage",
   "ExplorePage",
   "OrderTrackingPage",
   "CartPage",
@@ -124,11 +123,6 @@ test("main navigation connects the existing designs", async ({ page }) => {
     .getByRole("button", { name: "Giỏ hàng", exact: true })
     .click();
   await expect(page).toHaveURL(/\/cart$/);
-  await page
-    .locator("header")
-    .getByRole("button", { name: "Tin nhắn", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/messages$/);
   await page
     .locator("header")
     .getByRole("link", { name: "Mami & Bé", exact: false })

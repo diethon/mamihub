@@ -33,6 +33,7 @@ export function ProfileListings({
     REJECTED: "Bị từ chối",
     DRAFT: "Bản nháp",
     SOLD: "Đã bán",
+    RESERVED: "Đang giao dịch",
     HIDDEN: "Đã ẩn",
   };
   const visible = products.filter(
@@ -99,7 +100,7 @@ export function ProfileListings({
             <div className="flex-1 stitch-space-y-2">
               <div className="flex justify-between gap-3">
                 <h3 className="font-title-sm text-title-sm font-semibold">
-                  {["ACTIVE", "SOLD"].includes(product.status) ? (
+                  {["ACTIVE", "SOLD", "RESERVED"].includes(product.status) ? (
                     <Link to={`/products/${product.slug}`}>{product.name}</Link>
                   ) : (
                     product.name
@@ -119,7 +120,7 @@ export function ProfileListings({
               {own && (
                 <div className="flex flex-wrap items-center gap-2 pt-3">
                   <button
-                    disabled={product.status === 'SOLD'}
+                    disabled={['SOLD', 'RESERVED'].includes(product.status)}
                     className="bg-surface-container-low text-secondary px-3 py-2 rounded-xl text-sm flex items-center gap-1"
                     data-demo-action="edit-listing"
                     data-demo-id={product.id}

@@ -1,9 +1,10 @@
+import type { ListingMetadata } from './listingMetadata';
 export type ProductCondition = "NEW" | "LIKE_NEW" | "GOOD" | "USED";
-export type ProductStatus = "DRAFT" | "PENDING" | "ACTIVE" | "REJECTED" | "SOLD" | "HIDDEN";
+export type ProductStatus = "DRAFT" | "PENDING" | "ACTIVE" | "REJECTED" | "SOLD" | "HIDDEN" | "RESERVED";
 export type ListingType = "SALE" | "FREE_EXCHANGE";
 
 /** A marketplace listing. Buyer and seller are capabilities of the same User. */
-export interface Product {
+export interface Product extends ListingMetadata {
   uploads?: { id: string | null; url: string }[];
   stock?: number;
   id: string;
@@ -23,6 +24,7 @@ export interface Product {
   rejectionReason?: string | null;
   listingType: ListingType;
   location: string;
+  addressLine?: string | null;
   provinceCode?: string | null; provinceName?: string | null; wardCode?: string | null; wardName?: string | null;
   distanceKm?: number;
   createdAt: string;

@@ -47,7 +47,7 @@ và palette Mamihub. Không chạy lại audit toàn bộ.
   address, số nhà hay phone nhận hàng. Legacy rows vẫn đọc được; không đoán ward.
 - 12 listing mẫu đã được bổ sung province code từ provider v2, giữ nguyên giá,
   tồn kho và trạng thái. Filter local hiện trả 5 ACTIVE Hà Nội + 5 ACTIVE TP.HCM.
-  Script development-only: `mevebe_back-end/prisma/backfill-demo-locations.mjs`.
+  Script development-only: `mamihub_back-end/prisma/backfill-demo-locations.mjs`.
 
 ## Authentication và Admin
 
@@ -67,7 +67,7 @@ và palette Mamihub. Không chạy lại audit toàn bộ.
 4. Public User province/ward fields, riêng với private Address.
 
 Schema validate/generate thành công Prisma 7.10. Runtime OpenAPI được bổ sung
-response schemas/auth metadata; [API contract](../../mevebe_back-end/docs/API.md)
+response schemas/auth metadata; [API contract](../../mamihub_back-end/docs/API.md)
 ghi methods, DTOs, queries, responses, errors, events và provider configuration.
 Frontend API modules: `chat.api.ts`, `locations.api.ts`, `addresses.api.ts`,
 `auth.api.ts`, `marketplace.api.ts`, `management.api.ts`; socket service

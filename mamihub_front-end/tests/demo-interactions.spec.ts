@@ -178,46 +178,6 @@ test("listing form previews, saves a draft, edits and submits it for mock modera
   ).toBeVisible();
 });
 
-test("chat opens for the selected product, sends messages and persists blocked/muted state", async ({
-  page,
-}) => {
-  await page.goto("/products/aprica-karoon");
-  await page.locator('[data-demo-action="chat"]').first().click();
-  await expect(page).toHaveURL(/\/messages\?conversation=/);
-  await page
-    .getByRole("textbox", { name: "Tin nhắn", exact: true })
-    .fill("Mom ơi, mình muốn xem ảnh thực tế nhé.");
-  await page
-    .getByRole("textbox", { name: "Tin nhắn", exact: true })
-    .press("Enter");
-  await expect(
-    page
-      .getByLabel("Nội dung cuộc trò chuyện")
-      .getByText("Mom ơi, mình muốn xem ảnh thực tế nhé.", { exact: true }),
-  ).toBeVisible();
-  await page.reload();
-  await expect(
-    page
-      .getByLabel("Nội dung cuộc trò chuyện")
-      .getByText("Mom ơi, mình muốn xem ảnh thực tế nhé.", { exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Mom có freeship không?", exact: true })
-    .click();
-  await expect(
-    page.locator('[aria-label="Nội dung cuộc trò chuyện"]'),
-  ).toContainText("Mom có freeship không?");
-  await page
-    .getByRole("button", { name: "Chặn hoặc báo cáo", exact: true })
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Xác nhận" })
-    .click();
-  await expect(
-    page.getByRole("textbox", { name: "Tin nhắn", exact: true }),
-  ).toBeDisabled();
-});
 
 test("inspection checklist gates confirmation and records only one demo decision", async ({
   page,

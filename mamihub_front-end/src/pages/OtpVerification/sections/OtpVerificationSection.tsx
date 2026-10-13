@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { AuthCard } from '../../../components/auth/AuthCard';
@@ -7,9 +7,11 @@ import { Input } from '../../../components/ui/input';
 import { Label } from '../../../components/ui/label';
 import { Button } from '../../../components/ui/button';
 import { authApi } from '../../../api/auth.api';
-import { authLink } from '../../../lib/authRedirect';
+import { authDestination, authLink } from '../../../lib/authRedirect';
+import { useDemo } from '../../../context/DemoContext';
 
 export function OtpVerificationSection() {
+  const { user } = useDemo();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,7 +39,8 @@ export function OtpVerificationSection() {
     } catch (error) { const message = error instanceof Error ? error.message : 'Không thể xác minh.'; setErrorMessage(message); toast.error(message); }
     finally { setPending(false); }
   }
-  return <AuthCard title={recovery ? 'Đặt mật khẩu mới' : 'Xác minh email'} description={recovery ? 'Nhập mật khẩu mới cho tài khoản Mamihub.' : 'Nhập mã 6 số trong email xác minh.'} mode={recovery ? 'recovery' : undefined}>
+  if (!recovery && user?.emailVerified) return <Navigate replace to={authDestination(params.get('returnTo'), user.role)} />;
+  return <AuthCard title={recovery ? 'Đặt mật khẩu mới' : 'Xác minh email'} description={recovery ? 'Nhập mật khẩu mới cho tài khoản Mamihub.' : 'Email của bạn chưa được xác minh. Nhập mã 6 số đã gửi khi đăng ký hoặc yêu cầu gửi lại mã.'} mode={recovery ? 'recovery' : undefined}>
     {recovery && !token && <p role="alert" className="mb-4 text-danger text-sm">Liên kết thiếu mã đặt lại mật khẩu. <Link to="/forgot-password" className="underline">Yêu cầu liên kết mới</Link>.</p>}
     {errorMessage && <p role="alert" className="mb-4 text-danger text-sm">{errorMessage}{recovery && <> <Link to="/forgot-password" className="underline">Yêu cầu liên kết mới</Link>.</>}</p>}
     <form className="space-y-5" onSubmit={event => { event.preventDefault(); void submit(event.currentTarget); }}>

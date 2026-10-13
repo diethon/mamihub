@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { UserRound, MapPin, Package, ShoppingBag, Truck, Heart, MessageCircle, ShieldCheck } from 'lucide-react';
+import { UserRound, MapPin, Package, ShoppingBag, Truck, Heart, ShieldCheck } from 'lucide-react';
 
 const links = [
   { to: '/profile', tab: 'overview', label: 'Hồ sơ của tôi', icon: UserRound },
@@ -9,7 +9,6 @@ const links = [
   { to: '/profile?tab=bought', tab: 'bought', label: 'Đơn đã mua', icon: ShoppingBag },
   { to: '/profile?tab=orders', tab: 'orders', label: 'Đơn đang bán', icon: Truck },
   { to: '/profile?tab=wishlist', tab: 'wishlist', label: 'Yêu thích', icon: Heart },
-  { to: '/messages', tab: 'messages', label: 'Tin nhắn', icon: MessageCircle },
   { to: '/profile/settings', tab: 'settings', label: 'Cài đặt tài khoản', icon: ShieldCheck },
 ];
 

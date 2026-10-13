@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "test:e2e": "node scripts/test-api.mjs"
+    "test:e2e": "node scripts/test-api.mjs",
+    "test:pricing": "npm run build && playwright test --config playwright.pricing.config.ts",
+    "test:orders": "npm run build && playwright test --config playwright.orders.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

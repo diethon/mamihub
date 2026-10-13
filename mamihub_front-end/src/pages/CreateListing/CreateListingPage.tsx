@@ -21,11 +21,20 @@ import { ListingPreview } from "./sections/ListingPreview";
 import { locations } from '../../api/locations.api';
 import { marketplace } from '../../api/marketplace.api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { listingMetadataInput } from './listingCategoryFields';
+import { priceDigits, savingPercent } from './listingPrice';
+import { formatRecommendedAgeRange } from './listingAge';
+import { useListingAddress } from './useListingAddress';
 export function CreateListingPage() {
+  const [params] = useSearchParams();
+  const { user } = useDemo();
+  return <ListingEditor key={`${user?.id ?? 'guest'}:${params.get('edit') ?? `new-${params.get('listingType') ?? 'SALE'}`}`} />;
+}
+function ListingEditor() {
   const demo = useDemo();
   const categories = demo.categories ?? mockCategories;
   const queryClient = useQueryClient();
-  const mutation = useMutation({ mutationFn: ({ values, status }: { values: ListingValues; status: 'DRAFT' | 'PENDING' }) => marketplace.saveListing({ name: values.name, description: values.description, categoryId: values.categoryId, condition: values.condition, listingType: values.listingType, price: values.price, originalPrice: values.originalPrice, provinceCode: values.provinceCode, wardCode: values.wardCode, location: [values.district, values.city].filter(Boolean).join(', '), allowCod: values.listingType === 'SALE' && values.allowCod, allowInspection: values.allowInspection, ageMin: ageRange.min, ageMax: ageRange.max, ...(!existing || images.join('\n') !== existing.images.join('\n') ? { uploadIds } : {}), status }, existing?.id) });
+  const mutation = useMutation({ mutationFn: ({ values, status }: { values: ListingValues; status: 'DRAFT' | 'PENDING' }) => marketplace.saveListing({ ...listingMetadataInput(values, categories.find(category => category.id === values.categoryId)), name: values.name, description: values.description, addressLine: values.addressLine, categoryId: values.categoryId, condition: values.condition, listingType: values.listingType, price: values.price, originalPrice: values.originalPrice, stock: values.stock, ...(existing ? { expectedStock } : {}), provinceCode: values.provinceCode, wardCode: values.wardCode, location: [values.district, values.city].filter(Boolean).join(', '), allowCod: values.listingType === 'SALE' && values.allowCod, allowInspection: values.allowInspection, ageMin: values.ageMin, ageMax: values.ageMax, ...(!existing || images.join('\n') !== existing.images.join('\n') ? { uploadIds } : {}), status }, existing?.id) });
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const editId = params.get("edit");
@@ -33,6 +42,8 @@ export function CreateListingPage() {
     (product) => product.id === editId && product.sellerId === demo.user?.id,
   );
   const initialListingType: ListingType = params.get('listingType') === 'FREE_EXCHANGE' ? 'FREE_EXCHANGE' : 'SALE';
+  // Keep the inventory baseline tied to this form, not a later query refetch.
+  const [expectedStock] = useState(existing?.stock);
   const base = existing ?? { ...mockListingFormData.product, listingType: initialListingType, id: '', slug: '', name: '', description: '', price: 0, originalPrice: 0, images: [], categoryId: categories[0]?.id ?? '', sellerId: demo.user?.id ?? '' };
   const [images, setImages] = useState(base.images);
   const [uploading, setUploading] = useState(false);
@@ -45,24 +56,32 @@ export function CreateListingPage() {
       name: base.name,
       categoryId: base.categoryId,
       condition: base.condition,
-      price: String(base.price),
-      originalPrice: String(base.originalPrice),
+      price: existing || initialListingType === 'FREE_EXCHANGE' ? String(base.price) : '',
+      originalPrice: existing?.originalPrice ? String(existing.originalPrice) : '',
+      stock: existing?.stock ?? 1,
+      brand: existing?.brand ?? '', model: existing?.model ?? '',
+      usageDuration: existing?.usageDuration ?? '',
+      hasDefects: existing?.hasDefects ?? null,
+      defectDescription: existing?.defectDescription ?? '',
+      accessories: existing?.accessories ?? [], accessoriesOther: existing?.accessoriesOther ?? '',
+      warrantyStatus: existing?.warrantyStatus ?? '', warrantyExpiresAt: existing?.warrantyExpiresAt ?? '',
+      negotiable: existing?.negotiable ?? false,
+      clothingSize: existing?.clothingSize ?? '', material: existing?.material ?? '',
+      expiresAt: existing?.expiresAt ?? '', isSealed: existing?.isSealed == null ? '' : existing.isSealed ? 'YES' : 'NO', quantityLabel: existing?.quantityLabel ?? '',
       description: base.description ?? "",
       city: existing?.location ?? demo.user?.location ?? "Hà Nội",
       provinceCode: existing?.provinceCode ?? '',
       wardCode: existing?.wardCode ?? '',
+      addressLine: existing?.addressLine ?? '',
       district: existing ? '' : "",
       allowInspection: base.allowInspection ?? true,
       allowCod: base.allowCod ?? true,
-      ageRange:
-        base.ageRangeMonths?.max === 3
-          ? "NEWBORN"
-          : base.ageRangeMonths?.max === 12
-            ? "OLDER"
-            : "INFANT",
+      ageMin: base.ageRangeMonths?.min ?? 3,
+      ageMax: base.ageRangeMonths?.max ?? 6,
     },
   });
   const watched = useWatch({ control: form.control });
+  useListingAddress(form, demo.user?.id, Boolean(editId), demo.state.addresses);
   const provinces = useQuery({ queryKey: ['provinces'], queryFn: locations.provinces, staleTime: 86400000 });
   const wards = useQuery({ queryKey: ['wards', watched.provinceCode], queryFn: () => locations.wards(watched.provinceCode ?? ''), enabled: Boolean(watched.provinceCode), staleTime: 86400000 });
   const previewLocation = watched.provinceCode ? [wards.data?.find(item => item.code === watched.wardCode)?.name, provinces.data?.find(item => item.code === watched.provinceCode)?.name].filter(Boolean).join(', ') : '';
@@ -72,12 +91,7 @@ export function CreateListingPage() {
     GOOD: "Còn tốt",
     USED: "Đã sử dụng",
   };
-  const ageRange =
-    watched.ageRange === "NEWBORN"
-      ? { min: 0, max: 3 }
-      : watched.ageRange === "OLDER"
-        ? { min: 6, max: 12 }
-        : { min: 3, max: 6 };
+  const ageRange = { min: watched.ageMin ?? 3, max: watched.ageMax ?? 6 };
   const preview = {
     ...base,
     listingType: watched.listingType ?? base.listingType,
@@ -85,15 +99,19 @@ export function CreateListingPage() {
     video,
     conditionDescription: labels[watched.condition ?? base.condition],
     name: watched.name ?? base.name,
-    price: Number((watched.price ?? "").replace(/\D/g, "")),
-    originalPrice: Number((watched.originalPrice ?? "").replace(/\D/g, "")),
+    price: Number.isFinite(Number(priceDigits(watched.price ?? ''))) ? Math.max(0, Number(priceDigits(watched.price ?? ''))) : 0,
+    originalPrice: Number.isFinite(Number(priceDigits(watched.originalPrice ?? ''))) ? Math.max(0, Number(priceDigits(watched.originalPrice ?? ''))) : 0,
+    stock: watched.listingType === 'FREE_EXCHANGE' ? 1 : watched.stock,
     description: watched.description,
     images,
     condition: watched.condition ?? base.condition,
+    usageDuration: watched.usageDuration || null,
+    hasDefects: watched.hasDefects ?? null,
+    defectDescription: watched.hasDefects === true ? watched.defectDescription : null,
     location: [watched.district, watched.city].filter(Boolean).join(", "),
   };
   const upload = async (files: FileList | null) => {
-    if (!files) return;
+    if (!files?.length) return;
     if (demo.mode === 'api') {
       if (uploading) return;
       if (images.length >= 8) { toast.error('Tối đa 8 ảnh cho mỗi tin.'); return; }
@@ -110,21 +128,25 @@ export function CreateListingPage() {
     );
     if (accepted.length !== files.length)
       toast.error("Chỉ nhận ảnh tối đa 2MB trong demo.");
-    const urls = await Promise.all(
-      accepted.slice(0, 8 - images.length).map(
-        (file) =>
-          new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () =>
-              typeof reader.result === "string"
-                ? resolve(reader.result)
-                : reject(new Error("Invalid image"));
-            reader.onerror = () => reject(new Error("Image read failed"));
-            reader.readAsDataURL(file);
-          }),
-      ),
-    );
-    setImages((current) => [...current, ...urls].slice(0, 8));
+    if (!accepted.length || uploading || images.length >= 8) return;
+    setUploading(true);
+    try {
+      const urls = await Promise.all(
+        accepted.slice(0, 8 - images.length).map(
+          (file) =>
+            new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                typeof reader.result === "string"
+                  ? resolve(reader.result)
+                  : reject(new Error("Invalid image"));
+              reader.onerror = () => reject(new Error("Image read failed"));
+              reader.readAsDataURL(file);
+            }),
+        ),
+      );
+      setImages((current) => [...current, ...urls].slice(0, 8));
+    } finally { setUploading(false); }
   };
   const save = async (values: ListingValues, status: ProductStatus) => {
     if (!demo.requireSession() || !demo.user) return;
@@ -156,20 +178,25 @@ export function CreateListingPage() {
       ...base,
       name: values.name,
       description: values.description,
+      addressLine: values.addressLine,
+      provinceCode: values.provinceCode,
+      wardCode: values.wardCode,
       price: values.price,
       originalPrice: values.originalPrice,
+      stock: values.stock,
       categoryId: values.categoryId,
       condition: values.condition,
       allowCod: values.allowCod,
       allowInspection: values.allowInspection,
-      ageRangeMonths: ageRange,
+      ageRangeMonths: { min: values.ageMin, max: values.ageMax },
       video,
       id,
       slug: existing?.slug ?? id,
       sellerId: demo.user.id,
       images,
       imageAlt: values.name,
-      listingType: "SALE",
+      ...listingMetadataInput(values, categories.find(category => category.id === values.categoryId)),
+      listingType: values.listingType,
       status,
       conditionDescription: labels[values.condition],
       location: [values.district, values.city].filter(Boolean).join(", "),
@@ -182,7 +209,7 @@ export function CreateListingPage() {
     );
     navigate("/profile");
   };
-  if (editId && (!existing || existing.status === 'SOLD')) return <main className="pt-36 px-margin pb-16 space-y-4"><h1 className="text-2xl font-semibold">Không thể sửa tin đăng này</h1><p>Chỉ có thể sửa tin của bạn khi chưa bán hoặc hoàn tất trao tặng.</p><Link className="text-primary underline" to="/profile">Về tin đăng của tôi</Link></main>;
+  if (editId && (!existing || ['SOLD', 'RESERVED'].includes(existing.status))) return <main className="pt-36 px-margin pb-16 space-y-4"><h1 className="text-2xl font-semibold">Không thể sửa tin đăng này</h1><p>Chỉ có thể sửa tin của bạn khi chưa được giữ cho đơn hàng, chưa bán hoặc hoàn tất trao tặng.</p><Link className="text-primary underline" to="/profile">Về tin đăng của tôi</Link></main>;
   return (
     <main className="w-full pt-28 bg-surface">
       <div className="flex flex-col w-full">
@@ -216,6 +243,7 @@ export function CreateListingPage() {
               categories={categories}
               onSave={save}
               pending={uploading || mutation.isPending}
+              uploading={uploading}
               onUpload={(files) => {
                 void upload(files).catch((error: unknown) =>
                   toast.error(error instanceof Error ? error.message : 'Không tải được ảnh.'),
@@ -253,18 +281,9 @@ export function CreateListingPage() {
                 descriptionExcerpt: preview.description ?? "",
                 location: previewLocation,
                 conditionLabel: preview.conditionDescription,
-                sizeLabel: ageRange.min + "–" + ageRange.max + " tháng",
-                discountLabel:
-                  preview.originalPrice > 0
-                    ? "Tiết kiệm " +
-                      Math.max(
-                        0,
-                        Math.round(
-                          (1 - preview.price / preview.originalPrice) * 100,
-                        ),
-                      ) +
-                      "%"
-                    : "Chưa nhập giá mua mới",
+                sizeLabel: formatRecommendedAgeRange(ageRange.min, ageRange.max),
+                discountLabel: preview.listingType === 'SALE' && savingPercent(preview.price, preview.originalPrice) !== null
+                  ? `Ti\u1ebft ki\u1ec7m ${savingPercent(preview.price, preview.originalPrice)}%` : '',
               }}
             />
           </div>

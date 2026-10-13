@@ -294,14 +294,7 @@ export function InspectionSummary({ data }: { data: InspectionSummaryData }) {
             {" Hotline Mẹ Bỉm: "}
             <strong>{"sản phẩm (Phím 1)"}</strong>
           </a>
-          <button
-            className="inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-secondary-container text-on-secondary-container font-label-md text-label-md hover:bg-secondary-fixed transition-colors"
-            type="button"
-            data-demo-action="chat"
-          >
-            <Icon name="forum" className="text-[18px]" />
-            {" Chat trực tiếp với Ban Quản Trị "}
-          </button>
+
         </div>
       </div>
     </div>

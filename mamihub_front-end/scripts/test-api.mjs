@@ -1,7 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { assertTestEnvironment, verifyTestDatabase } from '../../mamihub_back-end/test/test-safety.mjs';
+assertTestEnvironment();
+await verifyTestDatabase();
 const frontend = fileURLToPath(new URL('../', import.meta.url));
-const backend = fileURLToPath(new URL('../../mevebe_back-end/', import.meta.url));
+const backend = fileURLToPath(new URL('../../mamihub_back-end/', import.meta.url));
 function run(cwd, args, env = process.env) {
   const result = spawnSync(process.execPath, args, { cwd, env, stdio: 'inherit' });
   return result.status ?? 1;

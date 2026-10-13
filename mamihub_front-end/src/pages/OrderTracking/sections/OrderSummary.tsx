@@ -172,16 +172,7 @@ export function OrderSummary({ data }: { data: OrderSummaryData }) {
             <Icon name="phone_in_talk" className="text-[18px]" />
             {" Xem đơn hàng của mẹ "}
           </a>
-          <button
-            hidden={mode === 'api'}
-            className="w-full py-2.5 px-4 rounded-xl bg-action text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-primary transition-all shadow-xs"
-            type="button"
-            data-demo-action="chat"
-            disabled={mode === 'api'}
-          >
-            <Icon name="forum" className="text-[18px]" />
-            {" Chat trực tiếp với Mamihub "}
-          </button>
+
         </div>
       </div>
     </aside>

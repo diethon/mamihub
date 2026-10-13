@@ -80,16 +80,8 @@ export function FlashDealCard({ data }: { data: FlashDealCardData }) {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          <button
-            className="py-2 px-3 bg-secondary-container text-primary rounded-xl font-label-sm text-label-sm font-semibold hover:bg-primary-fixed transition-colors flex items-center justify-center gap-1"
-            type="button"
-            data-demo-action="chat"
-            data-demo-id={data.product.id}
-          >
-            <Icon name="chat" className="text-[16px]" />
-            <span>{"Nhắn tin"}</span>
-          </button>
+        <div className="grid gap-2 pt-1">
+
           {free ? <Link to={data.detailHref} className="flex items-center justify-center gap-1 rounded-xl bg-secondary-container px-3 py-2 text-xs font-semibold text-primary hover:bg-primary-fixed focus-visible:outline-2 focus-visible:outline-primary"><Gift size={14} aria-hidden="true" />Xem món đồ</Link> : (
           <button
             className="py-2 px-3 bg-action text-on-primary rounded-xl font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-1 shadow-xs"

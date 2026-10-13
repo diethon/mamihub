@@ -31,7 +31,7 @@ vẫn dùng ExchangeRequest, không dùng cart/checkout.
 Chạy lại không tạo trùng hoặc đặt lại tồn kho, trạng thái duyệt, giá hay nội dung
 người bán đã sửa. Script không đổi 12 tin demo trước đó, tài khoản seed, mật khẩu,
 schema hoặc migrations. Mỗi lần apply có bản sao lưu riêng trong thư mục ignored
-`mevebe_back-end/.tmp/catalog-backups/`. Bản sao lưu có dữ liệu tài khoản test;
+`mamihub_back-end/.tmp/catalog-backups/`. Bản sao lưu có dữ liệu tài khoản test;
 không commit, chia sẻ công khai hoặc đưa vào frontend.
 
 ## Dọn dữ liệu test

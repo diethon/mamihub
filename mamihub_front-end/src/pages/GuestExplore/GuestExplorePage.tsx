@@ -90,7 +90,7 @@ export function GuestExplorePage() {
               </p>
               <p className="font-body-sm text-body-sm opacity-90">
                 {
-                  "Nhận ngay voucher 50.000₫ cho đơn đầu tiên + Tặng cẩm nang nuôi dạy con theo Easy"
+                  "Khám phá sản phẩm, lưu yêu thích và quản lý tin đăng của bạn"
                 }
               </p>
             </div>

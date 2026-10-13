@@ -2,14 +2,12 @@ import { formatCurrency } from "../../../utils/formatCurrency";
 import { formatTime } from "../../../utils/formatDate";
 import type { OrderTrackingMultiSellerShipmentsTrackingData } from "../../../types/screens";
 import { Icon } from "../../../components/common/Icon";
-import { useNavigate } from "react-router";
 
 export function OrderTrackingMultiSellerShipmentsTracking({
   data,
 }: {
   data: OrderTrackingMultiSellerShipmentsTrackingData;
 }) {
-  const navigate = useNavigate();
 
   return (
     <section className="stitch-space-y-space-md">
@@ -53,14 +51,7 @@ export function OrderTrackingMultiSellerShipmentsTracking({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              className="px-3.5 py-1.5 rounded-xl bg-surface-container-lowest text-primary font-label-sm text-label-sm hover:bg-secondary-container transition-all flex items-center gap-1 shadow-xs"
-              type="button"
-              onClick={() => navigate("/messages")}
-            >
-              <Icon name="chat" className="text-[16px]" />
-              {" Nhắn tin "}
-            </button>
+
             <button
               className="px-3.5 py-1.5 rounded-xl bg-surface-container-lowest text-secondary font-label-sm text-label-sm hover:bg-surface-container transition-all flex items-center gap-1 shadow-xs"
               type="button"
@@ -232,16 +223,6 @@ export function OrderTrackingMultiSellerShipmentsTracking({
                 {data.maiAnhLocation}
               </div>
             </div>
-          </div>
-          <div>
-            <button
-              className="px-3.5 py-1.5 rounded-xl bg-surface-container-lowest text-primary font-label-sm text-label-sm hover:bg-secondary-container transition-all flex items-center gap-1 shadow-xs"
-              type="button"
-              data-demo-action="chat"
-            >
-              <Icon name="chat" className="text-[16px]" />
-              {data.maiAnhChatLabel}
-            </button>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-on-surface-variant font-body-sm text-body-sm px-1">

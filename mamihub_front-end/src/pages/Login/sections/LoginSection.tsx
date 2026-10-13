@@ -60,7 +60,6 @@ export function LoginSection() {
           Đăng nhập
         </Button>
       </form>
-      <Link to={authLink('/verify-otp', search)} className="mt-4 block text-center text-sm text-primary hover:underline">Xác minh email hoặc gửi lại mã</Link>
       <p className="mt-6 text-center text-sm leading-6 text-on-surface-variant">
         Chưa có tài khoản?{" "}
         <Link

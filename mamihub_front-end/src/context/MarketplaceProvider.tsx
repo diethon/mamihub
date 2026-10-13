@@ -1,15 +1,14 @@
-import { chatApi } from "../api/chat.api";
 import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { DemoContext, type DemoContextValue } from './DemoContext';
 import { marketplace, type ApiProduct } from '../api/marketplace.api';
-import { ApiError, hasSession, refreshToken, setSession } from '../api/client';
+import { ApiError, accessToken, assertSessionGeneration, hasSession, refreshToken, sessionGeneration, setSession } from '../api/client';
 import { authApi } from '../api/auth.api';
 import type { DemoState } from '../types/demo';
 import type { OrderTotals, Product, ShippingAddress, User } from '../types';
-import { authReturnTo, authLink } from '../lib/authRedirect';
+import { authDestination, authLink } from '../lib/authRedirect';
 import { MAX_LISTING_PRICE, listingFilterPrice } from '../lib/listingPrice';
 
 const emptyTotals: OrderTotals = { subtotal: 0, shipping: 0, shippingDiscount: 0, voucherDiscount: 0, total: 0, savings: 0 };
@@ -22,12 +21,27 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<Record<string, string>>({});
   const [authError, setAuthError] = useState<string>();
   const params = new URLSearchParams(location.search);
+  const adminArea = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
   const session = useQuery({ queryKey: ['session'], queryFn: async () => {
     if (!hasSession()) return null;
-    try { return await marketplace.me(); } catch (error) { if (error instanceof ApiError && error.status === 401) { setSession(null); return null; } throw error; }
+    const expected = sessionGeneration();
+    try {
+      const next = await marketplace.me();
+      const previous = queryClient.getQueryData<User>(['session']);
+      if (previous && (previous.id !== next.id || previous.role !== next.role)) {
+        const access = accessToken(); const refresh = refreshToken();
+        setSession(access && refresh ? { accessToken: access, refreshToken: refresh } : null);
+        if (hasSession()) queryClient.setQueryData(['session'], next);
+      }
+      return next;
+    } catch (error) {
+      assertSessionGeneration(expected);
+      if (error instanceof ApiError && error.status === 401) { setSession(null); return null; }
+      throw error;
+    }
   }, retry: false });
   const user = session.data ?? undefined;
-  const categoryQuery = useQuery({ queryKey: ['categories'], queryFn: marketplace.categories });
+  const categoryQuery = useQuery({ queryKey: ['categories'], queryFn: marketplace.categories, enabled: !adminArea });
   const search = new URLSearchParams();
   const giveaway = location.pathname === '/giveaway';
   const browsing = location.pathname === '/products' || giveaway;
@@ -46,16 +60,16 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     search.set('sort', params.get('sort') === 'oldest' ? 'oldest' : 'newest');
   }
   if (location.pathname === '/profile' && params.get('seller')) { search.set('seller', params.get('seller') ?? ''); search.set('limit', '100'); }
-  const catalog = useQuery({ queryKey: ['products', search.toString()], queryFn: () => marketplace.products(search.toString()), placeholderData: keepPreviousData });
+  const catalog = useQuery({ queryKey: ['products', search.toString()], queryFn: () => marketplace.products(search.toString()), placeholderData: keepPreviousData, enabled: !adminArea });
   const detailId = /^\/products\/([^/]+)$/.exec(location.pathname)?.[1];
   const detail = useQuery({ queryKey: ['product', detailId], queryFn: () => marketplace.product(detailId ?? ''), enabled: Boolean(detailId), retry: false });
   const profileId = location.pathname === '/profile' ? params.get('seller') : null;
   const profile = useQuery({ queryKey: ['user', profileId], queryFn: () => marketplace.user(profileId ?? ''), enabled: location.pathname === '/profile' && Boolean(profileId), retry: false });
-  const own = useQuery({ queryKey: ['own-products', user?.id], queryFn: marketplace.ownProducts, enabled: Boolean(user) });
-  const cart = useQuery({ queryKey: ['cart', user?.id], queryFn: marketplace.cart, enabled: Boolean(user) });
-  const favorites = useQuery({ queryKey: ['favorites', user?.id], queryFn: marketplace.favorites, enabled: Boolean(user) });
-  const addresses = useQuery({ queryKey: ['addresses', user?.id], queryFn: marketplace.addresses, enabled: Boolean(user) });
-  const orders = useQuery({ queryKey: ['orders', user?.id], queryFn: marketplace.orders, enabled: Boolean(user) });
+  const own = useQuery({ queryKey: ['own-products', user?.id], queryFn: marketplace.ownProducts, enabled: Boolean(user && !adminArea) });
+  const cart = useQuery({ queryKey: ['cart', user?.id], queryFn: marketplace.cart, enabled: Boolean(user && !adminArea) });
+  const favorites = useQuery({ queryKey: ['favorites', user?.id], queryFn: marketplace.favorites, enabled: Boolean(user && !adminArea) });
+  const addresses = useQuery({ queryKey: ['addresses', user?.id], queryFn: marketplace.addresses, enabled: Boolean(user && !adminArea) });
+  const orders = useQuery({ queryKey: ['orders', user?.id], queryFn: marketplace.orders, enabled: Boolean(user && !adminArea) });
   const orderId = /^\/orders\/([^/]+)(?:\/inspection)?$/.exec(location.pathname)?.[1];
   const order = useQuery({ queryKey: ['order', user?.id, orderId], queryFn: () => marketplace.order(orderId ?? ''), enabled: Boolean(user && orderId), retry: false });
   const selectedIds = selected.filter(id => cart.data?.items.some(item => item.productId === id));
@@ -73,14 +87,18 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const state: DemoState = { version: 1, userId: user?.id ?? null, users: [...users.values()], products: [...products.values()], accounts: user ? { [user.id]: account } : {}, orders: [...orderMap.values()], address, addresses: addresses.data ?? [], messages: [], conversations: [], inspection: {}, muted: [], blocked: [], sequence: 0, preferences };
   const mutation = useMutation({ mutationFn: async (operation: () => Promise<unknown>) => operation() });
   async function perform<T>(operation: () => Promise<T>, keys: string[], message?: string): Promise<T | undefined> {
+    const expected = sessionGeneration();
     try {
       const result = await mutation.mutateAsync(operation);
+      assertSessionGeneration(expected);
       await Promise.all(keys.map(key => queryClient.invalidateQueries({ queryKey: [key] })));
+      assertSessionGeneration(expected);
       if (message) toast.success(message);
       return result as T;
     } catch (error) {
+      if (sessionGeneration() !== expected || (error instanceof Error && error.name === 'AbortError')) return undefined;
       const message = ['/login', '/register'].includes(location.pathname) && error instanceof ApiError
-        ? error.status === 401 ? 'Email hoặc mật khẩu chưa đúng, hoặc tài khoản chưa xác minh email.'
+        ? error.status === 401 ? 'Email hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.'
         : error.status === 409 ? 'Email đã được đăng ký. Hãy đăng nhập hoặc đặt lại mật khẩu.'
         : error.status === 429 ? 'Bạn đã thử quá nhiều lần. Vui lòng chờ một phút rồi thử lại.'
         : error.message : error instanceof Error ? error.message : 'Không thể hoàn tất yêu cầu.';
@@ -97,10 +115,27 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       setAuthError(undefined);
       if (!password) { toast.error('Vui lòng nhập mật khẩu.'); return; }
       if (name) { const result = await perform(() => marketplace.register(email, name, password), []); if (result) navigate(authLink(`/verify-otp?email=${encodeURIComponent(email)}`, location.search)); }
-      else { const result = await perform(() => marketplace.login(email, password), []); if (result) { setSession(result); queryClient.setQueryData(['session'], result.user); navigate(authReturnTo(params.get('returnTo'))); } }
+      else {
+        const result = await perform(async () => {
+          try { return await marketplace.login(email, password); }
+          catch (error) {
+            if (error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {
+              navigate(authLink(`/verify-otp?email=${encodeURIComponent(email)}`, location.search));
+              return undefined;
+            }
+            throw error;
+          }
+        }, []);
+        if (result) { setSession(result); queryClient.setQueryData(['session'], result.user); navigate(authDestination(params.get('returnTo'), result.user.role)); }
+      }
     },
-    async loginGoogle(credential) { if (!credential) return; const result = await perform(() => marketplace.google(credential), []); if (result) { setSession(result); queryClient.setQueryData(['session'], result.user); navigate(authReturnTo(params.get('returnTo'))); } },
-    logout() { void perform(async () => { const token = refreshToken(); if (token) await authApi.logout(token); }, []).finally(() => { setSession(null); queryClient.clear(); setSelected([]); navigate('/login'); }); },
+    async loginGoogle(credential) { if (!credential) return; const result = await perform(() => marketplace.google(credential), []); if (result) { setSession(result); queryClient.setQueryData(['session'], result.user); navigate(authDestination(params.get('returnTo'), result.user.role)); } },
+    logout() {
+      const token = refreshToken();
+      // Local revocation is immediate even when the network is unavailable. A late logout never clears a new login.
+      setSession(null); navigate('/login');
+      if (token) void authApi.logout(token).catch(() => { /* Local session is already revoked. */ });
+    },
     addCart(id, buyNow) { if (!requireSession()) return; void perform(() => marketplace.putCart(id, 1), ['cart'], 'Đã thêm vào giỏ hàng.').then(result => { if (result) { setSelected(current => [...new Set([...current, id])]); if (buyNow) { setSelected([id]); navigate('/checkout'); } } }); },
     updateCart(id, quantity) { if (requireSession()) void perform(() => marketplace.putCart(id, quantity), ['cart', 'quote']); },
     removeCart(ids) { if (requireSession()) void perform(() => Promise.all(ids.map(id => marketplace.removeCart(id))), ['cart', 'quote']); },
@@ -108,7 +143,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     selectCart: setSelected,
     async favorite(id, force) { if (!requireSession()) return false; const add = force ?? !account.favorites.includes(id); return Boolean(await perform(async () => { await marketplace.favorite(id, add); return true; }, ['favorites'])); },
     voucher() { toast.info('MVP chưa hỗ trợ voucher.'); return false; },
-    async placeOrder(paymentMethod) { if (!requireSession()) return; if (paymentMethod !== 'COD') { toast.error('Hiện chỉ hỗ trợ thanh toán COD.'); return; } const result = await perform(() => marketplace.createOrder(address.id, selectedIds), ['cart', 'orders', 'own-products', 'products', 'quote'], 'Đã tạo đơn hàng COD.'); if (result) { setSelected([]); navigate(`/orders/${result.id}`); } return result; },
+    async placeOrder(paymentMethod) { if (!requireSession()) return; if (paymentMethod !== 'COD') { toast.error('Hiện chỉ hỗ trợ thanh toán COD.'); return; } const result = await perform(() => marketplace.createOrder(address.id, selectedIds), ['cart', 'orders', 'own-products', 'products', 'product', 'favorites', 'quote'], 'Đã tạo đơn hàng COD.'); if (result) { setSelected([]); navigate(`/orders/${result.id}`); } return result; },
     async saveProduct(product: Product) {
       const ownProduct = products.get(product.id);
       if (!ownProduct || !requireSession()) return;
@@ -117,8 +152,9 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     },
     async updateUser(values) { if (!requireSession()) return false; return Boolean(await perform(() => marketplace.updateProfile(values), ['session'], 'Đã cập nhật hồ sơ.')); },
     async updateAddress() { navigate('/profile'); return false; },
-    openConversation(id) { if (!requireSession()) return; const product = products.get(id); if (!product || product.sellerId === user?.id) return; void perform(() => chatApi.create(product.sellerId, product.id), ['conversations']).then(result => { if (result) navigate(`/messages/${result.id}`); }); }, sendMessage: unsupported, markRead: unsupported, toggleMuted: unsupported, block: unsupported,
-    inspect(id, accepted) { if (requireSession()) void perform(() => marketplace.inspectOrder(id, accepted), ['order', 'orders'], 'Đã ghi nhận kết quả nhận hàng.'); },
+    openConversation: unsupported, sendMessage: unsupported, markRead: unsupported, toggleMuted: unsupported, block: unsupported,
+    inspect(id, accepted, sellerId) { if (requireSession()) void perform(() => marketplace.inspectOrder(id, accepted, sellerId), ['order', 'orders', 'seller-orders', 'products', 'product', 'own-products'], 'Đã ghi nhận kết quả nhận hàng.'); },
+    cancelOrder(id, sellerId) { if (requireSession()) void perform(() => marketplace.cancelOrder(id, sellerId), ['order', 'orders', 'seller-orders', 'products', 'product', 'own-products', 'cart', 'favorites', 'quote'], 'Đã hủy và hoàn lại số lượng sản phẩm.'); },
     preference(key, value) { setPreferences(current => ({ ...current, [key]: value })); },
   };
   const authPage = ['/login', '/register', '/verify-otp', '/forgot-password', '/reset-password'].includes(location.pathname);

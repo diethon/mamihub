@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Icon } from './Icon';
+import { SupportEmailLink } from './SupportEmailLink';
 
 const navigationGroups = [
   { title: 'Khám phá', links: [
@@ -15,6 +16,8 @@ const navigationGroups = [
     ['Hướng dẫn đăng bán', '/help#sell'],
   ] },
   { title: 'Hướng dẫn', links: [
+    ['Giới thiệu Mamihub', '/about'],
+    ['Câu hỏi thường gặp', '/faq'],
     ['Mua hàng và COD', '/help#buy'],
     ['Cho tặng 0đ', '/help#free'],
     ['Báo cáo và giao nhận an toàn', '/help#reports'],
@@ -89,6 +92,7 @@ export function Footer() {
         <div className="mt-8 flex flex-col gap-3 border-t border-secondary-container pt-5 text-[13px] leading-5 text-secondary md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} Mamihub</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label="Thông tin pháp lý và liên hệ">
+            <SupportEmailLink email={import.meta.env.VITE_SUPPORT_EMAIL} compact className={linkStyle} />
             {legalLinks.map(({ label, href }) => href ? (
               href.startsWith('/') ? <Link key={label} to={href} className={linkStyle}>{label}</Link> : <a key={label} href={href} className={linkStyle}>{label}</a>
             ) : (
