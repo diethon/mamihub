@@ -107,6 +107,21 @@ test('explains a purchase-price estimate and deduplicates legacy SKU identity wh
   await expect(page.locator('#price-input')).toHaveValue('3.000.000');
 });
 
+test('shows matching pages even when the search excerpt contains no usable price', async ({ page }) => {
+  await fillPricing(page);
+  await page.route('**/api/products/pricing-suggestion', route => route.fulfill({ json: {
+    status: 'INSUFFICIENT_DATA', source: 'BASELINE', confidence: 'LOW', similarListingCount: 0, sellerPrice: 550000,
+    marketSources: { internalCount: 0, externalCount: 0 }, reasons: [],
+    matchedProducts: [{ title: 'Ghế ăn IKEA ANTILOP', price: null, condition: 'UNKNOWN', sourceUrl: 'https://shop.example/antilop' }],
+  } }));
+  await analyze(page).click();
+  await expect(card(page)).toContainText('Đã tìm thấy sản phẩm có tên/mã phù hợp');
+  await expect(card(page)).toContainText('Chưa lấy được giá rõ ràng');
+  await expect(card(page).getByRole('link', { name: 'Ghế ăn IKEA ANTILOP' })).toHaveAttribute('href', 'https://shop.example/antilop');
+  await expect(card(page)).not.toContainText('0đ');
+  await expect(card(page).getByRole('button', { name: /^Dùng giá/ })).toHaveCount(0);
+});
+
 test('only coarse listing area survives reload; street stays in the current form', async ({ page }) => {
   await mockListingLocations(page);
   await page.reload();

@@ -40,6 +40,19 @@ describe('direct search without an LLM search request', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [product({ content: 'Giá bán 3.500.000đ' })] }) }));
     expect(await new TavilyMarketProvider(config()).findComparableProducts(query)).toMatchObject([{ condition: 'UNKNOWN' }]);
   });
+  it('retains matching pages without prices or with ambiguous prices without making them comparables', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [
+      product({ content: 'Liên hệ để biết giá' }),
+      product({ url: 'https://other.example/s1', content: 'Giá từ 2.000.000đ đến 4.000.000đ' }),
+      product({ title: 'Máy hút sữa Spectra S2', url: 'https://wrong.example/s2', content: 'Liên hệ' }),
+    ] }) }));
+    const result = await new TavilyMarketProvider(config()).searchProducts(query);
+    expect(result.references).toEqual([]);
+    expect(result.matchedProducts).toEqual([
+      { title: 'Máy hút sữa Spectra S1', sourceUrl: 'https://shop.example/spectra-s1', price: null, condition: 'UNKNOWN' },
+      { title: 'Máy hút sữa Spectra S1', sourceUrl: 'https://other.example/s1', price: null, condition: 'UNKNOWN' },
+    ]);
+  });
   it.each([401, 429, 432, 433, 500])('fails safely on HTTP %s without another provider call', async status => {
     const fetcher = vi.fn().mockResolvedValue({ ok: false, status }); vi.stubGlobal('fetch', fetcher);
     await expect(new TavilyMarketProvider(config()).findComparableProducts(query)).rejects.toMatchObject({ httpStatus: status });

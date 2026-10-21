@@ -43,7 +43,7 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
   const result = current ? mutation.data : undefined;
   const display = result?.status === 'AVAILABLE' ? pricingDisplay(result, input) : undefined;
   const insufficient = result?.status === 'INSUFFICIENT_DATA' ? insufficientPricingDisplay(result) : undefined;
-  const unclassifiedMatches = result?.matchedProducts?.filter(item => item.condition === 'UNKNOWN') ?? [];
+  const unclassifiedMatches = result?.matchedProducts?.filter(item => item.condition === 'UNKNOWN' || item.price === null) ?? [];
   const identityLabel = result?.productIdentity && [...new Map([result.productIdentity.brand, result.productIdentity.model]
     .filter((value): value is string => Boolean(value))
     .map(value => [value.toLowerCase().replace(/[\s_-]/gu, ''), value])).values()].join(' · ');
@@ -63,10 +63,10 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
     {result?.productIdentity && <p className="text-sm text-secondary">Đang đối chiếu: <span className="font-medium text-on-surface">{identityLabel || result.productIdentity.name}</span></p>}
     {unclassifiedMatches.length > 0 && <div className="space-y-3 rounded-lg border border-border bg-white p-3">
       <p className="font-medium">Đã tìm thấy sản phẩm có tên/mã phù hợp</p>
-      <p className="text-sm leading-6 text-secondary">Giá tại các nguồn dưới đây chưa rõ tình trạng mới/cũ nên chưa được dùng để tính giá gợi ý.</p>
+      <p className="text-sm leading-6 text-secondary">Đây là các trang có tên/mã phù hợp. Nguồn chưa có giá rõ ràng hoặc chưa xác định mới/cũ chưa được dùng để tính giá gợi ý.</p>
       <ul className="space-y-3">{unclassifiedMatches.map(item => <li key={item.sourceUrl} className="space-y-1 text-sm">
         <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-words font-medium text-action underline underline-offset-2">{item.title}</a>
-        <p className="text-secondary">{money(item.price)} · Chưa rõ mới/cũ</p>
+        <p className="text-secondary">{item.price === null ? 'Chưa lấy được giá rõ ràng' : `${money(item.price)} · Chưa rõ mới/cũ`}</p>
       </li>)}</ul>
     </div>}
     {result?.status === 'INSUFFICIENT_DATA' && <div role="status" className="space-y-2"><p>Chưa đủ dữ liệu để đưa ra mức giá đáng tin cậy.</p>

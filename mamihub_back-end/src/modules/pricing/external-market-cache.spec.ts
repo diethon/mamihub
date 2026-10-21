@@ -85,6 +85,26 @@ describe('PostgreSQL cache read/write boundary', () => {
   });
 });
 describe('market cache hit/miss pricing flow', () => {
+  it('keeps product-only matches on both fresh search and cache hit without calling them usable prices', async () => {
+    const f = fixture();
+    f.own.references.mockResolvedValue({ ...marketStatistics([]), matchLevel: null });
+    const products = [{ title: row.title, price: null, condition: 'UNKNOWN' as const, sourceUrl: 'https://commerce.example/antilop' }];
+    const search = vi.fn().mockResolvedValue({ references: [], matchedProducts: products });
+    Object.assign(f.outside, { searchProducts: search });
+    f.table.upsert.mockImplementation(async args => {
+      f.table.findUnique.mockResolvedValue(args.create);
+      return {};
+    });
+    const first = await f.service.references(input, 'Ghế ăn');
+    const second = await f.service.references(input, 'Ghế ăn');
+    expect(first.matchedProducts).toEqual(products);
+    expect(second.matchedProducts).toEqual(products);
+    expect(first.statistics.similarListingCount).toBe(0);
+    expect(second.statistics.similarListingCount).toBe(0);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(f.outside.findComparableProducts).not.toHaveBeenCalled();
+    expect(f.table.upsert.mock.calls[0][0].create.cacheKey).toContain('|products:v1');
+  });
   it('uses a valid PostgreSQL cache without calling search or rewriting TTL', async () => {
     const f = fixture();
     f.table.findUnique.mockResolvedValue({ results: [row], expiresAt: new Date(Date.now() + 60000) });

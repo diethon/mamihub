@@ -12,6 +12,7 @@ import { ExternalMarketCacheService, externalMarketCacheKey } from './external-m
 import { marketStatistics } from './market-statistics.js';
 import { adjustAggregateReference, combinePreparedMarkets, prepareMarketReference, retainReferencePrices } from './market-evidence.js';
 import { PRICING_POLICY } from './pricing.policy.js';
+import { normalizeMatchedProducts } from './matched-market-products.js';
 
 export { median, retainMarketPrices, marketStatistics } from './market-statistics.js';
 @Injectable()
@@ -40,6 +41,7 @@ export class MarketReferenceService {
     let external: ExternalReferenceSummary = { ...marketStatistics([]), strongMatchCount: 0, references: [] };
     const settings = externalMarketConfig(this.config);
     const search: MarketSearchMetadata = { marketSearchAttempted: false, marketSearchSuccess: false };
+    let matchedProducts: NonNullable<MarketReference['matchedProducts']> = [];
     const weakInternalEvidence = internal.evidence && (internal.evidence.matchQuality < PRICING_POLICY.confidence.highMatch || internal.evidence.independentSources < 2);
     if (input.listingType === 'SALE' && settings.enabled && (internal.statistics.similarListingCount < Math.min(5, settings.minInternalComparables) || weakInternalEvidence)) {
       const started = Date.now();
@@ -58,13 +60,15 @@ export class MarketReferenceService {
       let externalSearchTriggered = false;
       let outlierCount = 0;
       const query = buildMarketSearchQuery(input, category);
-      const cacheKey = externalMarketCacheKey(query, input.categoryId);
+      // A separate namespace prevents old empty price-only searches from hiding identity matches.
+      const cacheKey = externalMarketCacheKey(query, input.categoryId) + (this.external.searchProducts ? '|products:v1' : '');
       try {
         const cacheStarted = Date.now();
         const cached = await this.cache.get(cacheKey, settings.provider, query);
         cacheLatencyMs += Date.now() - cacheStarted;
         cacheHit = cached.hit; expired = cached.expired; invalidCache = cached.invalid; storageAvailable = cached.storageAvailable;
-        negativeCacheHit = cached.hit && cached.results.length === 0;
+        matchedProducts = normalizeMatchedProducts(cached.matchedProducts ?? [], query);
+        negativeCacheHit = cached.hit && cached.results.length === 0 && matchedProducts.length === 0;
         let references = cached.results.slice(0, settings.maxResults);
         if (!cacheHit) {
           externalSearchTriggered = true;
@@ -72,18 +76,19 @@ export class MarketReferenceService {
           onStage?.('MARKET_SEARCH');
           searchStarted = Date.now();
           const results = await Promise.race([
-            this.external.findComparableProducts(query),
+            this.external.searchProducts ? this.external.searchProducts(query) : this.external.findComparableProducts(query).then(references => ({ references, matchedProducts: [] })),
             new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new OpenRouterRequestError('External deadline', 'TIMEOUT')), settings.timeoutMs); }),
           ]);
           searchLatencyMs = Date.now() - searchStarted;
           const validationStarted = Date.now();
-          const normalized = normalizeExternalReferences(results, query).slice(0, settings.maxResults);
+          matchedProducts = normalizeMatchedProducts(results.matchedProducts, query).slice(0, settings.maxResults);
+          const normalized = normalizeExternalReferences(results.references, query).slice(0, settings.maxResults);
           references = retainReferencePrices(normalized);
           outlierCount = normalized.length - references.length;
           if (timer) { clearTimeout(timer); timer = undefined; }
           validationLatencyMs = Date.now() - validationStarted;
           const saveStarted = Date.now();
-          const saved = await this.cache.set(cacheKey, settings.provider, query, references);
+          const saved = await this.cache.set(cacheKey, settings.provider, query, references, matchedProducts);
           cacheWriteSucceeded = saved;
           cacheLatencyMs += Date.now() - saveStarted;
           storageAvailable = storageAvailable && saved;
@@ -107,7 +112,7 @@ export class MarketReferenceService {
         internalComparableCount: internal.statistics.similarListingCount, externalComparableCount: external.statistics.similarListingCount,
         newReferenceCount: external.evidence?.newCount ?? 0, usedReferenceCount: external.evidence?.usedCount ?? 0, unknownReferenceCount: external.evidence?.unknownCount ?? 0,
         outlierCount, rejectionReasons: outlierCount ? { OUTLIER: outlierCount } : {},
-        resultCount: external.references.length, ttlMinutes: cacheHit || cacheWriteSucceeded ? external.references.length === 0 ? settings.negativeCacheTtlMinutes : external.references.length === 1 ? settings.singleCacheTtlMinutes : settings.cacheTtlMinutes : null,
+        matchedProductCount: matchedProducts.length, resultCount: external.references.length, ttlMinutes: cacheHit || cacheWriteSucceeded ? external.references.length === 0 ? matchedProducts.length ? Math.min(15, settings.negativeCacheTtlMinutes) : settings.negativeCacheTtlMinutes : external.references.length === 1 ? settings.singleCacheTtlMinutes : settings.cacheTtlMinutes : null,
         cacheWriteAttempted: cacheWriteSucceeded !== undefined, cacheWriteSucceeded: cacheWriteSucceeded ?? null, storageAvailable,
         latency: Date.now() - started, success, fallbackUsed: internal.statistics.similarListingCount + external.statistics.similarListingCount === 0 });
     }
@@ -123,7 +128,7 @@ export class MarketReferenceService {
       }
     }
     const summary = combineMarketReferences(internal, external);
-    return { ...summary, ...search, summary: { internal, external, combined: summary.statistics } };
+    return { ...summary, ...search, matchedProducts, summary: { internal, external, combined: summary.statistics } };
   }
 }
 

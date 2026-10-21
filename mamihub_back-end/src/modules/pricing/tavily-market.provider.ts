@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ExternalMarketProvider } from './pricing.types.js';
-import type { ExternalPriceReference, MarketSearchQuery } from './pricing.types.js';
+import type { ExternalPriceReference, ExternalMarketSearchResult, MarketSearchQuery } from './pricing.types.js';
+import { normalizeMatchedProducts } from './matched-market-products.js';
 import { externalMarketConfig } from './external-market.config.js';
 import { buildWebMarketQuery, isRecord, referencesFromSearchAnnotations } from './openrouter-web-search.validation.js';
 import { OpenRouterRequestError, openRouterHttpError } from './openrouter-error.js';
@@ -12,11 +13,15 @@ import { normalizeExternalReferences } from './external-market.validation.js';
 /** Direct search API: no LLM search call or generated answer participates in prices. */
 @Injectable()
 export class TavilyMarketProvider extends ExternalMarketProvider {
+  private readonly logger = new Logger(TavilyMarketProvider.name);
   constructor(private readonly config: ConfigService) { super(); }
 
   async findComparableProducts(query: MarketSearchQuery): Promise<ExternalPriceReference[]> {
+    return (await this.searchProducts(query)).references;
+  }
+  async searchProducts(query: MarketSearchQuery): Promise<ExternalMarketSearchResult> {
     const settings = externalMarketConfig(this.config);
-    if (!settings.enabled) return [];
+    if (!settings.enabled) return { references: [], matchedProducts: [] };
     const apiKey = this.config.get<string>('TAVILY_API_KEY', '').trim();
     if (!apiKey) throw new OpenRouterRequestError('Tavily search key is not configured', 'UNCONFIGURED');
     const started = Date.now();
@@ -55,6 +60,13 @@ export class TavilyMarketProvider extends ExternalMarketProvider {
         if (verified.reference) parsed.references = normalizeExternalReferences([...parsed.references, verified.reference], query);
       }
     }
-    return parsed.references.slice(0, settings.maxResults);
+    const matchedProducts = normalizeMatchedProducts(diagnostics.filter(item => item.productMatched).map(item => {
+      const sourceUrl = annotations[item.rank - 1]?.url_citation.url;
+      const priceReference = parsed.references.find(reference => reference.sourceUrl === sourceUrl);
+      return { title: item.productTitle, sourceUrl, price: priceReference?.price ?? null, condition: priceReference?.condition ?? item.condition ?? 'UNKNOWN' };
+    }), query);
+    this.logger.log({ event: 'direct_market_search', provider: 'tavily', received: body.results.length,
+      matchedProductCount: matchedProducts.length, priceReferenceCount: parsed.references.length, rejections: parsed.rejected });
+    return { references: parsed.references.slice(0, settings.maxResults), matchedProducts };
   }
 }

@@ -4,7 +4,7 @@ export interface MarketSources { internalCount: number; externalCount: number }
 export interface PricingSourceMetadata {
   productIdentity?: { name: string; brand: string | null; model: string | null };
   referenceProducts?: Array<{ title: string; price: number; condition: ProductCondition | 'UNKNOWN'; sourceUrl: string }>;
-  matchedProducts?: Array<{ title: string; price: number; condition: ProductCondition | 'UNKNOWN'; sourceUrl: string }>;
+  matchedProducts?: Array<{ title: string; price: number | null; condition: ProductCondition | 'UNKNOWN'; sourceUrl: string }>;
   marketSearchAttempted?: boolean;
   marketSearchSuccess?: boolean;
   marketSearchFailureReason?: 'UNAUTHORIZED' | 'INSUFFICIENT_CREDITS' | 'RATE_LIMITED' | 'UPSTREAM_UNAVAILABLE' | 'REQUEST_REJECTED' | 'INVALID_RESPONSE' | 'TRUNCATED_RESPONSE' | 'SEARCH_NOT_EXECUTED' | 'TIMEOUT' | 'NETWORK_ERROR' | 'UNCONFIGURED';

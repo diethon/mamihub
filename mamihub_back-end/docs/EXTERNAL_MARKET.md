@@ -127,6 +127,8 @@ The normalized cache schema/key version stays v3: these changes add no incompati
 
 Name-only inferred-code matching adds `|identity:code-title-v1` to those title cache keys. This avoids reusing empty searches made before code/type matching was supported; existing brand/model keys and cache JSON remain unchanged. No existing cache rows are deleted.
 
+Direct providers that support product discovery also append `|products:v1`, so old empty price-only caches cannot hide found pages. Cache JSON can contain `{version:1,references:[...],matchedProducts:[...]}`; legacy reference arrays remain readable. Both collections are validated separately on read/write. Product-only entries last at most 15 minutes (bounded by the configured negative TTL). A product-only cache hit is not an empty search, but still contributes zero price comparables. No-price matches never enter baseline prices or AI price aggregates. The backend logs matched-product and accepted-price counts separately, with bounded rejection reasons and no raw source content.
+
 ```powershell
 # Recorded replay, no paid search; optional one public source request.
 npx tsx test/pricing-market-replay.mts

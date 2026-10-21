@@ -15,6 +15,7 @@ import { buildMarketSearchQuery, publicProductText } from './external-market.val
 import { safeMarketSourceUrl } from './market-search-diagnostics.js';
 import { isIP } from 'node:net';
 import { adjustedComparablePrice } from './market-evidence.js';
+import { normalizeMatchedProducts } from './matched-market-products.js';
 
 @Injectable()
 export class PricingSuggestionService {
@@ -55,13 +56,10 @@ export class PricingSuggestionService {
     const external = reference.summary?.external;
     // Identity matches are distinct from evidence usable for valuation. Unknown
     // condition prices can be shown for inspection, never used as new/used prices.
-    const matchedProducts = (external?.references ?? []).flatMap(item => {
-      const sourceUrl = item.sourceUrl && safeMarketSourceUrl(item.sourceUrl);
-      if (!sourceUrl) return [];
-      const url = new URL(sourceUrl);
-      if (url.protocol !== 'https:' || isIP(url.hostname) || !url.hostname.includes('.') || /\.(?:local|localhost|internal)$/u.test(url.hostname)) return [];
-      return [{ title: publicProductText(item.title), price: item.price, condition: item.condition ?? 'UNKNOWN', sourceUrl }];
-    }).filter((item, index, items) => items.findIndex(candidate => candidate.sourceUrl === item.sourceUrl) === index).slice(0, 3);
+    const matchedProducts = normalizeMatchedProducts([
+      ...(external?.references ?? []).map(item => ({ title: item.title, price: item.price, condition: item.condition ?? 'UNKNOWN', sourceUrl: item.sourceUrl })),
+      ...(reference.matchedProducts ?? []),
+    ], identity).slice(0, 3);
     const referenceProducts = marketSources.externalCount ? (external?.references ?? []).flatMap(item => {
       if (!item.sourceUrl || !item.condition || item.condition === 'UNKNOWN') return [];
       const adjusted = adjustedComparablePrice(input, { name: item.title, brand: item.brand ?? null, model: item.model ?? null,

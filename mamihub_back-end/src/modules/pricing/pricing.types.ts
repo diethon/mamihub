@@ -11,7 +11,7 @@ export interface PricingSourceMetadata extends MarketSearchMetadata {
   pricingMethod?: 'INTERNAL_MARKET' | 'EXTERNAL_MARKET' | 'MIXED_MARKET' | 'RULE_FALLBACK';
   productIdentity?: { name: string; brand: string | null; model: string | null };
   referenceProducts?: Array<{ title: string; price: number; condition: ReferenceCondition; sourceUrl: string }>;
-  matchedProducts?: Array<{ title: string; price: number; condition: ReferenceCondition; sourceUrl: string }>;
+  matchedProducts?: MatchedMarketProduct[];
 }
 
 export type MatchLevel = 'BRAND_MODEL' | 'BRAND_CATEGORY' | 'TITLE_CATEGORY' | 'CATEGORY_CONDITION';
@@ -19,6 +19,8 @@ export type PriceAssessment = 'LOW' | 'FAIR' | 'HIGH';
 export type PricingConfidence = 'LOW' | 'MEDIUM' | 'HIGH';
 export type PricingStage = 'MARKET_SEARCH' | 'ANALYSIS';
 export type ReferenceCondition = ProductCondition | 'UNKNOWN';
+export interface MatchedMarketProduct { title: string; price: number | null; condition: ReferenceCondition; sourceUrl: string }
+export interface ExternalMarketSearchResult { references: ExternalPriceReference[]; matchedProducts: MatchedMarketProduct[] }
 export type PricingReasonCode = 'SOURCE_COUNTS' | 'RETAIL_ADJUSTED' | 'UNKNOWN_CONDITION' | 'CONDITION_USAGE' | 'DECLARED_DEFECTS' | 'SPARSE_INTERNAL' | 'PRICE_SPREAD' | 'STALE_REFERENCES' | 'ORIGINAL_PRICE_ESTIMATE';
 export interface WeightedComparable {
   price: number; quality: number; matchQuality: number; conditionQuality: number;
@@ -39,6 +41,7 @@ export interface MarketStatistics {
   medianPrice: number | null; averagePrice: number | null;
 }
 export interface MarketReference extends MarketSearchMetadata {
+  matchedProducts?: MatchedMarketProduct[];
   statistics: MarketStatistics; matchLevel: MatchLevel | null; typicalFactor: number;
   summary?: MarketReferenceSummary;
   targetAdjusted?: boolean; samples?: WeightedComparable[]; evidence?: MarketEvidence;
@@ -98,5 +101,6 @@ export abstract class MarketProvider {
   abstract references(input: PricingSuggestionDto): Promise<MarketReference>;
 }
 export abstract class ExternalMarketProvider {
+  searchProducts?(query: MarketSearchQuery): Promise<ExternalMarketSearchResult>;
   abstract findComparableProducts(query: MarketSearchQuery): Promise<ExternalPriceReference[]>;
 }

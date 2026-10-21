@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
-import type { ExternalPriceReference, MarketSearchQuery } from './pricing.types.js';
+import type { ExternalPriceReference, MarketSearchQuery, MatchedMarketProduct } from './pricing.types.js';
+import { normalizeMatchedProducts } from './matched-market-products.js';
 import { normalizePricingText, PRICING_POLICY } from './pricing.policy.js';
 import { declaredModelNumbers, marketWheelVariant, modelCodes, normalizeExternalReferences } from './external-market.validation.js';
 import { externalMarketConfig } from './external-market.config.js';
@@ -29,6 +30,7 @@ export function externalMarketCacheKey(query: MarketSearchQuery, category = quer
 }
 export interface ExternalCacheLookup {
   hit: boolean; negative: boolean; expired: boolean; invalid: boolean; storageAvailable: boolean; results: ExternalPriceReference[];
+  matchedProducts?: MatchedMarketProduct[];
 }
 const cacheFields = new Set(['title', 'price', 'currency', 'source', 'sourceUrl', 'capturedAt', 'condition', 'usageDuration', 'hasDefects', 'originalPrice', 'brand', 'model', 'category']);
 export function readCachedExternalReferences(value: unknown, query: MarketSearchQuery): ExternalPriceReference[] | null {
@@ -70,18 +72,26 @@ export class ExternalMarketCacheService {
       const expiry = record.expiresAt.getTime();
       if (!Number.isFinite(expiry)) return { ...miss, invalid: true };
       if (expiry <= Date.now()) return { ...miss, expired: true };
-      const references = readCachedExternalReferences(record.results, query);
-      return references === null ? { ...miss, invalid: true } : { ...miss, hit: true, negative: references.length === 0, results: references };
+      const envelope = record.results && typeof record.results === 'object' && !Array.isArray(record.results) ? record.results : null;
+      if (envelope && (envelope.version !== 1 || !Array.isArray(envelope.matchedProducts) || Object.keys(envelope).some(key => !['version', 'references', 'matchedProducts'].includes(key)))) return { ...miss, invalid: true };
+      const references = readCachedExternalReferences(envelope ? envelope.references : record.results, query);
+      const matchedProducts = envelope ? normalizeMatchedProducts(envelope.matchedProducts, query) : [];
+      if (references === null || (envelope && Array.isArray(envelope.matchedProducts) && matchedProducts.length !== envelope.matchedProducts.length)) return { ...miss, invalid: true };
+      return { ...miss, hit: true, negative: references.length === 0 && matchedProducts.length === 0, results: references, ...(envelope ? { matchedProducts } : {}) };
     } catch { return { ...miss, storageAvailable: false }; }
   }
-  async set(cacheKey: string, provider: string, query: MarketSearchQuery, results: ExternalPriceReference[]): Promise<boolean> {
+  async set(cacheKey: string, provider: string, query: MarketSearchQuery, results: ExternalPriceReference[], products: MatchedMarketProduct[] = []): Promise<boolean> {
     // Whitelist even typed input; never serialize an upstream object/entity, prompt or final AI price.
     const references = normalizeExternalReferences(results, query);
     if (references.length !== results.length) return false;
+    const matchedProducts = normalizeMatchedProducts(products, query);
+    if (matchedProducts.length !== products.length) return false;
     const settings = externalMarketConfig(this.config);
-    const ttl = references.length === 0 ? settings.negativeCacheTtlMinutes : references.length === 1 ? settings.singleCacheTtlMinutes : settings.cacheTtlMinutes;
+    const ttl = references.length === 0 ? matchedProducts.length ? Math.min(15, settings.negativeCacheTtlMinutes) : settings.negativeCacheTtlMinutes : references.length === 1 ? settings.singleCacheTtlMinutes : settings.cacheTtlMinutes;
+    const jsonReferences = references.map(jsonReference);
     const data = {
-      query: query.query, results: references.map(jsonReference),
+      query: query.query, results: matchedProducts.length ? { version: 1, references: jsonReferences,
+        matchedProducts: matchedProducts.map(item => ({ title: item.title, price: item.price, condition: item.condition, sourceUrl: item.sourceUrl })) } : jsonReferences,
       // Provider failures never reach this write path. Cache normalized sources only.
       expiresAt: new Date(Date.now() + ttl * 60000),
     };
