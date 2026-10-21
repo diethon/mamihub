@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router";
 import { useForm, useWatch } from "react-hook-form";
@@ -41,7 +42,7 @@ function ListingEditor() {
   const existing = demo.state.products.find(
     (product) => product.id === editId && product.sellerId === demo.user?.id,
   );
-  const initialListingType: ListingType = params.get('listingType') === 'FREE_EXCHANGE' ? 'FREE_EXCHANGE' : 'SALE';
+  const initialListingType: ListingType = FREE_EXCHANGE_ENABLED && params.get('listingType') === 'FREE_EXCHANGE' ? 'FREE_EXCHANGE' : 'SALE';
   // Keep the inventory baseline tied to this form, not a later query refetch.
   const [expectedStock] = useState(existing?.stock);
   const base = existing ?? { ...mockListingFormData.product, listingType: initialListingType, id: '', slug: '', name: '', description: '', price: 0, originalPrice: 0, images: [], categoryId: categories[0]?.id ?? '', sellerId: demo.user?.id ?? '' };

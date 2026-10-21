@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, Heart } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
+import { BrandLogo } from "../common/BrandLogo";
 
 export function AccountShell({ children }: { children: ReactNode }) {
   return (
@@ -10,13 +11,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
           <Link
             to="/"
             className="inline-flex items-center gap-2.5 text-primary"
+            aria-label="Mamihub — Trang chủ"
           >
-            <span className="flex size-9 items-center justify-center rounded-xl bg-accent">
-              <Heart className="size-5" strokeWidth={1.8} aria-hidden="true" />
-            </span>
-            <span className="font-display text-[22px] font-semibold">
-              Mamihub
-            </span>
+            <BrandLogo className="h-auto w-[148px] sm:w-[168px]" />
           </Link>
           <Link
             to="/"

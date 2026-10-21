@@ -1,0 +1,38 @@
+{
+    default_sni {$PREVIEW_IP}
+}
+
+import /etc/caddy/Caddyfile.domains
+
+{$PREVIEW_IP} {
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+        }
+    }
+    encode zstd gzip
+    header -Server
+
+    @private path /api/docs /api/docs/* /api/docs-json /api/docs-yaml /__test__ /__test__/* /api/__test__ /api/__test__/*
+    handle @private {
+        respond 404
+    }
+
+    @api path /api /api/*
+    handle @api {
+        request_body {
+            max_size 45MB
+        }
+        reverse_proxy backend:3000 {
+            flush_interval -1
+        }
+    }
+
+    handle {
+        root * /srv-ip
+        header Cache-Control "no-cache"
+        try_files {path} /index.html
+        file_server
+    }
+}

@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../../lib/features';
 import { LocationSelect } from '../../../components/address/LocationSelect';
 import { useSearchParams } from 'react-router';
 import { useDemo } from '../../../context/DemoContext';
@@ -55,7 +56,7 @@ export function MarketplaceFilters({ filters, onChange, onReset, giveaway = fals
         </label>)}
       </fieldset>
     </details>
-    {!giveaway && <label className="block space-y-3 border-t border-border/60 pt-5">
+    {FREE_EXCHANGE_ENABLED && !giveaway && <label className="block space-y-3 border-t border-border/60 pt-5">
       <span className="font-semibold">Loại tin đăng</span>
       <select aria-label="Loại tin đăng" className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary" value={params.get('listingType') ?? ''} onChange={event => { const next = new URLSearchParams(params); if (event.target.value) next.set('listingType', event.target.value); else next.delete('listingType'); next.set('page', '1'); setParams(next); }}>
         <option value="">Tất cả</option><option value="SALE">Đang bán</option><option value="FREE_EXCHANGE">Cho tặng 0đ</option>

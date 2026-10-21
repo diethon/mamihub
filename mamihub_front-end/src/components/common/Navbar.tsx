@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Grid2X2, ChevronDown, Plus, Gift, Menu, X, ArrowRight } from 'lucide-react';
@@ -11,7 +12,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const category = new URLSearchParams(location.search).get('category');
   const categoryActive = location.pathname === '/products' && Boolean(category);
-  const navigation = [{ label: 'Trang chủ', to: '/' }, { label: 'Khám phá', to: '/products' }, { label: 'Cho tặng 0đ', to: '/giveaway' },
+  const navigation = [{ label: 'Trang chủ', to: '/' }, { label: 'Khám phá', to: '/products' }, ...(FREE_EXCHANGE_ENABLED ? [{ label: 'Cho tặng 0đ', to: '/giveaway' }] : []),
     ...(user?.role === 'ADMIN' ? [{ label: 'Quản trị', to: '/admin' }] : [])];
   const isActive = (to: string) => location.pathname === to && !(to === '/products' && categoryActive);
   const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
@@ -61,7 +62,7 @@ export function Navbar() {
             </nav>
           </DrawerContent>
         </Drawer>
-        <Link to="/giveaway" aria-current={isActive('/giveaway') ? 'page' : undefined} className={linkClass(isActive('/giveaway'))}><Gift size={16} aria-hidden="true" />Cho tặng 0đ</Link>
+        {FREE_EXCHANGE_ENABLED && <Link to="/giveaway" aria-current={isActive('/giveaway') ? 'page' : undefined} className={linkClass(isActive('/giveaway'))}><Gift size={16} aria-hidden="true" />Cho tặng 0đ</Link>}
         <Link to="/listings/new" className={`inline-flex items-center gap-1 font-semibold text-action ${focusClass}`}><Plus size={16} aria-hidden="true" />Đăng bán</Link>
       </div>
     </nav>

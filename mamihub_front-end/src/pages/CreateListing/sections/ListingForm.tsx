@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../../lib/features';
 import { useRef } from "react";
 import { LoaderCircle } from 'lucide-react';
 import { Button } from "../../../components/ui/button";
@@ -66,7 +67,7 @@ export function ListingForm({
         noValidate
         onSubmit={handleSubmit((values) => onSave(values, "PENDING"))}
       >
-        <label className="block space-y-2">Loại tin đăng<select aria-label="Loại tin đăng" className="w-full h-12 px-4 rounded-xl bg-surface-container-low" {...register('listingType', { onChange: event => { if (event.target.value === 'FREE_EXCHANGE') { setValue('price', '0', { shouldValidate: true }); setValue('stock', 1, { shouldValidate: true }); setValue('negotiable', false); } } })}><option value="SALE">Bán sản phẩm</option><option value="FREE_EXCHANGE">Cho tặng 0đ</option></select></label>
+        <label className="block space-y-2">Loại tin đăng<select aria-label="Loại tin đăng" className="w-full h-12 px-4 rounded-xl bg-surface-container-low" {...register('listingType', { onChange: event => { if (event.target.value === 'FREE_EXCHANGE') { setValue('price', '0', { shouldValidate: true }); setValue('stock', 1, { shouldValidate: true }); setValue('negotiable', false); } } })}><option value="SALE">Bán sản phẩm</option>{FREE_EXCHANGE_ENABLED && <option value="FREE_EXCHANGE">Cho tặng 0đ</option>}</select></label>
         <div role="region" aria-label="Hình ảnh sản phẩm" aria-busy={uploading} className="bg-surface-container-lowest p-5 md:p-6 rounded-2xl border border-border stitch-space-y-space-md">
           <div className="flex items-center justify-between">
             <div>

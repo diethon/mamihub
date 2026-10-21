@@ -1,0 +1,51 @@
+name: mamihub-ssh-preview
+
+services:
+  backend:
+    image: mamihub-backend:latest
+    env_file: ./.env.production
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      FRONTEND_URL: http://localhost:8080
+      TRUST_PROXY_HOPS: "1"
+      AI_PRICING_ENABLED: "false"
+      EXTERNAL_MARKET_ENABLED: "false"
+      MARKET_SOURCE_VERIFICATION_ENABLED: "false"
+      MARKET_SEARCH_DEBUG: "false"
+    expose: ["3000"]
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api', {signal: AbortSignal.timeout(4000)}).then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  frontend:
+    image: mamihub-frontend-ssh-preview:latest
+    build:
+      context: ./mamihub_front-end
+      args:
+        VITE_API_URL: /api
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env.production}
+        VITE_SUPPORT_EMAIL: ${VITE_SUPPORT_EMAIL:-}
+    ports: ["127.0.0.1:8080:80"]
+    volumes:
+      - ./deploy/Caddyfile.ssh-preview:/etc/caddy/Caddyfile:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:2019/config/]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

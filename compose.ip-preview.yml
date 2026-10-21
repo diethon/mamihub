@@ -1,0 +1,10 @@
+# Optional overlay for a public HTTPS IP preview while domain DNS is repaired.
+# Uses the relative-API frontend bundle exported to deploy/ip-preview-dist.
+services:
+  frontend:
+    environment:
+      PREVIEW_IP: ${PREVIEW_IP:?Set PREVIEW_IP in .env.production}
+    volumes:
+      - ./mamihub_front-end/Caddyfile:/etc/caddy/Caddyfile.domains:ro
+      - ./deploy/Caddyfile.ip-preview:/etc/caddy/Caddyfile:ro
+      - ./deploy/ip-preview-dist:/srv-ip:ro

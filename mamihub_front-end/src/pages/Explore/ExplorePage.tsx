@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { formatCurrency } from "../../utils/formatCurrency";
 import {
   mockExplorePageData,
@@ -29,7 +30,7 @@ import { Gift } from 'lucide-react';
 import { MarketplaceFilters } from './sections/MarketplaceFilters';
 import { MAX_LISTING_PRICE, listingFilterPrice } from '../../lib/listingPrice';
 export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
-  const giveaway = preset === 'giveaway';
+  const giveaway = FREE_EXCHANGE_ENABLED && preset === 'giveaway';
   const { state, account, categories: apiCategories, catalog, catalogLoading, mode } = useDemo();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -73,7 +74,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
     mockListingCapabilities,
   )).filter(
     (product) =>
-      (giveaway ? product.listingType === 'FREE_EXCHANGE' : mode === 'api' || !params.get('listingType') || product.listingType === params.get('listingType')) && (!favoritesView || account.favorites.includes(product.id)),
+      (FREE_EXCHANGE_ENABLED || product.listingType === 'SALE') && (giveaway ? product.listingType === 'FREE_EXCHANGE' : mode === 'api' || !params.get('listingType') || product.listingType === params.get('listingType')) && (!favoritesView || account.favorites.includes(product.id)),
   );
   const total = mode === 'api' && !favoritesView ? catalog?.total ?? 0 : matched.length;
   const pageCount = Math.max(1, Math.ceil(total / 9));
@@ -138,7 +139,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
     ...(filters.categories.length ? [{ label: data.selectedCategoryLabel, clear: () => update({ ...filters, categories: [] }), name: 'danh mục' }] : []),
     ...(filters.conditions.length ? [{ label: filters.conditions.map(value => conditionLabels[value]).join(', '), clear: () => update({ ...filters, conditions: [] }), name: 'tình trạng' }] : []),
     ...(!giveaway && (filters.min > 0 || filters.max !== (mode === 'api' ? MAX_LISTING_PRICE : emptyFilters.max)) ? [{ label: `${formatCurrency(filters.min, 'đ')} – ${filters.max === MAX_LISTING_PRICE ? 'Không giới hạn' : formatCurrency(filters.max, 'đ')}`, clear: () => update({ ...filters, min: 0, max: mode === 'api' ? MAX_LISTING_PRICE : 2500000 }), name: 'giá' }] : []),
-    ...(!giveaway && params.get('listingType') ? [{ label: params.get('listingType') === 'FREE_EXCHANGE' ? 'Cho tặng 0đ' : 'Đang bán', clear: () => clearParam('listingType'), name: 'loại tin' }] : []),
+    ...(FREE_EXCHANGE_ENABLED && !giveaway && params.get('listingType') ? [{ label: params.get('listingType') === 'FREE_EXCHANGE' ? 'Cho tặng 0đ' : 'Đang bán', clear: () => clearParam('listingType'), name: 'loại tin' }] : []),
     ...(params.get('provinceCode') ? [{ label: selectedProvince?.name ?? 'Tỉnh / Thành phố đã chọn', clear: () => clearParam('provinceCode'), name: 'tỉnh / thành phố' }] : []),
     ...(filters.location ? [{ label: filters.location, clear: () => update({ ...filters, location: '' }), name: 'khu vực' }] : []),
   ];
@@ -264,7 +265,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
         <div className="explore-layout">
           {mode === 'api' ? <FilterSidebar giveaway={giveaway} data={mockFilterSidebarData} filters={filters} onChange={update} onReset={reset} onApply={() => { update(filters); document.getElementById('search-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} /> : <div className="explore-sidebar"><FilterSidebar giveaway={giveaway} data={mockFilterSidebarData} filters={filters} onChange={update} onReset={reset} onApply={() => { update(filters); document.getElementById('search-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} /></div>}
           <section className="min-w-0" aria-label="Kết quả sản phẩm">
-            {!giveaway && <div role="group" aria-label="Loại tin đăng nhanh" className="mb-4 flex gap-2 overflow-x-auto pb-1">
+            {FREE_EXCHANGE_ENABLED && !giveaway && <div role="group" aria-label="Loại tin đăng nhanh" className="mb-4 flex gap-2 overflow-x-auto pb-1">
               {([{ value: '', label: 'Tất cả' }, { value: 'SALE', label: 'Đang bán' }, { value: 'FREE_EXCHANGE', label: 'Cho tặng 0đ' }] as const).map(({ value, label }) => <button key={value} type="button" aria-pressed={(params.get('listingType') ?? '') === value} onClick={() => { const next = new URLSearchParams(params); if (value) next.set('listingType', value); else next.delete('listingType'); next.set('page', '1'); setParams(next); }} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${(params.get('listingType') ?? '') === value ? 'border-secondary-container bg-surface-container-low text-action-hover' : 'border-border/70 bg-surface text-secondary hover:border-secondary-container hover:text-primary'}`}>{value === 'FREE_EXCHANGE' && <Gift size={15} aria-hidden="true" />}{label}</button>)}
             </div>}
             <div className="mb-5 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-surface px-3 py-3 md:px-4">

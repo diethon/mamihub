@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../lib/features';
 import { useDemo } from "../context/DemoContext";
 import { Navigate, Link, Route, Routes, useLocation } from "react-router";
 import { lazy, Suspense, useEffect } from "react";
@@ -134,7 +135,7 @@ export function AppRoutes() {
   }, [pathname, hash]);
   return (
     <Routes>
-      <Route path="/giveaway" element={<ScreenLayout kind="marketplace"><ExplorePage preset="giveaway" /></ScreenLayout>} />
+      <Route path="/giveaway" element={FREE_EXCHANGE_ENABLED ? <ScreenLayout kind="marketplace"><ExplorePage preset="giveaway" /></ScreenLayout> : <Navigate to="/products" replace />} />
       <Route path="/profile/addresses" element={<ScreenLayout kind="marketplace"><ProfilePage /></ScreenLayout>} />
       <Route path="/profile/settings" element={<ScreenLayout kind="marketplace"><ProfilePage /></ScreenLayout>} />
       <Route path="/help" element={<ScreenLayout kind="marketplace" standalone><HelpPage /></ScreenLayout>} />
@@ -145,7 +146,7 @@ export function AppRoutes() {
       <Route path="/listings" element={<Navigate to="/profile?tab=selling" replace />} />
       <Route path="/admin/*" element={<Suspense fallback={<div className="min-h-screen bg-slate-50 p-6"><AdminLoading /></div>}><AdminPage /></Suspense>} />
       <Route path="/unauthorized" element={<ScreenLayout kind="marketplace"><main className="px-6 pb-16 pt-40"><h1 className="text-2xl font-semibold">Không có quyền truy cập quản trị</h1><p className="mt-3 text-secondary">Khu vực này dành cho quản trị viên Mamihub.</p><Link to="/" className="mt-5 inline-block text-action">Về Mamihub</Link></main></ScreenLayout>} />
-      <Route path="/exchanges" element={<ScreenLayout kind="marketplace"><ExchangePage /></ScreenLayout>} />
+      <Route path="/exchanges" element={FREE_EXCHANGE_ENABLED ? <ScreenLayout kind="marketplace"><ExchangePage /></ScreenLayout> : <Navigate to="/products" replace />} />
       <Route
         path="/products"
         element={

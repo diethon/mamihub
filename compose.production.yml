@@ -46,6 +46,7 @@ services:
     build:
       context: ./mamihub_front-end
       args:
+        VITE_API_URL: https://${API_DOMAIN:-api.${APP_DOMAIN}}/api
         VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env.production}
         VITE_FACEBOOK_URL: ${VITE_FACEBOOK_URL:-}
         VITE_INSTAGRAM_URL: ${VITE_INSTAGRAM_URL:-}
@@ -56,6 +57,7 @@ services:
         VITE_SUPPORT_EMAIL: ${VITE_SUPPORT_EMAIL:-}
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env.production}
+      API_DOMAIN: ${API_DOMAIN:-api.${APP_DOMAIN}}
     ports:
       - "80:80"
       - "443:443"

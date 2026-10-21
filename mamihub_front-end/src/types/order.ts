@@ -1,4 +1,5 @@
 import type { OrderTotals } from "./cart";
+export type { OrderTotals };
 
 export type PaymentMethod = "ESCROW_QR" | "COD" | "CARD";
 export type OrderStatus = 'PROCESSING' | 'PREPARING' | 'SHIPPING' | 'RETURN_REQUESTED' | 'DELIVERED' | 'CANCELLED' | 'PARTIALLY_COMPLETED';

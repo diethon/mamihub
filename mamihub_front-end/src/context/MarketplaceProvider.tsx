@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../lib/features';
 import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -60,6 +61,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     search.set('sort', params.get('sort') === 'oldest' ? 'oldest' : 'newest');
   }
   if (location.pathname === '/profile' && params.get('seller')) { search.set('seller', params.get('seller') ?? ''); search.set('limit', '100'); }
+  if (!FREE_EXCHANGE_ENABLED) search.set('listingType', 'SALE');
   const catalog = useQuery({ queryKey: ['products', search.toString()], queryFn: () => marketplace.products(search.toString()), placeholderData: keepPreviousData, enabled: !adminArea });
   const detailId = /^\/products\/([^/]+)$/.exec(location.pathname)?.[1];
   const detail = useQuery({ queryKey: ['product', detailId], queryFn: () => marketplace.product(detailId ?? ''), enabled: Boolean(detailId), retry: false });
@@ -84,7 +86,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const account = { cart: cart.data?.items.map(({ productId, quantity }) => ({ productId, quantity })) ?? [], favorites: favorites.data?.map(product => product.id) ?? [], selected: selectedIds, voucher: false };
   const orderMap = new Map((orders.data?.items ?? []).map(order => [order.id, order]));
   if (order.data) orderMap.set(order.data.id, order.data);
-  const state: DemoState = { version: 1, userId: user?.id ?? null, users: [...users.values()], products: [...products.values()], accounts: user ? { [user.id]: account } : {}, orders: [...orderMap.values()], address, addresses: addresses.data ?? [], messages: [], conversations: [], inspection: {}, muted: [], blocked: [], sequence: 0, preferences };
+  const state: DemoState = { version: 1, userId: user?.id ?? null, users: [...users.values()], products: [...products.values()].filter(product => FREE_EXCHANGE_ENABLED || adminArea || product.listingType === 'SALE'), accounts: user ? { [user.id]: account } : {}, orders: [...orderMap.values()], address, addresses: addresses.data ?? [], messages: [], conversations: [], inspection: {}, muted: [], blocked: [], sequence: 0, preferences };
   const mutation = useMutation({ mutationFn: async (operation: () => Promise<unknown>) => operation() });
   async function perform<T>(operation: () => Promise<T>, keys: string[], message?: string): Promise<T | undefined> {
     const expected = sessionGeneration();

@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { Heart, ShoppingBag, Plus, UserRound, ChevronDown, LogOut, Package, Truck, Gift, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { useDemo } from '../../context/DemoContext';
@@ -5,6 +6,7 @@ import { Button } from '../ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '../ui/dropdown-menu';
 import { Navbar } from './Navbar';
 import { SearchBar } from './SearchBar';
+import { BrandLogo } from './BrandLogo';
 import type { User } from '../../types/user';
 
 export function Header({ user }: { user: User | undefined }) {
@@ -13,7 +15,7 @@ export function Header({ user }: { user: User | undefined }) {
   return <header className="mamihub-header fixed inset-x-0 top-0 z-50 border-b border-border bg-white shadow-sm">
     <div className="mx-auto max-w-[1320px] px-4 md:px-6">
       <div className="mamihub-topbar grid items-center gap-3 py-3 md:gap-5">
-        <Link to="/" className="font-display text-3xl font-bold tracking-tight text-primary" aria-label="Mamihub — Trang chủ">Mamihub<span className="text-primary-container">.</span></Link>
+      <Link to="/" className="inline-flex items-center" aria-label="Mamihub — Trang chủ"><BrandLogo className="h-auto w-[132px] md:w-[168px]" /></Link>
         <SearchBar />
         <div className="mamihub-actions flex items-center justify-end gap-1 lg:gap-2">
           <Link to="/favorites" aria-label="Yêu thích" title="Yêu thích" className="hidden rounded-xl p-2.5 text-secondary hover:bg-accent md:inline-flex"><Heart size={22} /></Link>
@@ -33,7 +35,7 @@ export function Header({ user }: { user: User | undefined }) {
                 { to: '/favorites', label: 'Yêu thích', icon: Heart },
                 { to: '/profile/addresses', label: 'Sổ địa chỉ', icon: Package },
                 { to: '/profile/settings', label: 'Cài đặt tài khoản', icon: ShieldCheck },
-                { to: '/exchanges', label: 'Cho tặng 0đ', icon: Gift },
+                ...(FREE_EXCHANGE_ENABLED ? [{ to: '/exchanges', label: 'Cho tặng 0đ', icon: Gift }] : []),
                 ...(user.role === 'ADMIN' ? [{ to: '/admin', label: 'Quản trị', icon: ShieldCheck }] : []),
               ].map(item => <DropdownMenuItem key={item.to} asChild className="rounded-lg py-2.5"><Link to={item.to}><item.icon size={18} />{item.label}</Link></DropdownMenuItem>)}
               <DropdownMenuSeparator /><DropdownMenuItem onSelect={logout} className="rounded-lg py-2.5"><LogOut size={18} />Đăng xuất</DropdownMenuItem>

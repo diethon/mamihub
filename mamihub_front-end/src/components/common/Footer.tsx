@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { Link } from 'react-router';
 import { Icon } from './Icon';
 import { SupportEmailLink } from './SupportEmailLink';
@@ -24,6 +25,8 @@ const navigationGroups = [
     ['Tài khoản và mật khẩu', '/help#account'],
   ] },
 ] as const;
+
+const visibleNavigationGroups = navigationGroups.map(group => ({ ...group, links: group.links.filter(([, href]) => FREE_EXCHANGE_ENABLED || !['/products?listingType=FREE_EXCHANGE', '/exchanges', '/help#free'].includes(href)) }));
 
 // Only public HTTP(S) destinations or same-origin paths are allowed.
 function publicUrl(value: unknown): string | undefined {
@@ -78,7 +81,7 @@ export function Footer() {
               })}
             </div>
           </div>
-          {navigationGroups.map(({ title, links }) => (
+          {visibleNavigationGroups.map(({ title, links }) => (
             <nav key={title} aria-label={title} className={title === 'Hướng dẫn' ? 'col-span-2 min-w-0 md:col-span-1' : 'min-w-0'}>
               <h2 className="mb-3 text-sm font-semibold leading-6">{title}</h2>
               <ul className={title === 'Hướng dẫn' ? 'grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm leading-6 text-secondary md:block md:space-y-2.5' : 'space-y-2.5 text-sm leading-6 text-secondary'}>
