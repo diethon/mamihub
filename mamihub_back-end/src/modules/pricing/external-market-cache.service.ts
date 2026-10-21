@@ -23,7 +23,9 @@ export function externalMarketCacheKey(query: MarketSearchQuery, category = quer
   const wheelVariant = marketWheelVariant(query.title);
   const variantKey = [...variants, ...specs, ...clothingSizes(query.title).map(size => `size:${size}`), ...modelNumbers, ...titleCodes,
     ...(wheelVariant ? [`wheels:${wheelVariant.toLowerCase()}`] : [])].sort().join(',');
-  return brand && model ? `v3|brand-model|${brand}|${model}|${scope}${variantKey ? `|${variantKey}` : ''}` : brand ? `v3|brand-title|${brand}|${title}|${scope}` : `v3|title|${title}|${scope}`;
+  // Previously cached empty name-only searches must not hide newly supported code matches.
+  const codeIdentity = !brand && model && modelCodes(query.model ?? '').length === 1 ? '|identity:code-title-v1' : '';
+  return brand && model ? `v3|brand-model|${brand}|${model}|${scope}${variantKey ? `|${variantKey}` : ''}` : brand ? `v3|brand-title|${brand}|${title}|${scope}` : `v3|title|${title}|${scope}${codeIdentity}`;
 }
 export interface ExternalCacheLookup {
   hit: boolean; negative: boolean; expired: boolean; invalid: boolean; storageAvailable: boolean; results: ExternalPriceReference[];

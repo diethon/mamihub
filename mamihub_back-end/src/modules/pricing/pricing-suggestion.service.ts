@@ -53,6 +53,15 @@ export class PricingSuggestionService {
     const marketSources = { internalCount: reference.summary?.internal.statistics.similarListingCount ?? count, externalCount: reference.summary?.external.statistics.similarListingCount ?? 0 };
     const identity = buildMarketSearchQuery(input, category.name);
     const external = reference.summary?.external;
+    // Identity matches are distinct from evidence usable for valuation. Unknown
+    // condition prices can be shown for inspection, never used as new/used prices.
+    const matchedProducts = (external?.references ?? []).flatMap(item => {
+      const sourceUrl = item.sourceUrl && safeMarketSourceUrl(item.sourceUrl);
+      if (!sourceUrl) return [];
+      const url = new URL(sourceUrl);
+      if (url.protocol !== 'https:' || isIP(url.hostname) || !url.hostname.includes('.') || /\.(?:local|localhost|internal)$/u.test(url.hostname)) return [];
+      return [{ title: publicProductText(item.title), price: item.price, condition: item.condition ?? 'UNKNOWN', sourceUrl }];
+    }).filter((item, index, items) => items.findIndex(candidate => candidate.sourceUrl === item.sourceUrl) === index).slice(0, 3);
     const referenceProducts = marketSources.externalCount ? (external?.references ?? []).flatMap(item => {
       if (!item.sourceUrl || !item.condition || item.condition === 'UNKNOWN') return [];
       const adjusted = adjustedComparablePrice(input, { name: item.title, brand: item.brand ?? null, model: item.model ?? null,
@@ -65,7 +74,7 @@ export class PricingSuggestionService {
       return [{ title: publicProductText(item.title), price: item.price, condition: item.condition, sourceUrl }];
     }).filter((item, index, items) => items.findIndex(candidate => candidate.sourceUrl === item.sourceUrl) === index).slice(0, 3) : [];
     const sourceMetadata = {
-      productIdentity: { name: identity.title, brand: identity.brand, model: identity.model }, referenceProducts,
+      productIdentity: { name: identity.title, brand: identity.brand, model: identity.model }, referenceProducts, matchedProducts,
       marketSearchAttempted: reference.marketSearchAttempted ?? false,
       marketSearchSuccess: reference.marketSearchSuccess ?? false,
       ...(reference.marketSearchFailureReason ? { marketSearchFailureReason: reference.marketSearchFailureReason } : {}),

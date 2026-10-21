@@ -43,6 +43,7 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
   const result = current ? mutation.data : undefined;
   const display = result?.status === 'AVAILABLE' ? pricingDisplay(result, input) : undefined;
   const insufficient = result?.status === 'INSUFFICIENT_DATA' ? insufficientPricingDisplay(result) : undefined;
+  const unclassifiedMatches = result?.matchedProducts?.filter(item => item.condition === 'UNKNOWN') ?? [];
   if (values.listingType !== 'SALE') return null;
 
   return <section aria-label="Gợi ý giá từ Mamihub AI" aria-busy={mutation.isPending} className="space-y-4 rounded-xl border border-secondary-container bg-surface-container-low p-4 text-sm text-on-surface">
@@ -53,16 +54,24 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
       {mutation.isPending ? 'Đang phân tích giá...' : result?.status === 'AVAILABLE' ? 'Phân tích lại' : 'Phân tích giá với Mamihub AI'}
     </Button>
     {!ready && <p className="text-secondary">Nhập tên, danh mục, tình trạng và giá bán hợp lệ. Nếu có khuyết điểm, hãy mô tả để phân tích chính xác hơn.</p>}
-    {ready && (!input.brand || !input.model || input.brand.toLocaleLowerCase('vi') === input.model.toLocaleLowerCase('vi')) && <p className="text-sm leading-6 text-secondary">Bổ sung đúng thương hiệu và dòng/model để tránh so sánh nhầm sản phẩm. Hiện Mamihub đối chiếu thông tin bạn nhập, chưa nhận diện qua ảnh.</p>}
+    {ready && (!input.brand || !input.model || input.brand.toLocaleLowerCase('vi') === input.model.toLocaleLowerCase('vi')) && <p className="text-sm leading-6 text-secondary">Có thể tìm bằng tên sản phẩm; mã rõ ràng trong tên sẽ được dùng để đối chiếu. Bổ sung hãng/model nếu bạn biết. Hiện Mamihub chưa nhận diện qua ảnh.</p>}
     {mutation.isPending && <p role="status">{mutation.stage === 'MARKET_SEARCH' ? 'Đang tham khảo thêm giá thị trường...' : 'Mamihub đang phân tích giá...'}</p>}
     {current && mutation.isError && <p role="alert" className="text-error">Chưa thể phân tích giá. Bạn vẫn có thể đăng sản phẩm với mức giá đã chọn. Hãy thử lại sau.</p>}
+    {result?.productIdentity && <p className="text-sm text-secondary">Đang đối chiếu: <span className="font-medium text-on-surface">{[result.productIdentity.brand, result.productIdentity.model].filter(Boolean).join(' · ') || result.productIdentity.name}</span></p>}
+    {unclassifiedMatches.length > 0 && <div className="space-y-3 rounded-lg border border-border bg-white p-3">
+      <p className="font-medium">Đã tìm thấy sản phẩm có tên/mã phù hợp</p>
+      <p className="text-sm leading-6 text-secondary">Giá tại các nguồn dưới đây chưa rõ tình trạng mới/cũ nên chưa được dùng để tính giá gợi ý.</p>
+      <ul className="space-y-3">{unclassifiedMatches.map(item => <li key={item.sourceUrl} className="space-y-1 text-sm">
+        <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-words font-medium text-action underline underline-offset-2">{item.title}</a>
+        <p className="text-secondary">{money(item.price)} · Chưa rõ mới/cũ</p>
+      </li>)}</ul>
+    </div>}
     {result?.status === 'INSUFFICIENT_DATA' && <div role="status" className="space-y-2"><p>Chưa đủ dữ liệu để đưa ra mức giá đáng tin cậy.</p>
       {insufficient?.searchMessage && <p>{insufficient.searchMessage}</p>}
       {insufficient?.reasons.map(reason => <p key={reason}>{reason}</p>)}
       <p>Bạn có thể bổ sung giá mua mới và thời gian sử dụng để Mamihub ước tính theo tình trạng sản phẩm.</p><p>Bạn vẫn có thể đăng sản phẩm với mức giá đã chọn.</p></div>}
     {result?.status === 'AVAILABLE' && <div role="status" className="space-y-4">
       <p className="font-semibold">{result.source === 'BASELINE' ? 'Gợi ý ước tính' : 'Mamihub AI'}</p>
-      {result.productIdentity && <p className="text-sm text-secondary">Đang đối chiếu: <span className="font-medium text-on-surface">{[result.productIdentity.brand, result.productIdentity.model].filter(Boolean).join(' · ') || result.productIdentity.name}</span></p>}
       {display?.searchMessage && <p className="text-secondary">{display.searchMessage}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div><p className="text-xs text-secondary">{display?.rangeLabel}</p><p className="mt-1 font-semibold text-base">{money(result.minPrice)} – {money(result.maxPrice)}</p></div>

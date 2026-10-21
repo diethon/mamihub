@@ -56,6 +56,18 @@ const descriptiveTokens = new Set(`ghe rung an dam noi cui ngu xe day truot may 
   chair stroller pump bottle cot crib toy toys clothes electric portable feeding ml kg cm mm mah gb
   duoi thang nam tuoi tu den va cua nhien nhieu`.split(/\s+/u));
 
+// Optional prose does not establish identity. Keep type/model words (and named
+// lines such as Dreamer) so a shared code cannot turn a car into a stroller.
+const optionalDescriptionTokens = new Set(`kem dieu khien tu xa co cho be me tre em va cua hang chinh cao cap moi cu
+  da qua su dung thanh ly tot dep nguyen hop tem full with without new used baby`.split(/\s+/u));
+
+function titleSkus(text: string): string[] {
+  return [...normalizePricingText(text).matchAll(/\b([a-z]{1,8})([-‐‑‒–—_]|\s+)?(\d{2,8})\b/gu)]
+    .filter(match => modelCodes(`${match[1]}${match[3]}`).length === 1 &&
+      (match[2] && !match[2].trim() ? match[1].length <= 4 && !descriptiveTokens.has(match[1]) && !stopWords.has(match[1]) && !['size', 'loai', 'ma', 'bao', 'hanh', 'year'].includes(match[1]) : true))
+    .map(match => `${match[1]}-${match[3]}`);
+}
+
 function distinctiveTitleTokens(query: MarketSearchQuery): string[] {
   const declared = new Set(tokens(`${query.brand ?? ''} ${query.model ?? ''} ${query.category}`));
   return tokens(query.title).filter(token => !descriptiveTokens.has(token) && !declared.has(token) &&
@@ -66,7 +78,7 @@ export function isAccessoryReference(
   title: string,
   query: MarketSearchQuery,
 ): boolean {
-  const component = ['van', 'pheu', 'num ty', 'num ti', 'ong hut', 'day hut'].find(term =>
+  const component = ['van', 'pheu', 'num ty', 'num ti', 'ong hut', 'day hut', 'dieu khien', 'bo dieu khien', 'pin', 'ac quy', 'bo sac', 'banh xe', 'dong co', 'khung xe', 'lop xe'].find(term =>
     matchText(title).startsWith(`${term} `));
   if (component && !matchText(query.title).startsWith(`${component} `)) return true;
   // Accessory listings are only comparable when the product being sold is that accessory.
@@ -162,12 +174,10 @@ export function buildMarketSearchQuery(
   if (brand && model && matchText(brand) === matchText(model)) model = null;
   if (brand && model?.startsWith(`${brand} `))
     model = model.slice(brand.length).trim() || null;
-  // Repair duplicated/missing model metadata from an unambiguous SKU in the seller's
-  // title. This works for any declared brand; it does not guess a brand or model name.
-  if (brand && contains(title, brand) && (!model || model === brand)) {
-    const skus = [...title.matchAll(/\b[a-z]{1,8}[-‐‑‒–—_]?\d{2,8}\b/gu)]
-      .map((match) => match[0])
-      .filter((value) => modelCodes(value).length === 1);
+  if (model && /^[a-z]{1,8}\s+\d{2,8}$/u.test(model)) model = model.replace(/\s+/gu, '-');
+  // An unambiguous literal code needs no maker. Never invent a brand/model name.
+  if ((!brand || contains(title, brand)) && !model) {
+    const skus = titleSkus(title);
     const unique = [...new Set(skus.map((value) => matchText(value)))];
     if (unique.length === 1) model = skus[0];
   }
@@ -196,6 +206,11 @@ export function externalReferenceMatches(
     { name: reference.title, brand: reference.brand, model: reference.model },
     query.category,
   );
+  // A code inferred on the candidate must not override an explicitly named
+  // series on the query (e.g. model Grow, title Grow 1234). Numeric-series
+  // checks below still enforce the requested number; declared metadata stays authoritative.
+  const inferredCandidateModel = !reference.model || (reference.brand && matchText(reference.model) === matchText(reference.brand));
+  if (inferredCandidateModel && query.model && !modelCodes(query.model).length && identity.model && modelCodes(identity.model).length) identity.model = null;
   reference = {
     ...reference,
     brand: identity.brand ?? undefined,
@@ -312,6 +327,14 @@ export function externalReferenceMatches(
   )
     return false;
   if (query.brand && query.model) return true;
+  if (query.model && requestedCodes.length) {
+    const codeTokens = new Set(requestedCodes.flatMap(code => [code, code.replace(/\d+$/u, '')]));
+    const core = tokens(query.title).filter(token => !optionalDescriptionTokens.has(token) && !codeTokens.has(token) && !/^\d/u.test(token));
+    const actual = new Set(tokens(reference.title));
+    // Exact code + strong product-type overlap; optional sales prose may differ.
+    // With no useful type context, keep the cautious name-only path below.
+    if (core.length >= 2) return core.filter(token => actual.has(token)).length / core.length >= 0.8;
+  }
   const titleTokens = new Set(tokens(reference.title));
   if (distinctiveTitleTokens(query).some(token => !titleTokens.has(token))) return false;
   const expected = tokens(query.title);

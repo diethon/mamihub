@@ -117,6 +117,7 @@ export function completeOpenApi(document: OpenAPIObject): OpenAPIObject {
       pricingMethod: enumString(['INTERNAL_MARKET', 'EXTERNAL_MARKET', 'MIXED_MARKET', 'RULE_FALLBACK']),
       productIdentity: object({ name: string, brand: nullableString, model: nullableString }),
       referenceProducts: array(object({ title: string, price: integer, condition: enumString(['NEW', 'LIKE_NEW', 'GOOD', 'USED']), sourceUrl: string })),
+      matchedProducts: array(object({ title: string, price: integer, condition: enumString(['NEW', 'LIKE_NEW', 'GOOD', 'USED', 'UNKNOWN']), sourceUrl: string })),
     };
   }
   for (const [path, item] of Object.entries(document.paths)) for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {

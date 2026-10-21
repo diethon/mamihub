@@ -36,6 +36,14 @@ describe.skipIf(!process.env.PRICING_TEST_DATABASE_URL)('matching against Postgr
     await insert('exact'); await insert('weaker', { model: 'different' });
     expect(await service.find(input)).toMatchObject({ matchLevel: 'BRAND_MODEL', listings: [expect.objectContaining({ model: '  antilop ' })] });
   });
+  it('finds a name-only code despite optional prose and a different condition', async () => {
+    await insert('code-only', { name: 'Xe ô tô điện trẻ em Mec XGD2023', brand: null, model: null, condition: 'GOOD' });
+    await insert('wrong-code', { name: 'Xe ô tô điện trẻ em Mec XGD2024', brand: null, model: null, condition: 'NEW' });
+    await insert('accessory', { name: 'Điều khiển xe ô tô điện XGD-2023', brand: null, model: null, condition: 'NEW' });
+    const found = await service.find({ ...input, name: 'Xe Ô Tô Điện Trẻ Em XGD-2023 Kèm Điều Khiển Từ Xa', brand: null, model: null, condition: 'NEW' });
+    expect(found.matchLevel).toBe('TITLE_CATEGORY');
+    expect(found.listings.map(item => item.name)).toEqual(['Xe ô tô điện trẻ em Mec XGD2023']);
+  });
   it('falls through valid metadata/title tiers but never substitutes an unrelated product in the same category', async () => {
     await insert('brand', { model: null });
     expect((await service.find(input)).matchLevel).toBe('BRAND_CATEGORY');

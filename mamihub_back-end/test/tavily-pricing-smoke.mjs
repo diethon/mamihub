@@ -23,16 +23,19 @@ const cache = { get: async () => ({ hit: false, negative: false, expired: false,
 try {
   const market = new MarketReferenceService(new MamihubMarketProvider(new SimilarListingService(db, config)), new TavilyMarketProvider(config), config, cache);
   const service = new PricingSuggestionService(db, market, new PricingBaselineService(), new OpenRouterPricingProvider(config), config);
-  for (const product of [
+  const products = process.argv.includes('--name-only') ? [
+    { name: 'Xe Ô Tô Điện Trẻ Em XGD-2023 Kèm Điều Khiển Từ Xa', brand: null, model: null, categoryId: 'category-do-choi', condition: 'NEW', sellerPrice: 3000000 },
+  ] : [
     { name: 'Nôi cũi Chilux Peace Natural', brand: 'Chilux', model: 'Peace Natural', categoryId: 'category-do-so-sinh' },
     { name: 'Máy hút sữa Spectra S1', brand: 'Spectra', model: 'S1', categoryId: 'category-do-dung-me' },
     { name: 'Ghế ăn IKEA Antilop', brand: 'IKEA', model: 'Antilop', categoryId: 'category-ghe-an' },
-  ]) {
+  ];
+  for (const product of products) {
     if (!await db.category.findFirst({ where: { id: product.categoryId, hidden: false }, select: { id: true } })) {
       console.log(JSON.stringify({ name: product.name, skipped: 'Sample category not present in this database' })); continue;
     }
     const started = Date.now();
-    const result = await service.suggest({ ...product, listingType: 'SALE', condition: 'GOOD', usageDuration: 'SIX_TO_TWELVE_MONTHS', hasDefects: false, sellerPrice: 1500000 });
+    const result = await service.suggest({ ...product, listingType: 'SALE', condition: product.condition ?? 'GOOD', usageDuration: 'SIX_TO_TWELVE_MONTHS', hasDefects: false, sellerPrice: product.sellerPrice ?? 1500000 });
     console.log(JSON.stringify({ name: product.name, ms: Date.now() - started, ...result }));
     if (!result.marketSearchAttempted || !result.marketSearchSuccess) process.exitCode = 1;
   }

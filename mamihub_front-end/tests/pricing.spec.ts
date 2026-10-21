@@ -58,6 +58,32 @@ test('shows matched identity, source prices and original-price warning before ap
   await page.screenshot({ path: testInfo.outputPath('ai-pricing-evidence-mobile.png') });
 });
 
+test('name-only matches show unknown-condition source prices without offering an unsupported suggested price', async ({ page }, testInfo) => {
+  const name = 'Xe Ô Tô Điện Trẻ Em XGD-2023 Kèm Điều Khiển Từ Xa';
+  await page.locator('#product-name').fill(name);
+  await page.locator('#price-input').fill('3000000');
+  await page.route('**/api/products/pricing-suggestion', async route => {
+    expect(route.request().postDataJSON()).toMatchObject({ name, brand: null, model: null });
+    await route.fulfill({ json: { status: 'INSUFFICIENT_DATA', source: 'BASELINE', confidence: 'LOW', sellerPrice: 3000000,
+      similarListingCount: 0, marketSources: { internalCount: 0, externalCount: 0 }, reasons: [],
+      productIdentity: { name, brand: null, model: 'xgd-2023' },
+      matchedProducts: [{ title: 'Xe ô tô điện trẻ em Mec XGD-2023', price: 1736500, condition: 'UNKNOWN', sourceUrl: 'https://shop.example/xgd-2023' }],
+    } });
+  });
+  await analyze(page).click();
+  await expect(card(page)).toContainText('Đang đối chiếu: xgd-2023');
+  await expect(card(page)).toContainText('Đã tìm thấy sản phẩm có tên/mã phù hợp');
+  await expect(card(page)).toContainText('1.736.500đ · Chưa rõ mới/cũ');
+  await expect(card(page)).toContainText('chưa được dùng để tính giá gợi ý');
+  await expect(card(page).getByRole('link', { name: 'Xe ô tô điện trẻ em Mec XGD-2023' })).toHaveAttribute('href', 'https://shop.example/xgd-2023');
+  await expect(card(page).getByRole('button', { name: /^Dùng giá/ })).toHaveCount(0);
+  await expect(page.locator('#price-input')).toHaveValue('3.000.000');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await card(page).scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('name-only-matched-products-mobile.png') });
+});
+
 test('only coarse listing area survives reload; street stays in the current form', async ({ page }) => {
   await mockListingLocations(page);
   await page.reload();

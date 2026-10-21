@@ -24,6 +24,10 @@ Khoảng tối thiểu quanh giá đề xuất: LOW ±30%, MEDIUM ±18%, HIGH ±
 
 Nhận diện hiện dựa trên tên, hãng, model và danh mục; chưa phân tích ảnh. Lọc phụ kiện/combo và tên dòng sản phẩm trước khi chọn tier nội bộ. Response bổ sung `productIdentity` và tối đa ba `referenceProducts` đã tham gia tính giá, có tình trạng rõ ràng và URL HTTPS công khai đã bỏ query/fragment. Giá nguồn là giá gốc, trước quy đổi theo tình trạng/thời gian sử dụng; frontend cho xem nguồn và không tự áp dụng giá.
 
+Không bắt buộc hãng/model: mã chữ–số rõ ràng, duy nhất trong tên (ví dụ `XGD-2023`, `XGD2023`, `XGD 2023`) được nhận làm model; không suy đoán hãng. Nhiều mã khác nhau hoặc tên dòng không có mã thì không tự chọn một model. Khi đúng mã, bộ lọc vẫn yêu cầu khớp mạnh loại sản phẩm và giữ kiểm tra biến thể/thông số/phụ kiện; mô tả phụ như “kèm điều khiển từ xa” không bắt buộc giống nguyên văn. Tra cứu nội bộ có tier theo mã cho trường hợp không có hãng, sau đó vẫn xác thực tên trước khi dùng giá.
+
+`matchedProducts` là tối đa ba nguồn có tên/mã phù hợp và trích xuất được một giá, khác với `referenceProducts` đã dùng để định giá. Nguồn UNKNOWN có thể xuất hiện trong `matchedProducts`, được hiển thị kèm nhãn “Chưa rõ mới/cũ”, nhưng không tham gia tính giá. Không có giá rõ ràng thì chưa xuất hiện trong danh sách này. Nếu chỉ có UNKNOWN và không có giá mua làm căn cứ, response vẫn là `INSUFFICIENT_DATA`; frontend không hiện nút áp dụng giá. Chạy `node test/tavily-pricing-smoke.mjs --name-only` để thử mẫu XGD-2023 thật, bỏ trống hãng/model, không ghi dữ liệu marketplace/cache.
+
 ## Hợp đồng response và tiếng Việt
 
 Giữ `recommendedPrice`, `minPrice`, `maxPrice`, `sellerPrice`, `priceAssessment`, `confidence`, `similarListingCount`, `reasons`, `source`, `marketSources`. Bổ sung:

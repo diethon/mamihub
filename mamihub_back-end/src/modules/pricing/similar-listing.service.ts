@@ -5,7 +5,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import type { PricingSuggestionDto } from './pricing.dto.js';
 import type { ComparableListing, MatchLevel } from './pricing.types.js';
 import { normalizePricingText, PRICING_POLICY } from './pricing.policy.js';
-import { buildMarketSearchQuery, externalReferenceMatches } from './external-market.validation.js';
+import { buildMarketSearchQuery, externalReferenceMatches, modelCodes } from './external-market.validation.js';
 
 @Injectable()
 export class SimilarListingService {
@@ -15,6 +15,7 @@ export class SimilarListingService {
     const identity = buildMarketSearchQuery(input, '');
     const brand = identity.brand ?? '';
     const model = identity.model ?? '';
+    const titleCode = modelCodes(model).length === 1 ? modelCodes(model)[0] : '';
     const tokens = [...new Set(normalizePricingText(input.name).split(' ').filter(token => token.length > 1))];
     const schema = new URL(this.config.getOrThrow<string>('DATABASE_URL')).searchParams.get('schema') ?? 'public';
     const table = (name: string) => Prisma.raw(`"${schema.replace(/"/g, '""')}"."${name}"`);
@@ -28,6 +29,7 @@ export class SimilarListingService {
           l."sellerId", CASE
             WHEN ${brand} <> '' AND ${model} <> '' AND ${normalized('l.brand')} = ${brand} AND ${normalized('l.model')} = ${model} THEN 1
             WHEN l."categoryId" = ${input.categoryId} AND ${brand} <> '' AND ${normalized('l.brand')} = ${brand} THEN 2
+            WHEN ${brand} = '' AND ${titleCode} <> '' AND position(${titleCode} in regexp_replace(${normalized('l.name')}, '[-_/ ]', '', 'g')) > 0 THEN 3
             WHEN l."categoryId" = ${input.categoryId} AND (${titleMatches}) >= ${Math.max(1, Math.ceil(tokens.length * PRICING_POLICY.titleOverlap))} THEN 3
             WHEN l."categoryId" = ${input.categoryId} AND l.condition::text = ${input.condition} THEN 4
             ELSE 5 END AS level, l."createdAt", l.id

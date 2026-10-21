@@ -11,6 +11,7 @@ export interface PricingSourceMetadata extends MarketSearchMetadata {
   pricingMethod?: 'INTERNAL_MARKET' | 'EXTERNAL_MARKET' | 'MIXED_MARKET' | 'RULE_FALLBACK';
   productIdentity?: { name: string; brand: string | null; model: string | null };
   referenceProducts?: Array<{ title: string; price: number; condition: ReferenceCondition; sourceUrl: string }>;
+  matchedProducts?: Array<{ title: string; price: number; condition: ReferenceCondition; sourceUrl: string }>;
 }
 
 export type MatchLevel = 'BRAND_MODEL' | 'BRAND_CATEGORY' | 'TITLE_CATEGORY' | 'CATEGORY_CONDITION';

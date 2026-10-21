@@ -125,6 +125,8 @@ The old 8-results/1-accepted response and its URL were not retained, and this pr
 
 The normalized cache schema/key version stays v3: these changes add no incompatible JSON fields; verified references use existing NEW/price/originalPrice fields. Existing valid entries remain readable. Negative TTL stays 45 minutes. A scoped live DB inspection found no current v3 Chilux Peace Natural entry; no cache rows were expired or deleted. The manual script below only inspects this product and can conditionally expire one exact active empty key, preserving concurrent positive updates and all other products.
 
+Name-only inferred-code matching adds `|identity:code-title-v1` to those title cache keys. This avoids reusing empty searches made before code/type matching was supported; existing brand/model keys and cache JSON remain unchanged. No existing cache rows are deleted.
+
 ```powershell
 # Recorded replay, no paid search; optional one public source request.
 npx tsx test/pricing-market-replay.mts
