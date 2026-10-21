@@ -1,7 +1,8 @@
+import { LoadingMark } from '../common/LoadingIndicator';
 import { useState, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { CheckCircle2, XCircle, AlertTriangle, Loader2, Package } from 'lucide-react';
+import { CheckCircle2, XCircle, AlertTriangle, Package } from 'lucide-react';
 import { marketplace } from '../../api/marketplace.api';
 import { ApiError } from '../../api/client';
 import { formatCurrency } from '../../utils/formatCurrency';
@@ -230,7 +231,7 @@ export function SellerOrderAcceptanceAction({
           >
             {isAcceptLoading ? (
               <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <LoadingMark className="size-4 " aria-hidden="true" />
                 <span>Đang xử lý...</span>
               </>
             ) : (
@@ -252,7 +253,7 @@ export function SellerOrderAcceptanceAction({
           >
             {isRejectLoading ? (
               <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <LoadingMark className="size-4 " aria-hidden="true" />
                 <span>Đang từ chối...</span>
               </>
             ) : (
@@ -393,7 +394,7 @@ export function SellerOrderAcceptanceAction({
             >
               {isAcceptLoading ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  <LoadingMark className="size-4 " aria-hidden="true" />
                   <span>Đang xử lý...</span>
                 </>
               ) : (
@@ -524,7 +525,7 @@ export function SellerOrderAcceptanceAction({
             >
               {isRejectLoading ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  <LoadingMark className="size-4 " aria-hidden="true" />
                   <span>Đang từ chối...</span>
                 </>
               ) : (

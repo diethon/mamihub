@@ -1,6 +1,7 @@
+import { LoadingMark } from '../common/LoadingIndicator';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { PackageCheck, RotateCcw, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { PackageCheck, RotateCcw, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { marketplace } from '../../api/marketplace.api';
 import { ApiError } from '../../api/client';
@@ -168,7 +169,7 @@ export function SellerOrderReturnAction({
           >
             {returnMutation.isPending ? (
               <>
-                <Loader2 className="size-4 animate-spin" />
+                <LoadingMark className="size-4 " />
                 <span>Đang xử lý…</span>
               </>
             ) : (

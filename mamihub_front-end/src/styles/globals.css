@@ -2,6 +2,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@keyframes mamihub-loading {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.mamihub-loading-mark {
+  animation: mamihub-loading 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mamihub-loading-mark { animation: none; }
+}
+
 :root {
   --palette-brand: #f17899;
   --palette-brand-strong: #c7446b;

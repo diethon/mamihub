@@ -1,3 +1,4 @@
+import { LoadingIndicator, LoadingMark } from '../../../components/common/LoadingIndicator';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   type PurchaseRequest,
@@ -13,22 +14,7 @@ import {
   DeliveryMethodBadge,
 } from '../components';
 import { SellerQuoteForm } from './SellerQuoteForm';
-import {
-  Clock,
-  Inbox,
-  CheckCircle2,
-  AlertTriangle,
-  FileEdit,
-  XCircle,
-  Eye,
-  RefreshCw,
-  Archive,
-  ChevronRight,
-  Loader2,
-  X,
-  PackageCheck,
-  Send,
-} from 'lucide-react';
+import { Clock, Inbox, CheckCircle2, AlertTriangle, FileEdit, XCircle, Eye, RefreshCw, Archive, ChevronRight, X, PackageCheck, Send } from 'lucide-react';
 import { toast } from 'sonner';
 
 export type TabKey = 'NEEDS_QUOTE' | 'WAITING_BUYER' | 'BUYER_CONFIRMED' | 'CLOSED';
@@ -210,7 +196,7 @@ export const SellerRequestList: React.FC<SellerRequestListProps> = ({
           className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto transition-colors disabled:opacity-50"
           title="Làm mới danh sách"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          {loading ? <LoadingMark className="size-4" /> : <RefreshCw className="size-4" />}
           <span>Làm mới</span>
         </button>
       </div>
@@ -314,27 +300,7 @@ export const SellerRequestList: React.FC<SellerRequestListProps> = ({
         </div>
       )}
 
-      {/* Loading Skeleton */}
-      {loading && (
-        <div className="space-y-4">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs animate-pulse flex flex-col md:flex-row gap-4 items-center justify-between"
-            >
-              <div className="flex items-center gap-4 w-full md:w-auto">
-                <div className="w-16 h-16 rounded-xl bg-slate-200 shrink-0" />
-                <div className="space-y-2 flex-1">
-                  <div className="h-4 bg-slate-200 rounded w-48" />
-                  <div className="h-3 bg-slate-200 rounded w-32" />
-                  <div className="h-3 bg-slate-200 rounded w-24" />
-                </div>
-              </div>
-              <div className="h-8 bg-slate-200 rounded w-28 self-end md:self-center" />
-            </div>
-          ))}
-        </div>
-      )}
+      {loading && <LoadingIndicator />}
 
       {/* Empty State */}
       {!loading && !error && currentList.length === 0 && (
@@ -597,7 +563,7 @@ export const SellerRequestList: React.FC<SellerRequestListProps> = ({
               >
                 {isRejecting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <LoadingMark className="w-4 h-4 " />
                     Đang xử lý...
                   </>
                 ) : (

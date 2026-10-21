@@ -1,3 +1,4 @@
+import { LoadingIndicator, LoadingMark } from '../../../components/common/LoadingIndicator';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   type PurchaseRequest,
@@ -16,22 +17,7 @@ import {
   ConsentDisclaimer,
 } from '../components';
 import { SellerQuoteForm } from './SellerQuoteForm';
-import {
-  ArrowLeft,
-  Clock,
-  MapPin,
-  ShieldCheck,
-  AlertTriangle,
-  CheckCircle2,
-  PackageCheck,
-  FileEdit,
-  XCircle,
-  RefreshCw,
-  Loader2,
-  Receipt,
-  Store,
-  Info,
-} from 'lucide-react';
+import { ArrowLeft, Clock, MapPin, ShieldCheck, AlertTriangle, CheckCircle2, PackageCheck, FileEdit, XCircle, RefreshCw, Receipt, Store, Info } from 'lucide-react';
 import { toast } from 'sonner';
 
 export interface SellerRequestDetailProps {
@@ -166,31 +152,7 @@ export const SellerRequestDetail: React.FC<SellerRequestDetailProps> = ({
     return `Còn ${mins} phút`;
   };
 
-  if (loading) {
-    return (
-      <div className={`space-y-6 font-sans ${className}`}>
-        {/* Skeleton Header */}
-        <div className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200 animate-pulse">
-          <div className="w-9 h-9 rounded-xl bg-slate-200" />
-          <div className="space-y-2 flex-1">
-            <div className="h-5 bg-slate-200 rounded w-1/3" />
-            <div className="h-3 bg-slate-200 rounded w-1/4" />
-          </div>
-        </div>
-
-        {/* Skeleton Content */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-6">
-            <div className="h-44 bg-slate-100 rounded-2xl border border-slate-200 animate-pulse" />
-            <div className="h-56 bg-slate-100 rounded-2xl border border-slate-200 animate-pulse" />
-          </div>
-          <div className="space-y-6">
-            <div className="h-64 bg-slate-100 rounded-2xl border border-slate-200 animate-pulse" />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) { return <LoadingIndicator className={className} />; }
 
   if (error || !request) {
     return (
@@ -553,7 +515,7 @@ export const SellerRequestDetail: React.FC<SellerRequestDetailProps> = ({
               >
                 {isRejecting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <LoadingMark className="w-4 h-4 " />
                     Đang xử lý...
                   </>
                 ) : (

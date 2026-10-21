@@ -1,3 +1,4 @@
+import { LoadingMark } from '../../../components/common/LoadingIndicator';
 import React, { useState } from 'react';
 import {
   type PurchaseRequest,
@@ -14,17 +15,7 @@ import {
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { CollectionTermsNotice } from '../components/CollectionTermsNotice';
 import { ConsentDisclaimer } from '../components/ConsentDisclaimer';
-import {
-  Truck,
-  Handshake,
-  MapPin,
-  Calculator,
-  ShieldCheck,
-  AlertCircle,
-  Loader2,
-  Check,
-  Sparkles,
-} from 'lucide-react';
+import { Truck, Handshake, MapPin, Calculator, ShieldCheck, AlertCircle, Check, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 export interface SellerQuoteFormProps {
@@ -524,7 +515,7 @@ export const SellerQuoteForm: React.FC<SellerQuoteFormProps> = ({
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <LoadingMark className="w-4 h-4 " />
               Đang gửi báo giá...
             </>
           ) : (

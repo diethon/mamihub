@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useDemo } from '../../context/DemoContext';
 import { Button } from '../../components/ui/button';
-import { Skeleton } from '../../components/ui/skeleton';
+import { PageLoading } from '../../components/common/PageLoading';
 import { AddressCard } from '../../components/address/AddressCard';
 import { OrderStatusBadge } from '../../components/common/OrderStatusBadge';
 import { OrderTotalsSummary } from '../../components/common/OrderTotalsSummary';
@@ -201,57 +201,7 @@ function GroupTimeline({ status }: { status: OrderStatus }) {
   );
 }
 
-function OrderTrackingSkeleton() {
-  return (
-    <main className="pt-28 pb-16">
-      <div className="mx-auto max-w-[1320px] space-y-6 px-4 py-6 md:px-6 md:py-8">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-4 w-24 rounded" />
-          <span className="text-secondary">/</span>
-          <Skeleton className="h-4 w-40 rounded" />
-        </div>
-        <div className="rounded-3xl border border-secondary-container bg-surface-container-low p-6">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div className="space-y-2">
-              <Skeleton className="h-8 w-64 rounded-lg" />
-              <Skeleton className="h-4 w-80 rounded" />
-            </div>
-            <Skeleton className="h-7 w-36 rounded-full" />
-          </div>
-        </div>
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="min-w-0 space-y-6 lg:col-span-8">
-            <div className="space-y-3">
-              <Skeleton className="h-6 w-36 rounded" />
-              <div className="rounded-2xl border border-border bg-white p-5">
-                <Skeleton className="h-5 w-48 mb-2 rounded" />
-                <Skeleton className="h-4 w-64 rounded" />
-              </div>
-            </div>
-            <div className="rounded-2xl border border-border bg-white p-5 space-y-4">
-              <Skeleton className="h-6 w-44 rounded" />
-              <div className="rounded-xl border border-border p-4 space-y-3">
-                <Skeleton className="h-5 w-52 rounded" />
-                <Skeleton className="h-24 w-full rounded" />
-                <Skeleton className="h-4 w-32 rounded" />
-              </div>
-            </div>
-          </div>
-          <aside className="min-w-0 space-y-4 lg:col-span-4">
-            <div className="rounded-2xl border border-border bg-white p-6 space-y-4">
-              <Skeleton className="h-6 w-40 rounded" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-full rounded" />
-                <Skeleton className="h-4 w-full rounded" />
-                <Skeleton className="h-5 w-full rounded" />
-              </div>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </main>
-  );
-}
+function OrderTrackingSkeleton() { return <PageLoading />; }
 
 export function OrderTrackingPage() {
   const { state, user, cancelOrder, pending, loading } = useDemo();

@@ -298,7 +298,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
               </div>}
             </div>
             <div id="search-results" className="scroll-mt-36" aria-busy={mode === 'api' && catalogLoading}>
-              {mode === 'api' && catalogLoading ? <><p role="status" className="sr-only">Đang tải kết quả...</p><ExploreSkeleton /></> : searchProducts.length ? <SearchResults searchProducts={searchProducts} variant="explore" /> : <div role="status" className="flex min-h-80 flex-col items-center justify-center rounded-2xl bg-surface-container-low/50 px-5 py-10 text-center">
+              {mode === 'api' && catalogLoading ? <ExploreSkeleton /> : searchProducts.length ? <SearchResults searchProducts={searchProducts} variant="explore" /> : <div role="status" className="flex min-h-80 flex-col items-center justify-center rounded-2xl bg-surface-container-low/50 px-5 py-10 text-center">
                 <span className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-secondary-container/50 text-primary">{giveaway ? <Gift size={24} aria-hidden="true" /> : <Icon name="search" className="text-[24px]" />}</span>
                 <h2 className="text-lg font-semibold">{giveaway ? 'Chưa có món đồ phù hợp' : 'Không tìm thấy sản phẩm phù hợp'}</h2><p className="mt-2 text-sm leading-6 text-secondary">{giveaway ? 'Thử thay đổi danh mục hoặc khu vực để xem thêm đồ được cộng đồng chia sẻ.' : 'Hãy thử thay đổi bộ lọc hoặc khoảng giá.'}</p><Button variant="outline" className="mt-5 rounded-xl border-secondary-container text-primary shadow-none" onClick={reset}>Xóa bộ lọc</Button>
               </div>}

@@ -1,6 +1,7 @@
+import { LoadingMark } from '../common/LoadingIndicator';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Truck, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Truck, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { marketplace } from '../../api/marketplace.api';
 import { ApiError } from '../../api/client';
@@ -169,7 +170,7 @@ export function SellerOrderShippingAction({
           >
             {shipMutation.isPending ? (
               <>
-                <Loader2 className="size-4 animate-spin" />
+                <LoadingMark className="size-4 " />
                 <span>Đang xử lý…</span>
               </>
             ) : (

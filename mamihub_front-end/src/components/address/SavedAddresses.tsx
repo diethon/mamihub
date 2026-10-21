@@ -1,3 +1,4 @@
+import { LoadingIndicator } from '../common/LoadingIndicator';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -17,7 +18,7 @@ export function SavedAddresses({ checkout = false }: { checkout?: boolean }) {
   const [deleting, setDeleting] = useState<string>();
   const query = useQuery({ queryKey: ['addresses', user?.id], queryFn: addressesApi.list, enabled: Boolean(user) });
   const mutation = useMutation({ mutationFn: async ({ id, remove }: { id: string; remove: boolean }) => remove ? addressesApi.remove(id) : addressesApi.makeDefault(id), onSuccess: () => { setDeleting(undefined); void queryClient.invalidateQueries({ queryKey: ['addresses'] }); }, onError: (e: Error) => toast.error(e.message) });
-  if (query.isPending) return <p role="status" className="rounded-2xl bg-white p-6">Đang tải địa chỉ...</p>;
+  if (query.isPending) return <LoadingIndicator inline label="Đang tải địa chỉ..." className="rounded-2xl bg-white p-6" />;
   if (query.isError) return <div role="alert" className="rounded-2xl border border-border bg-white p-6 space-y-3"><p>{query.error.message}</p><Button variant="outline" onClick={() => { void query.refetch(); }}>Thử lại</Button></div>;
   const form = <AddressForm key={editing === 'new' ? 'new' : editing?.id ?? 'empty'} address={editing !== 'new' ? editing : undefined} recipientName={user?.name} onCancel={() => setEditing(undefined)} onSaved={address => { setEditing(undefined); selectAddress?.(address.id); void queryClient.invalidateQueries({ queryKey: ['addresses'] }); toast.success('Đã lưu địa chỉ.'); }} />;
   return <section className="space-y-5 min-w-0" aria-label="Địa chỉ đã lưu">

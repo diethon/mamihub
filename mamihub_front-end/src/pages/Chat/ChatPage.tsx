@@ -1,3 +1,4 @@
+import { LoadingIndicator } from '../../components/common/LoadingIndicator';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -60,7 +61,7 @@ export function ChatPage() {
     <div className="grid md:grid-cols-[300px_minmax(0,1fr)] h-[calc(100dvh-15rem)] md:h-[calc(100dvh-13rem)] min-h-[360px] rounded-2xl bg-surface-container-lowest border border-border overflow-hidden shadow-sm">
       <aside className={`${id ? 'hidden md:flex' : 'flex'} min-w-0 flex-col border-r border-border overflow-y-auto`} aria-label="Danh sách cuộc trò chuyện">
         <div className="sticky top-0 z-10 border-b border-border bg-white p-4"><label className="relative block"><Search size={17} className="absolute left-3 top-3 text-secondary" /><Input aria-label="Tìm trong cuộc trò chuyện đã tải" placeholder="Tìm cuộc trò chuyện..." value={search} onChange={event => setSearch(event.target.value)} className="h-10 rounded-xl bg-surface-container-low pl-9" /></label></div>
-        {list.isPending && <p role="status" className="p-4">Đang tải cuộc trò chuyện...</p>}
+        {list.isPending && <LoadingIndicator inline label="Đang tải cuộc trò chuyện..." className="p-4" />}
         {list.isError && <div role="alert" className="p-4">{list.error.message}<Button variant="outline" onClick={() => { void list.refetch(); }}>Thử lại</Button></div>}
         {list.data?.pages.flatMap(page => page.items).filter(row => [row.participants.find(p => p.user.id !== user?.id)?.user.name, row.product?.name, row.lastMessage?.content].some(value => value?.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')))).map(row => { const person = row.participants.find(p => p.user.id !== user?.id)?.user; return <Link key={row.id} to={`/messages/${row.id}`} aria-current={id === row.id ? 'page' : undefined} className={`flex gap-3 p-4 border-b border-border min-w-0 ${id === row.id ? 'bg-surface-container-low border-l-2 border-l-primary' : 'hover:bg-surface-container-low'}`}>
           {person?.avatar ? <img src={person.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" /> : <span className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">{person?.name.charAt(0)}</span>}
@@ -76,7 +77,7 @@ export function ChatPage() {
             {conversation.data?.product && <Link to={`/products/${conversation.data.product.id}`} className="flex gap-3 items-center min-w-0 rounded-xl border border-border bg-surface-container-low p-3 text-sm">{conversation.data.product.image && <img className="w-10 h-10 rounded-lg object-cover" src={conversation.data.product.image} alt="" />}<span className="min-w-0"><span className="block truncate">{conversation.data.product.name}</span><span className="text-primary">{conversation.data.product.listingType === 'FREE_EXCHANGE' ? 'FREE · 0đ' : formatCurrency(conversation.data.product.price)} · {conversation.data.product.status}</span></span></Link>}
           </header>
           <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0" aria-label="Lịch sử tin nhắn">
-            {history.isPending && <p role="status">Đang tải tin nhắn...</p>}
+            {history.isPending && <LoadingIndicator inline label="Đang tải tin nhắn..." />}
             {history.isError && <p role="alert">{history.error.message} <Button variant="outline" onClick={() => { void history.refetch(); }}>Thử lại</Button></p>}
             {history.hasNextPage && <Button variant="ghost" disabled={history.isFetchingNextPage} onClick={() => { void history.fetchNextPage(); }}>Tin nhắn trước đó</Button>}
             {history.isSuccess && !messages.length && <p className="text-sm text-secondary">Gửi lời chào để bắt đầu trò chuyện.</p>}
@@ -90,7 +91,7 @@ export function ChatPage() {
             <div className="text-primary" aria-label="Gửi ảnh"><Button type="button" variant="ghost" size="icon" aria-label="Gửi ảnh" disabled={uploading || !conversation.data} onClick={() => imageInput.current?.click()}><ImagePlus size={22} /></Button><input ref={imageInput} aria-label="Chọn ảnh gửi" className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || !conversation.data} onChange={async event => { const file = event.target.files?.[0]; event.target.value = ''; if (!file) return; if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { toast.error('Chọn ảnh JPG, PNG, WebP tối đa 5MB.'); return; } setUploading(true); try { const uploaded = (await marketplace.upload([file]))[0]; if (uploaded) await send({ conversationId: id, status: 'sending', request: { type: 'IMAGE', uploadId: uploaded.id, clientId: crypto.randomUUID() } }); } catch (e) { toast.error(e instanceof Error ? e.message : 'Tải ảnh thất bại.'); } finally { setUploading(false); } }} /></div>
             <textarea aria-label="Nội dung tin nhắn" placeholder="Nhắn với người bán..." maxLength={4000} rows={2} value={text} disabled={!conversation.data} className="resize-none min-w-0 flex-1 rounded-xl border border-border p-2 text-sm focus:outline-primary" onChange={event => { setText(event.target.value); if (Date.now() - typingAt.current > 1000) { typingAt.current = Date.now(); socket?.emit('typing', { conversationId: id, active: true }); } }} />
             <Button type="submit" size="icon" aria-label="Gửi tin nhắn" disabled={!text.trim() || !conversation.data}><Send size={18} /></Button>
-          </form>{uploading && <p role="status" className="text-xs px-3 pb-2">Đang tải ảnh...</p>}
+          </form>{uploading && <LoadingIndicator inline label="Đang tải ảnh..." className="text-xs px-3 pb-2" />}
         </>}
       </section>
     </div>

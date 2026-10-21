@@ -1,6 +1,7 @@
+import { LoadingMark } from '../../../components/common/LoadingIndicator';
 import { FREE_EXCHANGE_ENABLED } from '../../../lib/features';
 import { useRef } from "react";
-import { LoaderCircle } from 'lucide-react';
+
 import { Button } from "../../../components/ui/button";
 import { Input } from '../../../components/ui/input';
 import { Label } from '../../../components/ui/label';
@@ -125,7 +126,7 @@ export function ListingForm({
             <button type="button" onClick={() => photoInput.current?.click()} disabled={pending || uploading || data.product.images.length >= 8}
               className="aspect-square rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center p-space-xs cursor-pointer hover:bg-secondary-container/40 transition-colors border border-dashed border-secondary-container disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
-              {uploading ? <LoaderCircle className="size-8 mb-1 animate-spin motion-reduce:animate-none text-action" aria-hidden="true" /> : <Icon
+              {uploading ? <LoadingMark className="size-8 mb-1   text-action" aria-hidden="true" /> : <Icon
                 name="add_a_photo"
                 className="text-[32px] text-primary mb-1"
               />}

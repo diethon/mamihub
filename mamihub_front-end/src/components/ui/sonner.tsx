@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { LoadingMark } from '../common/LoadingIndicator';
+
+import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
 import type { CSSProperties } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
@@ -44,8 +40,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
           />
         ),
         loading: (
-          <Loader2Icon
-            className="size-4 animate-spin motion-reduce:animate-none"
+          <LoadingMark
+            className="size-4  "
             aria-hidden="true"
           />
         ),

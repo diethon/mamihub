@@ -1,6 +1,7 @@
+import { LoadingMark } from '../../../components/common/LoadingIndicator';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useState } from 'react';
-import { Info, Lightbulb, LoaderCircle, Sparkles } from 'lucide-react';
+import { Info, Lightbulb, Sparkles } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../components/ui/tooltip';
 import { Button } from '../../../components/ui/button';
 import { usePricingSuggestion } from '../../../hooks/usePricingSuggestion';
@@ -48,7 +49,7 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
     <div className="flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-action" aria-hidden="true" />Gợi ý giá từ Mamihub AI</div>
     {result?.status !== 'AVAILABLE' && <p className="text-secondary leading-6">Phân tích thông tin sản phẩm và các tin đăng tương tự để tham khảo mức giá phù hợp.</p>}
     <Button type="button" variant={result?.status === 'AVAILABLE' ? 'outline' : 'secondary'} className={result?.status === 'AVAILABLE' ? 'h-8' : undefined} aria-label="Phân tích giá với Mamihub AI" disabled={!ready || mutation.isPending} onClick={() => mutation.mutate(input)}>
-      {mutation.isPending && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+      {mutation.isPending && <LoadingMark className="size-4  " aria-hidden="true" />}
       {mutation.isPending ? 'Đang phân tích giá...' : result?.status === 'AVAILABLE' ? 'Phân tích lại' : 'Phân tích giá với Mamihub AI'}
     </Button>
     {!ready && <p className="text-secondary">Nhập tên, danh mục, tình trạng và giá bán hợp lệ. Nếu có khuyết điểm, hãy mô tả để phân tích chính xác hơn.</p>}

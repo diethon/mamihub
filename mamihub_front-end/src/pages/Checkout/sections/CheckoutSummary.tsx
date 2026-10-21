@@ -1,10 +1,11 @@
+import { LoadingMark } from '../../../components/common/LoadingIndicator';
 import { useState, useRef } from 'react';
 import { useDemo } from '../../../context/DemoContext';
 import type { CheckoutSummaryData } from '../../../types/screens';
 import { Button } from '../../../components/ui/button';
 import { OrderTotalsSummary } from '../../../components/common/OrderTotalsSummary';
 import { Link } from 'react-router';
-import { LockKeyhole, Loader2, AlertCircle, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { LockKeyhole, AlertCircle, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 export function CheckoutSummary({ data }: { data: CheckoutSummaryData }) {
@@ -128,7 +129,7 @@ export function CheckoutSummary({ data }: { data: CheckoutSummaryData }) {
             role="status"
             className="rounded-xl bg-secondary-container/40 p-2.5 text-xs text-secondary flex items-center gap-2"
           >
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-primary shrink-0" />
+            <LoadingMark className="w-3.5 h-3.5  text-primary shrink-0" />
             <span>Đang cập nhật báo giá và thông tin đơn hàng...</span>
           </div>
         )}
@@ -141,12 +142,12 @@ export function CheckoutSummary({ data }: { data: CheckoutSummaryData }) {
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              <LoadingMark className="w-4 h-4  shrink-0" />
               <span>Đang xử lý đặt hàng...</span>
             </>
           ) : pending ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              <LoadingMark className="w-4 h-4  shrink-0" />
               <span>Đang tính toán...</span>
             </>
           ) : (

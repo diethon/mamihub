@@ -1,3 +1,4 @@
+import { LoadingIndicator, LoadingMark } from '../../../components/common/LoadingIndicator';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   CONTACT_POLICY_VERSION,
@@ -356,23 +357,8 @@ export const BuyerRequestDetail: React.FC<BuyerRequestDetailProps> = ({
   };
 
   // Loading state
-  if (isLoading) {
-    return (
-      <div className={`space-y-6 ${className}`}>
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-24 bg-slate-200 rounded-lg animate-pulse" />
-          <div className="h-6 w-48 bg-slate-200 rounded animate-pulse" />
-        </div>
-        <div className="p-6 rounded-2xl border border-slate-200 bg-white space-y-4 animate-pulse">
-          <div className="h-6 w-1/3 bg-slate-200 rounded" />
-          <div className="h-20 bg-slate-100 rounded-xl" />
-          <div className="h-40 bg-slate-100 rounded-xl" />
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) { return <LoadingIndicator className={className} />; }
 
-  // Error state
   if (error || !request) {
     return (
       <div className={`p-8 rounded-2xl border border-red-200 bg-red-50 text-center space-y-4 ${className}`}>
@@ -867,7 +853,7 @@ export const BuyerRequestDetail: React.FC<BuyerRequestDetailProps> = ({
             >
               {isConfirmingQuote ? (
                 <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <LoadingMark className="size-4" />
                   <span>Đang ghi nhận...</span>
                 </>
               ) : (
@@ -919,7 +905,7 @@ export const BuyerRequestDetail: React.FC<BuyerRequestDetailProps> = ({
             >
               {isCanceling ? (
                 <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <LoadingMark className="size-4" />
                   <span>Đang hủy...</span>
                 </>
               ) : (
@@ -1089,7 +1075,7 @@ export const BuyerRequestDetail: React.FC<BuyerRequestDetailProps> = ({
               >
                 {isUpdatingDelivery ? (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <LoadingMark className="size-4" />
                     <span>Đang lưu...</span>
                   </>
                 ) : (
@@ -1155,7 +1141,7 @@ export const BuyerRequestDetail: React.FC<BuyerRequestDetailProps> = ({
             >
               {isWithdrawing ? (
                 <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <LoadingMark className="size-4" />
                   <span>Đang thực hiện...</span>
                 </>
               ) : (

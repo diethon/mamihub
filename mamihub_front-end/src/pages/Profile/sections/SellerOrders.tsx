@@ -1,3 +1,4 @@
+import { LoadingIndicator } from '../../../components/common/LoadingIndicator';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -33,7 +34,7 @@ function LegacyDeliveryDetail({ id, disabled }: { id: string; disabled: boolean 
   }
   return <section className="space-y-3" aria-label="Giao nhận đơn bán">
     <Button variant="outline" disabled={disabled || loading} onClick={() => { void load(); }}>Xem thông tin giao nhận</Button>
-    {loading && <p role="status" className="text-sm text-secondary">Đang tải thông tin giao nhận…</p>}
+    {loading && <LoadingIndicator inline label="Đang tải thông tin giao nhận…" className="text-sm text-secondary" />}
     {error && <p role="alert" className="text-sm text-destructive">Không thể tải thông tin giao nhận. Vui lòng thử lại.</p>}
     {detail?.delivery.available === false && <p role="status" className="text-sm text-secondary">Thông tin giao nhận không khả dụng ở trạng thái hiện tại.</p>}
     {detail?.delivery.available && <div className="space-y-2 rounded-xl border border-border p-4 text-sm">
@@ -211,7 +212,7 @@ export function SellerOrders() {
   }, [rawItems, activeTab, search, sort]);
 
   if (orders.isPending) {
-    return <p role="status" className="rounded-2xl bg-white p-6">Đang tải đơn bán…</p>;
+    return <LoadingIndicator inline label="Đang tải đơn bán…" className="rounded-2xl bg-white p-6" />;
   }
 
   if (orders.isError) {

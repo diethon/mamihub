@@ -1,3 +1,4 @@
+import { LoadingMark } from '../common/LoadingIndicator';
 import {
   Dialog,
   DialogContent,
@@ -7,7 +8,7 @@ import {
   DialogTitle,
 } from '../ui/dialog';
 import { Button } from '../ui/button';
-import { AlertTriangle, Headphones, Info, LoaderCircle, PackageCheck } from 'lucide-react';
+import { AlertTriangle, Headphones, Info, PackageCheck } from 'lucide-react';
 
 export interface BuyerReceiveConfirmationDialogProps {
   open: boolean;
@@ -153,7 +154,7 @@ export function BuyerReceiveConfirmationDialog({
             disabled={isPending}
             aria-busy={isPending}
           >
-            {isPending && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+            {isPending && <LoadingMark className="mr-2 h-4 w-4 " />}
             {isPending
               ? 'Đang xử lý...'
               : isAccept
