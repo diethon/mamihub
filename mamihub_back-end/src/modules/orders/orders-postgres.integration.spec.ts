@@ -12,6 +12,7 @@ import { publicListingWhere } from '../listings/listings.service.js';
 import { verifyTestDatabase } from '../../../test/test-safety.mjs';
 import { migrateFixtureSchema } from '../../../test/migration-fixture.js';
 import { AdminService } from '../admin/admin.service.js';
+import { ReportsService } from '../reports/reports.service.js';
 
 const withLegacyCoupon = (dto: CheckoutDto, couponCode: string) => ({ addressId: dto.addressId, productIds: dto.productIds, paymentMethod: dto.paymentMethod, couponCode });
 
@@ -44,6 +45,74 @@ describe.skipIf(!connectionString)('order lifecycle and competing buyers on isol
     const checkout = (index = 0) => orders.create([buyer, buyer2][index].id, { addressId: addresses[index].id, productIds: [product.id], paymentMethod: 'COD' });
     return { seller, seller2, buyer, buyer2, outsider, category, product, addresses, checkout };
   }
+  it('admin resolves a suspended seller PREPARING group once, preserves other groups and writes an audit', async () => {
+    const f = await fixture();
+    const admin = await db.user.create({ data: { email: `${randomUUID()}@example.test`, name: 'Support admin', role: 'ADMIN' } });
+    const second = await db.listing.create({ data: { ...f.product, id: randomUUID(), slug: randomUUID(), sellerId: f.seller2.id } });
+    await cart.put(f.buyer.id, second.id, 1);
+    const order = await orders.create(f.buyer.id, { addressId: f.addresses[0].id, productIds: [f.product.id, second.id], paymentMethod: 'COD' });
+    await orders.sellerAction(f.seller.id, order.id, 'ACCEPT');
+    await new AdminService(db as unknown as PrismaService).suspend(admin.id, f.seller.id, true, 'Investigation');
+    await expect(orders.cancel(f.buyer.id, order.id, f.seller.id)).rejects.toMatchObject({ status: 409 });
+    await expect(orders.adminCancelGroup(f.buyer.id, order.id, f.seller.id, 'Investigation')).rejects.toMatchObject({ status: 403 });
+    await expect(orders.adminCancelGroup(admin.id, order.id, f.seller.id, '  ')).rejects.toMatchObject({ status: 400 });
+    const result = await orders.adminCancelGroup(admin.id, order.id, f.seller.id, 'Seller suspended');
+    expect(result).toEqual({ message: 'Đã hủy nhóm hàng và hoàn kho.' });
+    const current = await orders.get(f.buyer.id, order.id);
+    expect(current.fulfillments.find(group => group.sellerId === f.seller.id)?.status).toBe('CANCELLED');
+    expect(current.fulfillments.find(group => group.sellerId === f.seller2.id)?.status).toBe('PROCESSING');
+    expect(current.payableTotal).toBe(580000);
+    expect(await db.listing.findUniqueOrThrow({ where: { id: f.product.id } })).toMatchObject({ stock: 1, status: 'ACTIVE' });
+    expect(await db.listing.count({ where: { ...publicListingWhere, id: f.product.id } })).toBe(0);
+    expect(await db.listing.findUniqueOrThrow({ where: { id: second.id } })).toMatchObject({ stock: 0, status: 'RESERVED' });
+    await expect(orders.adminCancelGroup(admin.id, order.id, f.seller.id, 'Retry')).rejects.toMatchObject({ status: 409 });
+    expect(await db.adminAuditLog.findMany({ where: { targetId: order.id } })).toMatchObject([{ action: 'CANCEL_ORDER_GROUP', targetType: 'ORDER', actorId: admin.id, reason: 'Seller suspended' }]);
+    expect((await db.listing.findUniqueOrThrow({ where: { id: f.product.id } })).stock).toBe(1);
+  });
+  it('competing admin and buyer cancellations release stock once', async () => {
+    const f = await fixture(); const order = await f.checkout();
+    const admin = await db.user.create({ data: { email: `${randomUUID()}@example.test`, name: 'Support admin', role: 'ADMIN' } });
+    const results = await Promise.allSettled([orders.adminCancelGroup(admin.id, order.id, f.seller.id, 'Resolve request'), orders.cancel(f.buyer.id, order.id)]);
+    expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1);
+    expect((await db.listing.findUniqueOrThrow({ where: { id: f.product.id } })).stock).toBe(1);
+  });
+  it('admin cannot restock shipping goods or cancel a completed group', async () => {
+    const f = await fixture(); const order = await f.checkout();
+    const admin = await db.user.create({ data: { email: `${randomUUID()}@example.test`, name: 'Support admin', role: 'ADMIN' } });
+    await orders.sellerAction(f.seller.id, order.id, 'ACCEPT'); await orders.sellerAction(f.seller.id, order.id, 'SHIP');
+    await expect(orders.adminCancelGroup(admin.id, order.id, f.seller.id, 'Unsafe cancellation')).rejects.toMatchObject({ status: 409 });
+    await orders.inspect(f.buyer.id, order.id, true);
+    await expect(orders.adminCancelGroup(admin.id, order.id, f.seller.id, 'Already delivered')).rejects.toMatchObject({ status: 409 });
+    expect((await db.listing.findUniqueOrThrow({ where: { id: f.product.id } })).stock).toBe(0);
+    expect(await db.adminAuditLog.count({ where: { targetId: order.id } })).toBe(0);
+  });
+  it('buyers can report reserved, sold and hidden purchased listings without exposing drafts to strangers', async () => {
+    const f = await fixture(); await f.checkout(); const reports = new ReportsService(db as unknown as PrismaService);
+    for (const status of ['RESERVED', 'SOLD', 'HIDDEN'] as const) {
+      await db.listing.update({ where: { id: f.product.id }, data: { status } });
+      expect(await reports.create(f.buyer.id, { productId: f.product.id, reason: 'SCAM', description: 'Purchase problem' })).toMatchObject({ reporterId: f.buyer.id, productId: f.product.id });
+    }
+    await expect(reports.create(f.outsider.id, { productId: f.product.id, reason: 'SCAM', description: '' })).rejects.toMatchObject({ status: 404 });
+    await db.listing.update({ where: { id: f.product.id }, data: { status: 'DRAFT' } });
+    await expect(reports.create(f.outsider.id, { productId: f.product.id, reason: 'SCAM', description: '' })).rejects.toMatchObject({ status: 404 });
+    expect(await db.report.count({ where: { productId: f.product.id } })).toBe(3);
+  });
+  it('cart reveals only removable identifiers for unavailable listings and frees capacity after removal', async () => {
+    const f = await fixture();
+    await db.listing.update({ where: { id: f.product.id }, data: { status: 'HIDDEN' } });
+    const hidden = await cart.get(f.buyer.id);
+    expect(hidden.items).toEqual([]); expect(hidden.totals.total).toBe(0);
+    expect(hidden.unavailableItems).toEqual([{ productId: f.product.id, quantity: 1 }]);
+    expect((await cart.get(f.outsider.id)).unavailableItems).toEqual([]);
+    const stale = await Promise.all(Array.from({ length: 99 }, () => db.listing.create({ data: { ...f.product, id: randomUUID(), slug: randomUUID(), status: 'SOLD', stock: 0 } })));
+    await db.cartItem.createMany({ data: stale.map(product => ({ userId: f.buyer.id, productId: product.id, quantity: 1 })) });
+    const available = await db.listing.create({ data: { ...f.product, id: randomUUID(), slug: randomUUID() } });
+    await expect(cart.put(f.buyer.id, available.id, 1)).rejects.toMatchObject({ status: 400 });
+    await cart.remove(f.buyer.id, f.product.id);
+    await expect(cart.put(f.buyer.id, available.id, 1)).resolves.toMatchObject({ productId: available.id });
+    const current = await cart.get(f.buyer.id);
+    expect(current.items.map(item => item.productId)).toEqual([available.id]); expect(current.unavailableItems).toHaveLength(99);
+  });
   it('only one concurrent buyer obtains the last unit; loser has no order and retains cart', async () => {
     const f = await fixture();
     const results = await Promise.allSettled([f.checkout(0), f.checkout(1)]);

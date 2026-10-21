@@ -43,10 +43,13 @@ export class SuspendUserDto {
 export class AdminAuditQueryDto extends AdminDateQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsIn(ADMIN_ACTIONS) action?: typeof ADMIN_ACTIONS[number];
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) actorId?: string;
-  @ApiPropertyOptional() @IsOptional() @IsIn(['AUTH', 'LISTING', 'USER', 'CATEGORY', 'COUPON', 'REPORT']) targetType?: string;
+  @ApiPropertyOptional() @IsOptional() @IsIn(['AUTH', 'LISTING', 'USER', 'CATEGORY', 'COUPON', 'REPORT', 'ORDER']) targetType?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) targetId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) search?: string;
 }
 export class ReviewReportDto {
   @ApiProperty({ enum: ['PROCESSING', 'REVIEWED', 'IGNORED'] }) @IsIn(['PROCESSING', 'REVIEWED', 'IGNORED']) status!: 'PROCESSING' | 'REVIEWED' | 'IGNORED';
+}
+export class AdminCancelOrderDto {
+  @ApiProperty() @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value) @IsString() @MinLength(3) @MaxLength(1000) reason!: string;
 }

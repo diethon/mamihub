@@ -23,8 +23,13 @@ export function calculateTotals(items: (CartItem & { product: Pick<Listing, 'pri
 export class CartService {
   constructor(private readonly db: PrismaService, _legacyCoupons?: CouponsService) {}
   async get(userId: string) {
-    const items = await this.db.cartItem.findMany({ where: { userId, product: { ...publicListingWhere, listingType: 'SALE' } }, include: { product: { include: { images: true, seller: true } } }, orderBy: { productId: 'asc' } });
-    return { items: items.map(item => ({ productId: item.productId, quantity: item.quantity, product: productView(item.product) })), totals: calculateTotals(items) };
+    const available = { ...publicListingWhere, listingType: 'SALE' as const };
+    const [items, unavailableItems] = await this.db.$transaction([
+      this.db.cartItem.findMany({ where: { userId, product: available }, include: { product: { include: { images: true, seller: true } } }, orderBy: { productId: 'asc' } }),
+      // IDs and quantities only: never disclose hidden listing content through a cart.
+      this.db.cartItem.findMany({ where: { userId, product: { isNot: available } }, select: { productId: true, quantity: true }, orderBy: { productId: 'asc' } }),
+    ]);
+    return { items: items.map(item => ({ productId: item.productId, quantity: item.quantity, product: productView(item.product) })), unavailableItems, totals: calculateTotals(items) };
   }
   async put(userId: string, productId: string, quantity: number) {
     return this.db.$transaction(async tx => {

@@ -115,6 +115,23 @@ describe.skipIf(!connectionString)('PR-2B exchange on full historical PostgreSQL
     await expect(exchanges.create(f.other.id, { productId: f.product.id, message: '' })).rejects.toMatchObject({ status: 403 });
     expect(await f.current()).toEqual(before); expect(await db.exchangeRequest.count({ where: { productId: f.product.id } })).toBe(1);
   });
+  it.each(['owner', 'requester'] as const)('%s can cancel an accepted moderated exchange without restoring visibility or stock', async actor => {
+    const f = await fixture('ACCEPTED');
+    await db.listing.update({ where: { id: f.product.id }, data: { status: 'HIDDEN' } });
+    const before = await f.current();
+    await exchanges.transition(f[actor].id, f.request.id, 'CANCELLED');
+    expect((await f.state()).status).toBe('CANCELLED');
+    expect(await f.current()).toEqual(before);
+    await expect(exchanges.transition(f[actor].id, f.request.id, 'CANCELLED')).rejects.toMatchObject({ status: 409 });
+  });
+  it('cancellation releases the accepted request constraint so a fresh request can be accepted', async () => {
+    const f = await fixture('ACCEPTED');
+    await f.action('CANCELLED');
+    const fresh = await exchanges.create(f.other.id, { productId: f.product.id, message: '' });
+    await exchanges.transition(f.owner.id, fresh.id, 'ACCEPTED');
+    expect(await db.exchangeRequest.count({ where: { productId: f.product.id, status: 'ACCEPTED' } })).toBe(1);
+    expect((await f.current()).stock).toBe(3);
+  });
   it('enforces actor permissions; rejection and pending cancellation do not change listing stock/status', async () => {
     for (const next of ['ACCEPTED', 'REJECTED', 'COMPLETED', 'CANCELLED'] as const) {
       const f = await fixture(next === 'COMPLETED' ? 'ACCEPTED' : 'PENDING');
@@ -131,7 +148,7 @@ describe.skipIf(!connectionString)('PR-2B exchange on full historical PostgreSQL
     await f.action('ACCEPTED'); expect(await f.current()).toMatchObject({ stock: 3, status: 'ACTIVE', listingType: 'FREE_EXCHANGE' });
     expect((await db.exchangeRequest.findUniqueOrThrow({ where: { id: second.id } })).status).toBe('REJECTED');
     await expect(f.action('ACCEPTED')).rejects.toMatchObject({ status: 409 });
-    await expect(f.action('CANCELLED')).rejects.toMatchObject({ status: 409 });
+    await expect(exchanges.transition(f.other.id, f.request.id, 'CANCELLED')).rejects.toMatchObject({ status: 403 });
     await f.action('COMPLETED'); const before = await f.current();
     await expect(f.action('COMPLETED')).rejects.toMatchObject({ status: 409 });
     expect(await f.current()).toEqual(before); expect(before).toMatchObject({ stock: 0, status: 'SOLD' });
@@ -150,14 +167,16 @@ describe.skipIf(!connectionString)('PR-2B exchange on full historical PostgreSQL
     expect((await f.state()).status).toBe(results[0].status === 'fulfilled' ? 'ACCEPTED' : 'CANCELLED');
     expect(await f.current()).toMatchObject({ stock: 3, status: 'ACTIVE' });
   });
-  it('two completions commit once; accepted cancellation cannot win or restore stock', async () => {
+  it('two completions commit once; cancellation racing completion has exactly one winner', async () => {
     const f = await fixture('ACCEPTED'); const results = await overlap('Listing', f.product.id, () => [f.action('COMPLETED'), f.action('COMPLETED')]);
     expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
     expect((await f.state()).status).toBe('COMPLETED'); expect(await f.current()).toMatchObject({ stock: 0, status: 'SOLD' });
     const g = await fixture('ACCEPTED');
-    const concurrent = await Promise.allSettled([g.action('COMPLETED'), g.action('CANCELLED')]);
-    expect(concurrent.map(r => r.status)).toEqual(['fulfilled', 'rejected']);
-    expect((await g.state()).status).toBe('COMPLETED'); expect(await g.current()).toMatchObject({ stock: 0, status: 'SOLD' });
+    const concurrent = await overlap('Listing', g.product.id, () => [g.action('COMPLETED'), g.action('CANCELLED')]);
+    expect(concurrent.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+    const completed = concurrent[0].status === 'fulfilled';
+    expect((await g.state()).status).toBe(completed ? 'COMPLETED' : 'CANCELLED');
+    expect(await g.current()).toMatchObject({ stock: completed ? 0 : 3, status: completed ? 'SOLD' : 'ACTIVE' });
   });
   it.each(['ACCEPTED', 'COMPLETED'] as const)('%s versus authorized type/quantity edit preserves PR-2A guards', async next => {
     const f = await fixture(next === 'COMPLETED' ? 'ACCEPTED' : 'PENDING');

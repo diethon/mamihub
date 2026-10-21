@@ -18,6 +18,7 @@ export interface DemoContextValue {
   catalogLoading?: boolean;
   pending?: boolean;
   quoteError?: string;
+  unavailableCartItems?: { productId: string; quantity: number }[];
   loading?: boolean;
   loadError?: string;
   authError?: string;

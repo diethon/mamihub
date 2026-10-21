@@ -7,8 +7,9 @@ import type { ExchangeStatus } from '../../generated/prisma/enums.js';
 import { Prisma } from '../../generated/prisma/client.js';
 
 export function assertExchangeTransition(current: ExchangeStatus, next: ExchangeStateDto['status'], actor: string, requester: string, owner: string): void {
-  if (next === 'CANCELLED' ? actor !== requester : actor !== owner) throw new ForbiddenException('Not authorized for this exchange action');
-  const valid = current === 'PENDING' ? ['ACCEPTED', 'REJECTED', 'CANCELLED'].includes(next) : current === 'ACCEPTED' && next === 'COMPLETED';
+  const canCancel = actor === requester || (current !== 'PENDING' && actor === owner);
+  if (next === 'CANCELLED' ? !canCancel : actor !== owner) throw new ForbiddenException('Not authorized for this exchange action');
+  const valid = current === 'PENDING' ? ['ACCEPTED', 'REJECTED', 'CANCELLED'].includes(next) : current === 'ACCEPTED' && ['COMPLETED', 'CANCELLED'].includes(next);
   if (!valid) throw new ConflictException('Invalid exchange transition');
 }
 
@@ -47,6 +48,12 @@ export class ExchangeService {
       const request = await tx.exchangeRequest.findUnique({ where: { id }, include: { product: { include: { seller: true, category: true } }, requester: true } });
       if (!request) throw new NotFoundException('Exchange request not found');
       assertExchangeTransition(request.status, next, userId, request.requesterId, request.product.sellerId);
+      if (request.status === 'ACCEPTED' && next === 'CANCELLED') {
+        // Acceptance allocates no stock. Share the listing lock with completion/new acceptance,
+        // retaining moderation state and never restoring stock or rejected requests.
+        const locked = await tx.listing.updateMany({ where: { id: request.productId, status: request.product.status }, data: { status: request.product.status, updatedAt: request.product.updatedAt } });
+        if (locked.count !== 1) throw new ConflictException('Listing changed; reload before retrying');
+      }
       if (['ACCEPTED', 'COMPLETED'].includes(next)) {
         if (request.product.sellerId === request.requesterId) throw new ForbiddenException('Cannot exchange your own listing');
         if (request.product.listingType !== 'FREE_EXCHANGE' || request.product.status !== 'ACTIVE' || request.product.deletedAt || request.product.category.hidden || request.product.seller.suspendedAt || request.requester.suspendedAt) throw new ConflictException('Listing or participant unavailable');

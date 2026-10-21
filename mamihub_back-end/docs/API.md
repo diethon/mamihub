@@ -312,7 +312,7 @@ describe active seller groups. See [ORDER_LIFECYCLE.md](ORDER_LIFECYCLE.md).
 | POST /reports | Auth, exactly one `{productId}` or `{userId}`, plus `{reason,description?}` | 201 Report |
 
 Exchange: PENDING → ACCEPTED/REJECTED (owner) or CANCELLED (requester).
-ACCEPTED → COMPLETED (owner). Accepting rejects other pending requests.
+ACCEPTED → COMPLETED (owner) or CANCELLED (either participant). Accepting rejects other pending requests.
 Only one accepted request per listing; completion marks the listing SOLD and
 prevents further requests. Free items never enter cart/checkout.
 Report reasons: SCAM, SPAM, PROHIBITED_PRODUCT, MISLEADING_INFORMATION,
@@ -321,6 +321,27 @@ INAPPROPRIATE_CONTENT, OTHER. Report states: PENDING, REVIEWED, IGNORED.
 ## Administration
 
 Every `/admin` route requires ADMIN from the live authenticated user record.
+
+`POST /admin/orders/:id/sellers/:sellerId/cancel` accepts only `{reason:string}`
+(trimmed, 3-1000 characters) and returns 201 `{message}`. Only PROCESSING or
+PREPARING groups in legacy orders may be cancelled. The live admin identity is
+checked again inside the serializable transaction; stock release, group status,
+aggregate order status and CANCEL_ORDER_GROUP audit (targetType ORDER) commit
+together. Other seller groups and financial snapshots are preserved. Shipped,
+returned, delivered, already cancelled and linked Model B groups return 409.
+
+`GET /cart` also returns `unavailableItems:[{productId,quantity}]`. These owned
+cart entries expose no hidden listing content, do not contribute to totals or
+checkout selection, and remain removable with `DELETE /cart/items/:id`.
+
+Reports accept public ACTIVE/RESERVED/SOLD listings. Buyers with an order item
+and exchange requesters may also report their historical hidden/deleted listing;
+this grants no public listing read access. Strangers cannot report private drafts.
+
+An ACCEPTED free exchange may also become CANCELLED by either participant,
+including when its listing/category is hidden or the other account is suspended.
+Cancellation preserves listing visibility and stock and does not reopen rejected
+requests. It serializes with completion; terminal requests cannot be changed.
 
 | Method / path | Request | Success |
 | --- | --- | --- |

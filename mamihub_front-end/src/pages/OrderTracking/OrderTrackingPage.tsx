@@ -1,3 +1,4 @@
+import { ReportButton } from '../../components/common/ReportButton';
 import { Link, useParams } from 'react-router';
 import {
   Package,
@@ -368,6 +369,7 @@ export function OrderTrackingPage() {
                       <p className="mt-1 font-medium text-primary">
                         {formatCurrency(item.quantity * item.unitPrice)}
                       </p>
+                      <div className="mt-2"><ReportButton productId={item.productId} /></div>
                     </div>
                   </div>
                 ))}

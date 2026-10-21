@@ -111,6 +111,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   function requireSession(): boolean { if (user) return true; toast.info('Vui lòng đăng nhập để tiếp tục.'); navigate(`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`); return false; }
   const unsupported = () => { toast.info('Tính năng này chưa khả dụng trong MVP.'); };
   const value: DemoContextValue = {
+    unavailableCartItems: cart.data?.unavailableItems ?? [],
     mode: 'api', categories: categoryQuery.data ?? [], catalogLoading: catalog.isFetching, catalog: catalog.data ? { total: catalog.data.total, page: catalog.data.page, limit: catalog.data.limit, productIds: catalog.data.items.map(product => product.id) } : undefined, pending: mutation.isPending || quote.isFetching,
     state, user, account, authError, totals: selectedIds.length ? quote.data ?? emptyTotals : emptyTotals, requireSession, quoteError: selectedIds.length && quote.error instanceof Error ? quote.error.message : undefined,
     async login(email, name, password) {

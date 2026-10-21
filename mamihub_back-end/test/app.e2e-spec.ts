@@ -219,10 +219,12 @@ describe('Mamihub HTTP/database flows', () => {
     expect(JSON.stringify(duplicate.body)).not.toMatch(/Prisma|P20\d\d|SELECT/);
     await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(seller)).send({ status: 'ACCEPTED' }).expect(200);
     await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(seller)).send({ status: 'ACCEPTED' }).expect(409);
-    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(buyer)).send({ status: 'CANCELLED' }).expect(409);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(outsider)).send({ status: 'CANCELLED' }).expect(403);
     await http().patch(`/api/admin/products/${product.id}`).set('Authorization', auth(admin)).send({ status: 'HIDDEN' }).expect(200);
     await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(seller)).send({ status: 'COMPLETED' }).expect(409);
-    expect((await db.exchangeRequest.findUniqueOrThrow({ where: { id } })).status).toBe('ACCEPTED');
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(buyer)).send({ status: 'CANCELLED' }).expect(200);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(buyer)).send({ status: 'CANCELLED' }).expect(409);
+    expect((await db.exchangeRequest.findUniqueOrThrow({ where: { id } })).status).toBe('CANCELLED');
     expect(await db.listing.findUniqueOrThrow({ where: { id: product.id } })).toMatchObject({ status: 'HIDDEN', stock: 2 });
     const own = await http().get('/api/exchanges').set('Authorization', auth(buyer)).expect(200);
     const items = (own.body as { items: { id: string; requester: Record<string, unknown>; product: Record<string, unknown> }[] }).items;
@@ -377,6 +379,27 @@ describe('Mamihub HTTP/database flows', () => {
     const profile = await http().patch('/api/users/me').set('Authorization', auth(buyer)).send({ provinceCode: '01', wardCode: '00004' }).expect(200);
     expect(profile.body).toMatchObject({ provinceCode: '01', wardCode: '00004', location: 'Ba Dinh, Hanoi' });
     await http().delete(`/api/uploads/images/${upload.id}`).set('Authorization', auth(buyer)).expect(409);
+  });
+  it('admin recovers a suspended seller order via live HTTP guards and the buyer reports its hidden listing', async () => {
+    await renewFixtureSessions();
+    const product = await db.listing.create({ data: { name: `${prefix} recovery`, slug: randomUUID(), sellerId: seller.user.id, categoryId, price: 100000, stock: 1, status: 'ACTIVE', listingType: 'SALE', condition: 'GOOD', imageAlt: 'Fixture', conditionDescription: 'Good', location: 'Fixture' } });
+    await http().put(`/api/cart/items/${product.id}`).set('Authorization', auth(buyer)).send({ quantity: 1 }).expect(200);
+    const created = await http().post('/api/orders').set('Authorization', auth(buyer)).send({ addressId, productIds: [product.id], paymentMethod: 'COD' }).expect(201);
+    const id = (created.body as { id: string }).id;
+    await http().post(`/api/seller/orders/${id}/action`).set('Authorization', auth(seller)).send({ action: 'ACCEPT' }).expect(201);
+    await http().patch(`/api/admin/users/${seller.user.id}`).set('Authorization', auth(admin)).send({ suspended: true, reason: 'Investigation' }).expect(200);
+    await http().post(`/api/seller/orders/${id}/action`).set('Authorization', auth(seller)).send({ action: 'REJECT' }).expect(401);
+    const path = `/api/admin/orders/${id}/sellers/${seller.user.id}/cancel`;
+    await http().post(path).set('Authorization', auth(buyer)).send({ reason: 'Resolve issue' }).expect(403);
+    const response = await http().post(path).set('Authorization', auth(admin)).send({ reason: 'Seller suspended' }).expect(201);
+    expect(Object.keys(response.body)).toEqual(['message']);
+    await http().post(path).set('Authorization', auth(admin)).send({ reason: 'Retry' }).expect(409);
+    expect(await db.listing.findUniqueOrThrow({ where: { id: product.id } })).toMatchObject({ stock: 1 });
+    await http().post('/api/reports').set('Authorization', auth(buyer)).send({ productId: product.id, reason: 'SCAM' }).expect(201);
+    await http().post('/api/reports').set('Authorization', auth(outsider)).send({ productId: product.id, reason: 'SCAM' }).expect(404);
+    const history = await http().get(`/api/admin/audit-logs?targetType=ORDER&targetId=${id}&action=CANCEL_ORDER_GROUP`).set('Authorization', auth(admin)).expect(200);
+    expect(history.body.total).toBe(1);
+    await renewFixtureSessions();
   });
   it('searches admin users and changes password with session revocation', async () => {
     const users = await http().get(`/api/admin/users?search=${prefix}-buyer&limit=1`).set('Authorization', auth(admin)).expect(200);

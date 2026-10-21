@@ -29,4 +29,5 @@ export const adminApi = {
   updateCoupon: (id: string, input: Partial<CouponInput>) => api<Coupon>(`/admin/coupons/${encodeURIComponent(id)}`, jsonBody(input, 'PATCH')),
   orders: (filters: AdminFilters = {}) => api<Page<AdminOrder>>(`/admin/orders?${query(filters)}`),
   order: (id: string) => api<AdminOrder>(`/admin/orders/${encodeURIComponent(id)}`),
+  cancelOrderGroup: (id: string, sellerId: string, reason: string) => api<{ message: string }>(`/admin/orders/${encodeURIComponent(id)}/sellers/${encodeURIComponent(sellerId)}/cancel`, jsonBody({ reason })),
 };

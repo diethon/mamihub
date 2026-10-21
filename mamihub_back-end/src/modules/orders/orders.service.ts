@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { Prisma, OrderItem } from '../../generated/prisma/client.js';
 import { aggregateOrderStatus, sellerNextStatus } from './order-lifecycle.js';
 import type { SellerOrderAction } from './order-lifecycle.js';
@@ -12,6 +12,7 @@ import { CouponsService, serializable } from '../coupons/coupons.service.js';
 import { OrderMailService } from './order-mail.service.js';
 import { assertNoCoupon } from '../../common/transaction-policy.js';
 import { legacySellerDelivery, sellerOrderSummary } from '../../common/order-privacy.js';
+import { writeAdminAudit } from '../admin/admin-audit.js';
 
 @Injectable()
 export class OrdersService {
@@ -122,6 +123,26 @@ export class OrdersService {
       await tx.orderItem.updateMany({ where: { orderId: id, ...(sellerId ? { sellerId } : {}) }, data: { status: 'CANCELLED' } });
       await this.releaseStock(tx, items);
       return orderView(await this.finishTransition(tx, id));
+    });
+  }
+  async adminCancelGroup(actorId: string, id: string, sellerId: string, reason: string) {
+    const note = reason?.trim();
+    if (!note || note.length < 3 || note.length > 1000) throw new BadRequestException('Lý do hủy phải có từ 3 đến 1000 ký tự.');
+    return serializable(this.db, async tx => {
+      const actor = await tx.user.findFirst({ where: { id: actorId, role: 'ADMIN', suspendedAt: null }, select: { id: true } });
+      if (!actor) throw new ForbiddenException();
+      const target = await tx.order.findUnique({ where: { id }, select: { userId: true } });
+      if (!target) throw new NotFoundException('Không tìm thấy đơn hàng.');
+      const order = await this.lockedOrder(tx, id, target.userId);
+      const items = order.items.filter(item => item.sellerId === sellerId);
+      if (!items.length) throw new NotFoundException('Không tìm thấy nhóm hàng.');
+      // Shipped goods must follow the return process; never restock goods still in transit.
+      if (items.some(item => item.status !== 'PROCESSING' && item.status !== 'PREPARING')) throw new ConflictException('Chỉ được hủy nhóm hàng chưa giao cho vận chuyển.');
+      await tx.orderItem.updateMany({ where: { orderId: id, sellerId }, data: { status: 'CANCELLED' } });
+      await this.releaseStock(tx, items);
+      await this.finishTransition(tx, id);
+      await writeAdminAudit(tx, actorId, 'CANCEL_ORDER_GROUP', 'ORDER', id, `Đơn hàng #${id.slice(0, 8)} · ${sellerId}`, note);
+      return { message: 'Đã hủy nhóm hàng và hoàn kho.' };
     });
   }
   async inspect(userId: string, id: string, accepted: boolean, sellerId?: string) {
