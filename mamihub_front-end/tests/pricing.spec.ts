@@ -84,6 +84,29 @@ test('name-only matches show unknown-condition source prices without offering an
   await page.screenshot({ path: testInfo.outputPath('name-only-matched-products-mobile.png') });
 });
 
+test('explains a purchase-price estimate and deduplicates legacy SKU identity while showing excluded market sources', async ({ page }) => {
+  await page.locator('#product-name').fill('Xe Ô Tô Điện Trẻ Em XGD-2023 Kèm Điều Khiển Từ Xa');
+  await page.locator('#price-input').fill('3000000');
+  await page.locator('#original-price').fill('1200000');
+  await page.locator('#listing-brand').fill('XGD-2023');
+  await page.locator('#listing-model').fill('XGD-2023');
+  await page.route('**/api/products/pricing-suggestion', route => route.fulfill({ json: {
+    ...response, source: 'BASELINE', recommendedPrice: 741000, minPrice: 519000, maxPrice: 963000,
+    sellerPrice: 3000000, confidence: 'LOW', similarListingCount: 0, pricingMethod: 'RULE_FALLBACK',
+    marketSources: { internalCount: 0, externalCount: 0 },
+    productIdentity: { name: 'Xe ô tô điện XGD-2023', brand: 'xgd-2023', model: 'xgd-2023' },
+    matchedProducts: [{ title: 'Xe ô tô điện trẻ em Mec XGD-2023', price: 1736500, condition: 'UNKNOWN', sourceUrl: 'https://shop.example/xgd-2023' }],
+  } }));
+  await analyze(page).click();
+  await expect(card(page).getByText('Đang đối chiếu: xgd-2023', { exact: true })).toBeVisible();
+  await expect(card(page)).toContainText('ước tính từ giá mua mới 1.200.000đ');
+  await expect(card(page)).toContainText('chưa phải giá được xác nhận từ thị trường');
+  await expect(card(page)).toContainText('1.736.500đ · Chưa rõ mới/cũ');
+  await expect(card(page)).toContainText('Nguồn đã dùng để tính giá: 0 tin Mamihub + 0 nguồn tham khảo thị trường');
+  await expect(card(page).getByRole('button', { name: 'Dùng giá 741.000đ' })).toBeVisible();
+  await expect(page.locator('#price-input')).toHaveValue('3.000.000');
+});
+
 test('only coarse listing area survives reload; street stays in the current form', async ({ page }) => {
   await mockListingLocations(page);
   await page.reload();

@@ -26,6 +26,8 @@ Nhận diện hiện dựa trên tên, hãng, model và danh mục; chưa phân 
 
 Không bắt buộc hãng/model: mã chữ–số rõ ràng, duy nhất trong tên (ví dụ `XGD-2023`, `XGD2023`, `XGD 2023`) được nhận làm model; không suy đoán hãng. Nhiều mã khác nhau hoặc tên dòng không có mã thì không tự chọn một model. Khi đúng mã, bộ lọc vẫn yêu cầu khớp mạnh loại sản phẩm và giữ kiểm tra biến thể/thông số/phụ kiện; mô tả phụ như “kèm điều khiển từ xa” không bắt buộc giống nguyên văn. Tra cứu nội bộ có tier theo mã cho trường hợp không có hãng, sau đó vẫn xác thực tên trước khi dùng giá.
 
+Nếu cùng mã SKU bị nhập ở cả hãng/model, chỉ chuyển về một model khi tên có đúng một mã xác nhận; không tự ghi sửa form/tin đăng. Việc này cũng tránh dùng cache âm của truy vấn hãng=model sai. Frontend gộp nhãn trùng cho response cũ và ghi rõ giá mua mới làm căn cứ khi dùng `RULE_FALLBACK`. `node test/tavily-pricing-smoke.mjs --duplicate-code` tái hiện mẫu giá mua 1.200.000đ, còn tốt, dùng 3–6 tháng: ước tính 741.000đ, nguồn UNKNOWN được hiển thị riêng và không tính vào giá.
+
 `matchedProducts` là tối đa ba nguồn có tên/mã phù hợp và trích xuất được một giá, khác với `referenceProducts` đã dùng để định giá. Nguồn UNKNOWN có thể xuất hiện trong `matchedProducts`, được hiển thị kèm nhãn “Chưa rõ mới/cũ”, nhưng không tham gia tính giá. Không có giá rõ ràng thì chưa xuất hiện trong danh sách này. Nếu chỉ có UNKNOWN và không có giá mua làm căn cứ, response vẫn là `INSUFFICIENT_DATA`; frontend không hiện nút áp dụng giá. Chạy `node test/tavily-pricing-smoke.mjs --name-only` để thử mẫu XGD-2023 thật, bỏ trống hãng/model, không ghi dữ liệu marketplace/cache.
 
 ## Hợp đồng response và tiếng Việt

@@ -1,4 +1,5 @@
 import type { AvailablePricingSuggestion, InsufficientPricingSuggestion, PricingInput, PricingReasonCode } from '../types/pricing';
+import { formatCurrency } from '../utils/formatCurrency';
 
 // These are backend-verified diagnostic messages, never free-form model reasons.
 export function insufficientPricingDisplay(result: InsufficientPricingSuggestion) {
@@ -19,7 +20,9 @@ export function pricingDisplay(result: AvailablePricingSuggestion, input?: Prici
   const retailEstimate = Boolean(!internal && result.marketDetails && result.marketDetails.newCount > 0 && result.marketDetails.usedCount === 0 && input?.condition !== 'NEW');
   const limited = result.confidence === 'LOW' || result.similarListingCount < 5 || internal < 3;
   const difference = result.recommendedPrice > 0 ? (result.sellerPrice - result.recommendedPrice) / result.recommendedPrice * 100 : 0;
-  const summary = !hasMarketData ? 'Chưa có đủ dữ liệu sản phẩm tương tự để đối chiếu. Mức giá được ước tính dựa trên thông tin sản phẩm bạn cung cấp.' : limited
+  const summary = !hasMarketData ? `Chưa có đủ dữ liệu sản phẩm tương tự để đối chiếu. ${input?.originalPrice
+    ? `Mức giá này được ước tính từ giá mua mới ${formatCurrency(input.originalPrice, 'đ')}, tình trạng và thời gian sử dụng bạn khai báo; chưa phải giá được xác nhận từ thị trường.`
+    : 'Mức giá được ước tính dựa trên thông tin sản phẩm bạn cung cấp.'}` : limited
     ? result.priceAssessment === 'FAIR' ? 'Giá bạn nhập nằm trong khoảng tham khảo hiện có, nhưng dữ liệu chưa đủ để kết luận chắc chắn.'
       : result.priceAssessment === 'HIGH' ? 'Giá bạn nhập đang cao hơn mức tham khảo hiện có; cần thêm dữ liệu để đánh giá chính xác hơn.'
         : 'Giá bạn nhập đang thấp hơn mức tham khảo hiện có; cần thêm dữ liệu để đánh giá chính xác hơn.'

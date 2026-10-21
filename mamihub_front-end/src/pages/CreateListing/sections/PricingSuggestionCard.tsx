@@ -44,6 +44,9 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
   const display = result?.status === 'AVAILABLE' ? pricingDisplay(result, input) : undefined;
   const insufficient = result?.status === 'INSUFFICIENT_DATA' ? insufficientPricingDisplay(result) : undefined;
   const unclassifiedMatches = result?.matchedProducts?.filter(item => item.condition === 'UNKNOWN') ?? [];
+  const identityLabel = result?.productIdentity && [...new Map([result.productIdentity.brand, result.productIdentity.model]
+    .filter((value): value is string => Boolean(value))
+    .map(value => [value.toLowerCase().replace(/[\s_-]/gu, ''), value])).values()].join(' · ');
   if (values.listingType !== 'SALE') return null;
 
   return <section aria-label="Gợi ý giá từ Mamihub AI" aria-busy={mutation.isPending} className="space-y-4 rounded-xl border border-secondary-container bg-surface-container-low p-4 text-sm text-on-surface">
@@ -57,7 +60,7 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
     {ready && (!input.brand || !input.model || input.brand.toLocaleLowerCase('vi') === input.model.toLocaleLowerCase('vi')) && <p className="text-sm leading-6 text-secondary">Có thể tìm bằng tên sản phẩm; mã rõ ràng trong tên sẽ được dùng để đối chiếu. Bổ sung hãng/model nếu bạn biết. Hiện Mamihub chưa nhận diện qua ảnh.</p>}
     {mutation.isPending && <p role="status">{mutation.stage === 'MARKET_SEARCH' ? 'Đang tham khảo thêm giá thị trường...' : 'Mamihub đang phân tích giá...'}</p>}
     {current && mutation.isError && <p role="alert" className="text-error">Chưa thể phân tích giá. Bạn vẫn có thể đăng sản phẩm với mức giá đã chọn. Hãy thử lại sau.</p>}
-    {result?.productIdentity && <p className="text-sm text-secondary">Đang đối chiếu: <span className="font-medium text-on-surface">{[result.productIdentity.brand, result.productIdentity.model].filter(Boolean).join(' · ') || result.productIdentity.name}</span></p>}
+    {result?.productIdentity && <p className="text-sm text-secondary">Đang đối chiếu: <span className="font-medium text-on-surface">{identityLabel || result.productIdentity.name}</span></p>}
     {unclassifiedMatches.length > 0 && <div className="space-y-3 rounded-lg border border-border bg-white p-3">
       <p className="font-medium">Đã tìm thấy sản phẩm có tên/mã phù hợp</p>
       <p className="text-sm leading-6 text-secondary">Giá tại các nguồn dưới đây chưa rõ tình trạng mới/cũ nên chưa được dùng để tính giá gợi ý.</p>
@@ -91,7 +94,7 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
         <ul className="mt-3 list-disc pl-5 space-y-2 leading-6 text-secondary">{display?.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
       </details>
       <div className="space-y-2 text-secondary">
-        <p>Nguồn tham khảo: {result.marketSources?.internalCount ?? result.similarListingCount} tin Mamihub + {result.marketSources?.externalCount ?? 0} nguồn tham khảo thị trường</p>
+        <p>Nguồn đã dùng để tính giá: {result.marketSources?.internalCount ?? result.similarListingCount} tin Mamihub + {result.marketSources?.externalCount ?? 0} nguồn tham khảo thị trường</p>
         {Boolean(result.marketDetails?.newCount) && <p className="text-xs leading-5">{result.marketDetails?.newCount} giá hàng mới {result.marketDetails?.usedCount || !result.marketSources?.externalCount ? 'được giữ riêng để đối chiếu, không gộp vào giá hàng cũ.' : input.condition === 'NEW' ? 'được dùng để đối chiếu.' : 'được dùng để ước tính theo tình trạng và thời gian sử dụng bạn khai báo.'}</p>}
         {Boolean(result.marketDetails?.unknownCount) && <p className="text-xs leading-5">{result.marketDetails?.unknownCount} nguồn chưa rõ tình trạng được loại khỏi mức giá đối chiếu.</p>}
         <div>

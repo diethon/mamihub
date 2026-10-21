@@ -175,9 +175,18 @@ export function buildMarketSearchQuery(
   if (brand && model?.startsWith(`${brand} `))
     model = model.slice(brand.length).trim() || null;
   if (model && /^[a-z]{1,8}\s+\d{2,8}$/u.test(model)) model = model.replace(/\s+/gu, '-');
+  // A literal SKU entered in both fields is one model, not a maker.
+  // Repair only when that exact, unique code is corroborated by the title.
+  const titleCodes = titleSkus(title);
+  const codeKey = (value: string) => matchText(value).replace(/\s/gu, '');
+  if (brand && new Set(titleCodes.map(matchText)).size === 1 && codeKey(brand) === codeKey(titleCodes[0]) &&
+      (!model || codeKey(model) === codeKey(brand))) {
+    model = titleCodes[0];
+    brand = null;
+  }
   // An unambiguous literal code needs no maker. Never invent a brand/model name.
   if ((!brand || contains(title, brand)) && !model) {
-    const skus = titleSkus(title);
+    const skus = titleCodes;
     const unique = [...new Set(skus.map((value) => matchText(value)))];
     if (unique.length === 1) model = skus[0];
   }

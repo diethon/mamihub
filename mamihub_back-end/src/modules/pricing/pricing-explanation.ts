@@ -52,7 +52,9 @@ export function pricingNarrative(input: PricingSuggestionDto, market: MarketRefe
   const usageLabels = { UNUSED: 'chưa sử dụng', UNDER_3_MONTHS: 'dưới 3 tháng', THREE_TO_SIX_MONTHS: '3–6 tháng', SIX_TO_TWELVE_MONTHS: '6–12 tháng', ONE_TO_TWO_YEARS: '1–2 năm', OVER_TWO_YEARS: 'trên 2 năm' };
   const conditionReason = `Sản phẩm được bạn khai báo ở tình trạng “${conditionLabels[input.condition]}”${input.usageDuration ? `, thời gian sử dụng: ${usageLabels[input.usageDuration]}` : ''}.`;
   const originalConflict = input.originalPrice && market.statistics.medianPrice && input.originalPrice < market.statistics.medianPrice * 0.5;
-  return { sources, summary: pricingSummary(assessment, confidence, limited, difference), warnings: count === 1 ? ['Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.'] : !count ? ['Chưa tìm thấy đủ giá sản phẩm tương tự. Mức giá được ước tính dựa trên thông tin bạn cung cấp.'] : confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [],
+  const summary = count ? pricingSummary(assessment, confidence, limited, difference)
+    : 'Mức giá được ước tính từ giá mua mới và tình trạng bạn khai báo; chưa có giá thị trường đủ điều kiện để đối chiếu.';
+  return { sources, summary, warnings: count === 1 ? ['Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.'] : !count ? ['Chưa tìm thấy đủ giá sản phẩm tương tự. Mức giá được ước tính dựa trên thông tin bạn cung cấp.'] : confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [],
     candidates: candidates.map(code => ({ code, text: code === 'CONDITION_USAGE' ? conditionReason : pricingReason(code, sources) })),
     ...(originalConflict ? { warnings: [ORIGINAL_PRICE_CONFLICT_WARNING, ...(confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [])] } : {}) };
 }
