@@ -13,6 +13,7 @@ import { HttpExternalMarketProvider } from './http-external-market.provider.js';
 import { ExternalMarketCacheService } from './external-market-cache.service.js';
 import { OpenRouterWebSearchMarketProvider } from './openrouter-web-search-market.provider.js';
 import { resolveExternalMarketProvider } from './external-market-provider.resolver.js';
+import { TavilyMarketProvider } from './tavily-market.provider.js';
 
 class UnavailablePricingProvider extends AiPricingProvider {
   analyzePricing(_context: PricingAiContext): Promise<never> { return Promise.reject(new Error('Pricing provider unavailable')); }
@@ -21,8 +22,8 @@ class UnavailablePricingProvider extends AiPricingProvider {
   controllers: [PricingController],
   providers: [SimilarListingService, MamihubMarketProvider, ExternalMarketCacheService, MarketReferenceService, PricingBaselineService, PricingSuggestionService,
     { provide: MarketProvider, useExisting: MamihubMarketProvider },
-    HttpExternalMarketProvider, OpenRouterWebSearchMarketProvider,
-    { provide: ExternalMarketProvider, inject: [ConfigService, OpenRouterWebSearchMarketProvider, HttpExternalMarketProvider], useFactory: resolveExternalMarketProvider },
+    HttpExternalMarketProvider, OpenRouterWebSearchMarketProvider, TavilyMarketProvider,
+    { provide: ExternalMarketProvider, inject: [ConfigService, OpenRouterWebSearchMarketProvider, HttpExternalMarketProvider, TavilyMarketProvider], useFactory: resolveExternalMarketProvider },
     { provide: AiPricingProvider, inject: [ConfigService], useFactory: (config: ConfigService) =>
       pricingConfig(config).provider === 'openrouter' ? new OpenRouterPricingProvider(config) : new UnavailablePricingProvider() },
   ],

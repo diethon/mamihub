@@ -1,7 +1,7 @@
 import type { ConfigService } from '@nestjs/config';
 import { PRICING_POLICY } from './pricing.policy.js';
 
-export const EXTERNAL_MARKET_PROVIDERS = ['openrouter_web_search', 'http_json'] as const;
+export const EXTERNAL_MARKET_PROVIDERS = ['openrouter_web_search', 'http_json', 'tavily'] as const;
 export const MARKET_SEARCH_ENGINES = ['exa', 'parallel', 'perplexity', 'firecrawl'] as const;
 export const EXTERNAL_MARKET_DEFAULTS = { enabled: false, provider: 'openrouter_web_search', timeoutMs: 15000, minInternalComparables: 5, cacheTtlMinutes: 1440, maxResults: 5 };
 export function externalMarketConfig(config: ConfigService) {

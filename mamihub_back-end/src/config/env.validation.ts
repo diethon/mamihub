@@ -122,7 +122,8 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
   if (externalEnabled !== true && externalEnabled !== false && externalEnabled !== 'true' && externalEnabled !== 'false') errors.push('EXTERNAL_MARKET_ENABLED must be true or false');
   config.EXTERNAL_MARKET_ENABLED = externalEnabled === true || externalEnabled === 'true';
   config.EXTERNAL_MARKET_PROVIDER = input.EXTERNAL_MARKET_PROVIDER || EXTERNAL_MARKET_DEFAULTS.provider;
-  if (!EXTERNAL_MARKET_PROVIDERS.some(provider => provider === config.EXTERNAL_MARKET_PROVIDER)) errors.push('EXTERNAL_MARKET_PROVIDER must be openrouter_web_search or http_json');
+  if (!EXTERNAL_MARKET_PROVIDERS.some(provider => provider === config.EXTERNAL_MARKET_PROVIDER)) errors.push('EXTERNAL_MARKET_PROVIDER must be openrouter_web_search, http_json or tavily');
+  if (input.TAVILY_API_KEY !== undefined && typeof input.TAVILY_API_KEY !== 'string') errors.push('TAVILY_API_KEY must be a string');
   if (input.OPENROUTER_SEARCH_MODEL !== undefined && typeof input.OPENROUTER_SEARCH_MODEL !== 'string') errors.push('OPENROUTER_SEARCH_MODEL must be a string');
   const externalBaseUrl = input.EXTERNAL_MARKET_BASE_URL ?? '';
   config.EXTERNAL_MARKET_BASE_URL = externalBaseUrl;

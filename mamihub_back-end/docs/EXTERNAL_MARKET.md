@@ -1,6 +1,7 @@
 # External market references
 
-ExternalMarketProvider supports two adapters:
+ExternalMarketProvider supports three adapters:
+- `tavily`: direct search with a separate free-plan API key; recommended for trying direct retrieval.
 - `openrouter_web_search`: demo default, sharing the backend OpenRouter key.
 - `http_json`: retained normalized HTTP gateway for an authorized product/search API.
 
@@ -30,7 +31,17 @@ Blank SEARCH_MODEL reuses OPENROUTER_MODEL. Search requires tool calling; provid
 
 ## Flow and cost control
 
-Seller clicks Analyze -> Mamihub comparables -> below threshold or weak/non-independent evidence: PostgreSQL cache -> on miss: OpenRouter Web Search -> source price extraction -> normalize/validate/match/dedupe/IQR -> cache -> statistics -> baseline -> separate pricing AI -> backend validation.
+Seller clicks Analyze -> Mamihub comparables -> below threshold or weak/non-independent evidence: PostgreSQL cache -> on miss: configured search provider -> source price extraction -> normalize/validate/match/dedupe/IQR -> cache -> statistics -> baseline -> separate pricing AI -> backend validation.
+
+### Direct search with the Tavily free plan
+
+Set `EXTERNAL_MARKET_PROVIDER=tavily` and `TAVILY_API_KEY` in the backend environment. Obtain a key at https://app.tavily.com; never commit it. At implementation time, the free plan includes 1,000 credits/month without a card; basic search costs one credit/request (https://docs.tavily.com/documentation/api-credits). Provider limits/plans may change. Search uses one basic request with automatic parameter selection, generated answers, raw-content extraction and images disabled. There is no retry or fallback to a paid search provider on quota/auth/network failures. Existing internal data or original-price fallback remain available. AI explanation has its own existing configuration/cost; the search free plan does not make paid AI models free.
+
+The backend directly receives source title/URL/content, independently extracts VND prices, checks identity/accessory/combo/condition, and reuses cache, outlier filtering and baseline rules. Unknown condition never becomes NEW by assumption. One existing approved manufacturer-page verification may recover ambiguous prices, within the overall timeout; arbitrary result URLs are not fetched. Results can still yield no usable prices. AI explanation receives only approved aggregates/reasons after filtering; it does not supply unverified numbers.
+
+After building, run `node test/tavily-pricing-smoke.mjs` for three real sample products. It reads marketplace data, bypasses persistent cache, disables AI explanation, and prints sanitized pricing results. It does not create listings/orders or write cache rows. Exit 2 means missing key; exit 1 means a failed search/connectivity check. A successful search with no usable prices is a valid `INSUFFICIENT_DATA` outcome.
+
+Live check on 2026-10-21 with eight results and Vietnamese-market/language preference: all three searches succeeded in roughly 1.8–3.6 seconds. Chilux Peace Natural and Spectra S1 yielded no usable external comparables; IKEA Antilop used one internal listing and zero external comparables. This verifies connectivity and fallback, not adequate web-price coverage. Ambiguous prices and missing condition information remain blockers; do not advertise guaranteed web valuation. No private keys or live marketplace data are stored in this document.
 
 At/above threshold (default 5), cache and web search are skipped only with strong identity matching and at least two independent internal sources. FREE_EXCHANGE never searches. Internal lookup outage can use the optional external path. When both sources exist, internal weight adapts to count and quality: base 30% for one, 45% for two, 65% for three/four and 80% for five or more. One/two internal rows never receive more than 50% of combined weight. Raw statistics are calculated separately for NEW, USED and UNKNOWN. Actual used comparables are preferred across both sources; retail estimates remain separate when used evidence exists. Retail-only references can be depreciated when seller condition/usage is known, at LOW confidence. UNKNOWN is never assumed new or used and does not enter price calculation. AI receives only market aggregates and approved Vietnamese explanation candidates, never product prose/snippets/HTML/URLs.
 
