@@ -12,7 +12,9 @@ export class PricingBaselineService {
     // Market prices already reflect used condition. Adjust relative to comparable condition/usage,
     // rather than discounting the market median as if it were a new retail price.
     const amount = median ? (market.targetAdjusted ? median : median * productFactor(input) / market.typicalFactor) : (original ?? 0) * productFactor(input);
-    const cap = Math.min(original ?? PRICING_POLICY.maxPrice, PRICING_POLICY.maxPrice);
+    // Declared purchase price only anchors a rule fallback. It must not silently
+    // override independent market evidence (e.g. a missing zero in user input).
+    const cap = median ? PRICING_POLICY.maxPrice : Math.min(original ?? PRICING_POLICY.maxPrice, PRICING_POLICY.maxPrice);
     const round = (value: number) => Math.min(cap, Math.max(1, Math.round(value / PRICING_POLICY.rounding) * PRICING_POLICY.rounding));
     const recommendedPrice = round(Math.min(amount, cap));
     const externalCount = market.summary?.external.statistics.similarListingCount ?? 0;

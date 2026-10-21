@@ -11,6 +11,7 @@ import { buildMarketSearchQuery, normalizeExternalReferences, externalReferenceM
 import { ExternalMarketCacheService, externalMarketCacheKey } from './external-market-cache.service.js';
 import { marketStatistics } from './market-statistics.js';
 import { adjustAggregateReference, combinePreparedMarkets, prepareMarketReference, retainReferencePrices } from './market-evidence.js';
+import { PRICING_POLICY } from './pricing.policy.js';
 
 export { median, retainMarketPrices, marketStatistics } from './market-statistics.js';
 @Injectable()
@@ -39,7 +40,8 @@ export class MarketReferenceService {
     let external: ExternalReferenceSummary = { ...marketStatistics([]), strongMatchCount: 0, references: [] };
     const settings = externalMarketConfig(this.config);
     const search: MarketSearchMetadata = { marketSearchAttempted: false, marketSearchSuccess: false };
-    if (input.listingType === 'SALE' && settings.enabled && internal.statistics.similarListingCount < Math.min(5, settings.minInternalComparables)) {
+    const weakInternalEvidence = internal.evidence && (internal.evidence.matchQuality < PRICING_POLICY.confidence.highMatch || internal.evidence.independentSources < 2);
+    if (input.listingType === 'SALE' && settings.enabled && (internal.statistics.similarListingCount < Math.min(5, settings.minInternalComparables) || weakInternalEvidence)) {
       const started = Date.now();
       let timer: ReturnType<typeof setTimeout> | undefined;
       let success = false;

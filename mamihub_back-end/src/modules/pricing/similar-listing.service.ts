@@ -5,7 +5,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import type { PricingSuggestionDto } from './pricing.dto.js';
 import type { ComparableListing, MatchLevel } from './pricing.types.js';
 import { normalizePricingText, PRICING_POLICY } from './pricing.policy.js';
-import { buildMarketSearchQuery } from './external-market.validation.js';
+import { buildMarketSearchQuery, externalReferenceMatches } from './external-market.validation.js';
 
 @Injectable()
 export class SimilarListingService {
@@ -39,10 +39,14 @@ export class SimilarListingService {
             OR ${normalized('l.model')} = ${normalized('l.brand')}
             OR position(${model.replace(/[-_/ ]/gu, '')} in regexp_replace(${normalized('l.name')}, '[-_/ ]', '', 'g')) > 0)
       ) SELECT name, brand, model, "categoryId", condition, "usageDuration", "hasDefects", price, level, "createdAt", "sellerId"
-        FROM ranked WHERE level = (SELECT min(level) FROM ranked WHERE level < 5)
-        ORDER BY "createdAt" DESC, id ASC LIMIT ${PRICING_POLICY.maxComparables}
+        FROM ranked WHERE level < 5
+        ORDER BY level ASC, "createdAt" DESC, id ASC LIMIT ${PRICING_POLICY.maxComparables}
     `);
+    // Validate identity before picking the best tier: a rejected accessory in a
+    // strong metadata tier must not hide a valid title match in the next tier.
+    const matched = rows.filter(row => externalReferenceMatches({ title: row.name, brand: row.brand ?? undefined, model: row.model ?? undefined }, identity));
+    const selected = matched.filter(row => row.level === matched[0]?.level);
     const levels: Record<number, MatchLevel> = { 1: 'BRAND_MODEL', 2: 'BRAND_CATEGORY', 3: 'TITLE_CATEGORY', 4: 'CATEGORY_CONDITION' };
-    return { listings: rows.map(row => ({ ...row, capturedAt: row.createdAt?.toISOString(), sourceKey: row.sellerId ? `mamihub:${row.sellerId}` : undefined })), matchLevel: rows[0] ? levels[rows[0].level] : null };
+    return { listings: selected.map(row => ({ ...row, capturedAt: row.createdAt?.toISOString(), sourceKey: row.sellerId ? `mamihub:${row.sellerId}` : undefined })), matchLevel: selected[0] ? levels[selected[0].level] : null };
   }
 }

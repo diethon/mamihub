@@ -49,9 +49,9 @@ export function pricingDisplay(result: AvailablePricingSuggestion, input?: Prici
     searchMessage: result.marketSearchFailureReason === 'TIMEOUT' ? hasMarketData
       ? 'Chưa thể lấy thêm dữ liệu thị trường ở lần phân tích này. Mức giá dưới đây dựa trên các tin tương tự hiện có.'
       : 'Chưa thể lấy dữ liệu thị trường ở lần phân tích này. Mức giá dưới đây chỉ mang tính ước tính.' : undefined,
-    warnings: comparableCount === 1 ? ['Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.']
+    warnings: [...(input?.originalPrice && result.similarListingCount > 0 && input.originalPrice < result.recommendedPrice * 0.5 ? ['Giá mua mới bạn nhập thấp hơn nhiều so với dữ liệu tham khảo. Hãy kiểm tra lại số tiền; mức gợi ý này dựa trên giá thị trường.'] : []), ...(comparableCount === 1 ? ['Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.']
       : !hasMarketData ? ['Chưa tìm thấy đủ giá sản phẩm tương tự. Mức giá được ước tính dựa trên thông tin bạn cung cấp.']
-        : limited ? ['Dữ liệu hiện tại còn hạn chế, vì vậy mức giá đề xuất chỉ mang tính tham khảo.'] : [],
+        : limited ? ['Dữ liệu hiện tại còn hạn chế, vì vậy mức giá đề xuất chỉ mang tính tham khảo.'] : [])],
     reasons: [...new Set(codes)].filter(code => Object.hasOwn(catalog, code) &&
       (code !== 'RETAIL_ADJUSTED' || retailEstimate) &&
       (code !== 'UNKNOWN_CONDITION' || (result.marketDetails?.unknownCount ?? 0) > 0) &&

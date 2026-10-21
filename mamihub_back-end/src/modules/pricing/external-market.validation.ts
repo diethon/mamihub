@@ -45,10 +45,30 @@ const tokens = (text: string) => [
 ];
 const contains = (text: string, value: string) =>
   ` ${matchText(text)} `.includes(` ${matchText(value)} `);
+
+// Product/description vocabulary, never a brand/model whitelist. Without declared
+// model metadata, distinctive words such as Dreamer must not match Serina just
+// because both titles contain "ghế rung cho bé".
+const descriptiveTokens = new Set(`ghe rung an dam noi cui ngu xe day truot may hut sua binh do dung cho be me tre em
+  bo xep hinh go bong ao quan lien than nguc con bu ta vai choi chau tam coc trong silicone cotton nhua
+  san pham hang chinh cao cap da nang sieu nhe mini size mau trang den hong xanh xam moi cu da qua su dung
+  thanh ly tot con dep nguyen hop tem kem co khong banh phu kien day du full with without new used baby
+  chair stroller pump bottle cot crib toy toys clothes electric portable feeding ml kg cm mm mah gb
+  duoi thang nam tuoi tu den va cua nhien nhieu`.split(/\s+/u));
+
+function distinctiveTitleTokens(query: MarketSearchQuery): string[] {
+  const declared = new Set(tokens(`${query.brand ?? ''} ${query.model ?? ''} ${query.category}`));
+  return tokens(query.title).filter(token => !descriptiveTokens.has(token) && !declared.has(token) &&
+    !PRICING_POLICY.variantTerms.some(term => matchText(term) === token) &&
+    !/^\d/u.test(token) && !modelCodes(token).length);
+}
 export function isAccessoryReference(
   title: string,
   query: MarketSearchQuery,
 ): boolean {
+  const component = ['van', 'pheu', 'num ty', 'num ti', 'ong hut', 'day hut'].find(term =>
+    matchText(title).startsWith(`${term} `));
+  if (component && !matchText(query.title).startsWith(`${component} `)) return true;
   // Accessory listings are only comparable when the product being sold is that accessory.
   return PRICING_POLICY.externalAccessoryTerms.some(
     (term) =>
@@ -171,6 +191,7 @@ export function externalReferenceMatches(
   },
   query: MarketSearchQuery,
 ): boolean {
+  if (isAccessoryReference(reference.title, query) || isComboReference(reference.title, query)) return false;
   const identity = buildMarketSearchQuery(
     { name: reference.title, brand: reference.brand, model: reference.model },
     query.category,
@@ -291,6 +312,8 @@ export function externalReferenceMatches(
   )
     return false;
   if (query.brand && query.model) return true;
+  const titleTokens = new Set(tokens(reference.title));
+  if (distinctiveTitleTokens(query).some(token => !titleTokens.has(token))) return false;
   const expected = tokens(query.title);
   const actual = new Set(tokens(reference.title));
   const score = expected.length

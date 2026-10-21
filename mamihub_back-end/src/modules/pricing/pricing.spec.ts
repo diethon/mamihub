@@ -66,8 +66,8 @@ describe('deterministic baseline', () => {
     expect(baselineService.calculate({ ...input, usageDuration: 'OVER_TWO_YEARS' }, noMarket)!.recommendedPrice).toBeLessThan(standard);
     expect(baselineService.calculate({ ...input, hasDefects: true }, noMarket)!.recommendedPrice).toBeLessThan(standard);
   });
-  it('caps prices at original price and handles tiny positive prices', () => {
-    const value = baselineService.calculate({ ...input, originalPrice: 50 }, market)!;
+  it('caps the original-price fallback and handles tiny positive prices', () => {
+    const value = baselineService.calculate({ ...input, originalPrice: 50 }, noMarket)!;
     expect(value.maxPrice).toBeLessThanOrEqual(50);
     expect(value.minPrice).toBeGreaterThan(0);
     expect(value.minPrice).toBeLessThanOrEqual(value.recommendedPrice);

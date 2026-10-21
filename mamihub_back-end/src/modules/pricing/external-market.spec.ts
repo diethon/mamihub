@@ -52,6 +52,12 @@ describe('external normalization, matching and deduplication', () => {
 });
 describe('internal-first external market orchestration', () => {
   afterEach(() => vi.useRealTimers());
+  it('still searches outside when many internal rows have weak identity or only one independent seller', async () => {
+    const f = fixture(6);
+    f.own.references.mockResolvedValue(prepareMarketReference(input, Array.from({ length: 6 }, () => ({ ...comparable(), sourceKey: 'same-seller' })), 'TITLE_CATEGORY'));
+    await f.service.references(input, 'Ghế ăn');
+    expect(f.outside.findComparableProducts).toHaveBeenCalledOnce();
+  });
   it('keeps external retail separate when Mamihub already has real used comparables', async () => {
     const f = fixture(2);
     f.own.references.mockResolvedValue(prepareMarketReference(input, [comparable(220000), comparable(240000)], 'BRAND_MODEL'));

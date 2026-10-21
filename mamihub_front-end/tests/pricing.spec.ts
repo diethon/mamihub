@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { FREE_EXCHANGE_ENABLED } from '../src/lib/features';
 
 const response = { status: 'AVAILABLE', source: 'AI', recommendedPrice: 430000, minPrice: 390000, maxPrice: 460000,
   sellerPrice: 550000, priceAssessment: 'HIGH', confidence: 'HIGH', similarListingCount: 18, reasons: ['Tình trạng sản phẩm còn tốt.'] };
@@ -34,6 +35,28 @@ async function mockListingLocations(page: Page) {
   await page.route('**/api/locations/provinces/01/wards', route => route.fulfill({ json: [{ code: '00004', provinceCode: '01', name: 'Ba Đình' }] }));
   await page.route('**/api/locations/provinces/79/wards', route => route.fulfill({ json: [{ code: '26734', provinceCode: '79', name: 'Bến Thành' }] }));
 }
+
+test('shows matched identity, source prices and original-price warning before applying a suggestion', async ({ page }, testInfo) => {
+  await fillPricing(page);
+  await page.locator('#original-price').fill('100000');
+  await page.route('**/api/products/pricing-suggestion', route => route.fulfill({ json: {
+    ...response, source: 'BASELINE', confidence: 'LOW', similarListingCount: 3, marketSources: { internalCount: 0, externalCount: 3 },
+    productIdentity: { name: 'ghế ăn ikea antilop', brand: 'ikea', model: 'antilop' },
+    referenceProducts: [{ title: 'Ghế ăn IKEA ANTILOP', price: 690000, condition: 'NEW', sourceUrl: 'https://www.ikea.com/product/antilop/' }],
+  } }));
+  await analyze(page).click();
+  await expect(card(page)).toContainText('Đang đối chiếu: ikea · antilop');
+  await expect(card(page)).toContainText('Giá mua mới bạn nhập thấp hơn nhiều');
+  await card(page).getByText('Xem nguồn giá đối chiếu', { exact: true }).click();
+  await expect(card(page).getByRole('link', { name: 'Ghế ăn IKEA ANTILOP', exact: true })).toHaveAttribute('href', 'https://www.ikea.com/product/antilop/');
+  await expect(card(page)).toContainText('690.000');
+  await expect(page.locator('#price-input')).toHaveValue('550.000');
+  await card(page).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('ai-pricing-evidence-desktop.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await card(page).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('ai-pricing-evidence-mobile.png') });
+});
 
 test('only coarse listing area survives reload; street stays in the current form', async ({ page }) => {
   await mockListingLocations(page);
@@ -102,8 +125,12 @@ test('requires minimum fields, never requests on keystrokes, and hides for givea
   await page.locator('#price-input').fill('550000');
   await expect(analyze(page)).toBeEnabled();
   expect(calls).toBe(0);
-  await page.getByLabel('Loại tin đăng', { exact: true }).selectOption('FREE_EXCHANGE');
-  await expect(card(page)).toHaveCount(0);
+  if (FREE_EXCHANGE_ENABLED) {
+    await page.getByLabel('Loại tin đăng', { exact: true }).selectOption('FREE_EXCHANGE');
+    await expect(card(page)).toHaveCount(0);
+  } else {
+    await expect(page.getByLabel('Loại tin đăng', { exact: true }).locator('option[value="FREE_EXCHANGE"]')).toHaveCount(0);
+  }
   expect(calls).toBe(0);
 });
 
@@ -174,6 +201,7 @@ test('sale quantity defaults to one, validates bounds and stays separate from fr
   await quantity.scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('listing-stock-mobile.png') });
+  if (!FREE_EXCHANGE_ENABLED) return;
   await quantity.fill('0');
   await page.getByLabel('Loại tin đăng', { exact: true }).selectOption('FREE_EXCHANGE');
   await expect(quantity).toHaveCount(0);

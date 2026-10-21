@@ -5,6 +5,7 @@ import { PRICING_POLICY } from './pricing.policy.js';
 export const LIMITED_PRICING_WARNING = 'Dữ liệu hiện tại còn hạn chế, vì vậy mức giá đề xuất chỉ mang tính tham khảo.';
 export const UNKNOWN_PRICING_REASON = 'Nguồn giá tìm được chưa rõ tình trạng mới hay cũ, nên chưa thể dùng để định giá sản phẩm của bạn.';
 export const RETAIL_USAGE_REQUIRED_REASON = 'Đã có giá tham khảo của hàng mới. Bạn cần bổ sung thời gian sử dụng để ước tính giá cho sản phẩm đã qua sử dụng.';
+export const ORIGINAL_PRICE_CONFLICT_WARNING = 'Giá mua mới bạn nhập thấp hơn nhiều so với dữ liệu tham khảo. Hãy kiểm tra lại số tiền; mức gợi ý này dựa trên giá thị trường.';
 export function insufficientPricingReasons(input: PricingSuggestionDto, market: MarketReference): string[] {
   const external = market.summary?.external;
   const detail = (external?.evidence?.unknownCount ?? 0) > 0 ? UNKNOWN_PRICING_REASON :
@@ -50,6 +51,8 @@ export function pricingNarrative(input: PricingSuggestionDto, market: MarketRefe
   const conditionLabels = { NEW: 'Mới 100%', LIKE_NEW: 'Như mới', GOOD: 'Còn tốt', USED: 'Đã sử dụng' };
   const usageLabels = { UNUSED: 'chưa sử dụng', UNDER_3_MONTHS: 'dưới 3 tháng', THREE_TO_SIX_MONTHS: '3–6 tháng', SIX_TO_TWELVE_MONTHS: '6–12 tháng', ONE_TO_TWO_YEARS: '1–2 năm', OVER_TWO_YEARS: 'trên 2 năm' };
   const conditionReason = `Sản phẩm được bạn khai báo ở tình trạng “${conditionLabels[input.condition]}”${input.usageDuration ? `, thời gian sử dụng: ${usageLabels[input.usageDuration]}` : ''}.`;
+  const originalConflict = input.originalPrice && market.statistics.medianPrice && input.originalPrice < market.statistics.medianPrice * 0.5;
   return { sources, summary: pricingSummary(assessment, confidence, limited, difference), warnings: count === 1 ? ['Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.'] : !count ? ['Chưa tìm thấy đủ giá sản phẩm tương tự. Mức giá được ước tính dựa trên thông tin bạn cung cấp.'] : confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [],
-    candidates: candidates.map(code => ({ code, text: code === 'CONDITION_USAGE' ? conditionReason : pricingReason(code, sources) })) };
+    candidates: candidates.map(code => ({ code, text: code === 'CONDITION_USAGE' ? conditionReason : pricingReason(code, sources) })),
+    ...(originalConflict ? { warnings: [ORIGINAL_PRICE_CONFLICT_WARNING, ...(confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [])] } : {}) };
 }

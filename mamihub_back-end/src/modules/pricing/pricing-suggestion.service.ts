@@ -11,6 +11,10 @@ import { insufficientPricingReasons, pricingNarrative } from './pricing-explanat
 import { pricingConfig } from './pricing.config.js';
 import { validateAiPricing } from './pricing-ai.validation.js';
 import { OpenRouterRequestError, openRouterFailureMetadata } from './openrouter-error.js';
+import { buildMarketSearchQuery, publicProductText } from './external-market.validation.js';
+import { safeMarketSourceUrl } from './market-search-diagnostics.js';
+import { isIP } from 'node:net';
+import { adjustedComparablePrice } from './market-evidence.js';
 
 @Injectable()
 export class PricingSuggestionService {
@@ -47,7 +51,21 @@ export class PricingSuggestionService {
     onStage?.('ANALYSIS');
     const count = reference.statistics.similarListingCount;
     const marketSources = { internalCount: reference.summary?.internal.statistics.similarListingCount ?? count, externalCount: reference.summary?.external.statistics.similarListingCount ?? 0 };
+    const identity = buildMarketSearchQuery(input, category.name);
+    const external = reference.summary?.external;
+    const referenceProducts = marketSources.externalCount ? (external?.references ?? []).flatMap(item => {
+      if (!item.sourceUrl || !item.condition || item.condition === 'UNKNOWN') return [];
+      const adjusted = adjustedComparablePrice(input, { name: item.title, brand: item.brand ?? null, model: item.model ?? null,
+        categoryId: input.categoryId, condition: item.condition, usageDuration: item.usageDuration ?? null, hasDefects: item.hasDefects ?? null, price: item.price });
+      if (!external?.samples?.some(sample => sample.kind === (item.condition === 'NEW' ? 'NEW' : 'USED') && sample.price === adjusted)) return [];
+      const sourceUrl = safeMarketSourceUrl(item.sourceUrl);
+      if (!sourceUrl) return [];
+      const url = new URL(sourceUrl);
+      if (url.protocol !== 'https:' || isIP(url.hostname) || !url.hostname.includes('.') || /\.(?:local|localhost|internal)$/u.test(url.hostname)) return [];
+      return [{ title: publicProductText(item.title), price: item.price, condition: item.condition, sourceUrl }];
+    }).filter((item, index, items) => items.findIndex(candidate => candidate.sourceUrl === item.sourceUrl) === index).slice(0, 3) : [];
     const sourceMetadata = {
+      productIdentity: { name: identity.title, brand: identity.brand, model: identity.model }, referenceProducts,
       marketSearchAttempted: reference.marketSearchAttempted ?? false,
       marketSearchSuccess: reference.marketSearchSuccess ?? false,
       ...(reference.marketSearchFailureReason ? { marketSearchFailureReason: reference.marketSearchFailureReason } : {}),

@@ -25,7 +25,14 @@ export function LoadingIndicator({ className, inline = false, label = 'Äang táº
     aria-label={label}
     className={cn('flex items-center justify-center text-secondary', inline ? 'inline-flex gap-2 text-sm' : 'min-h-64 flex-col gap-4 py-10 text-center', className)}
   >
-    <LoadingMark className={inline ? 'size-6' : 'size-20 sm:size-24'} />
-    <span aria-hidden="true" className={cn('font-medium', !inline && 'text-base tracking-wide')}>Loading...</span>
+    {inline ? <LoadingMark className="size-6" /> : <div className="mamihub-loader-scene" aria-hidden="true">
+      <span className="mamihub-loader-halo" />
+      <span className="mamihub-loader-orbit mamihub-loader-orbit-outer" />
+      <span className="mamihub-loader-orbit mamihub-loader-orbit-inner" />
+      <span className="mamihub-loader-spark mamihub-loader-spark-one" />
+      <span className="mamihub-loader-spark mamihub-loader-spark-two" />
+      <LoadingMark className="mamihub-loader-logo size-20 sm:size-24" />
+    </div>}
+    <span aria-hidden="true" className={cn('mamihub-loading-caption font-medium', !inline && 'text-base tracking-widest text-action')}>Loading<span className="mamihub-loading-ellipsis"><span>.</span><span>.</span><span>.</span></span></span>
   </div>;
 }

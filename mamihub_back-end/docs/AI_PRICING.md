@@ -12,15 +12,17 @@ Chỉ sử dụng tin SALE/ACTIVE, chưa xóa, danh mục hiển thị, người
 
 Tính thống kê riêng cho NEW, USED và UNKNOWN. Khi có comparable hàng cũ, dùng nhóm này để tính giá; giữ retail riêng để đối chiếu. Nếu chỉ có giá hàng mới và đủ thông tin thời gian sử dụng, ước tính khấu hao theo condition/usage/defect với độ tin cậy LOW. Giá cũ được điều chỉnh tương đối theo condition; chỉ điều chỉnh usage tương đối nếu cả hai bên có thông tin. UNKNOWN không được coi là hàng mới hoặc hàng cũ và không tham gia tính khoảng giá. Không giảm giá lần nữa sau khi tổng hợp.
 
-IQR 1.5 lọc dữ liệu raw external theo từng condition trước cache, rồi lọc giá đã quy đổi trước thống kê. Chỉ lọc khi đủ mẫu (5 external/normalized). Trung tâm là weighted median, kèm P25/P75. Weight Mamihub cơ sở: 1 tin 30%, 2 tin 45%, 3–4 tin 65%, >=5 tin 80%; điều chỉnh theo chất lượng nguồn, giới hạn <=50% cho 1–2 tin. Nếu một nguồn trống, nguồn còn lại dùng 100%. Khi Mamihub đủ threshold, không gọi external.
+IQR 1.5 lọc dữ liệu raw external theo từng condition trước cache, rồi lọc giá đã quy đổi trước thống kê. Chỉ lọc khi đủ mẫu (5 external/normalized). Trung tâm là weighted median, kèm P25/P75. Weight Mamihub cơ sở: 1 tin 30%, 2 tin 45%, 3–4 tin 65%, >=5 tin 80%; điều chỉnh theo chất lượng nguồn, giới hạn <=50% cho 1–2 tin. Nếu một nguồn trống, nguồn còn lại dùng 100%. Chỉ bỏ qua external khi Mamihub đủ threshold, matching mạnh và có ít nhất hai nguồn độc lập.
 
-Hệ số tập trung tại `pricing.policy.ts`: condition NEW 1, LIKE_NEW .8, GOOD .65, USED .45; usage 1/.98/.95/.9/.8/.65 theo enum hiện tại; khuyết điểm .75. Không có comparable: dùng giá mua mới × hệ số; không lấy sellerPrice làm mốc. Làm tròn 1.000đ, cap theo originalPrice khi có.
+Hệ số tập trung tại `pricing.policy.ts`: condition NEW 1, LIKE_NEW .8, GOOD .65, USED .45; usage 1/.98/.95/.9/.8/.65 theo enum hiện tại; khuyết điểm .75. Không có comparable: dùng giá mua mới × hệ số; không lấy sellerPrice làm mốc. Làm tròn 1.000đ; chỉ cap theo originalPrice khi dùng fallback không có giá thị trường. Khi giá mua nhập dưới một nửa trung vị thị trường, cảnh báo kiểm tra số tiền thay vì kéo giá thị trường xuống.
 
 ## Độ tin cậy và khoảng tham khảo
 
 Score backend xét số mẫu, mẫu Mamihub, matching, condition, tuổi dữ liệu, độ phân tán, nguồn độc lập và giá mua mới. LOW khi tổng <5, chỉ ước tính từ retail cho hàng cũ, matching yếu, nguồn thiếu độc lập hoặc phân tán cao. Nhiều nguồn bên ngoài phù hợp, độc lập có thể đạt MEDIUM. HIGH cần >=8 mẫu, >=3 Mamihub, brand/model khớp tốt, condition biết rõ, dữ liệu gần đây, >=3 nguồn độc lập và score đủ cao. Một điểm giá không tạo ra phân phối thị trường; khoảng LOW là khoảng ước tính theo quy tắc, không phải độ chính xác đã kiểm chứng.
 
-Khoảng tối thiểu quanh giá đề xuất: LOW ±30%, MEDIUM ±18%, HIGH ±10%; mở rộng nếu P25/P75 nằm ngoài, vẫn cap originalPrice. Đánh giá giá bán kết hợp vị trí trong range và phần trăm chênh lệch so với giá đề xuất. Nếu LOW hoặc tổng <5 hoặc Mamihub <3, luôn dùng lời mềm và cảnh báo dữ liệu hạn chế.
+Khoảng tối thiểu quanh giá đề xuất: LOW ±30%, MEDIUM ±18%, HIGH ±10%; mở rộng nếu P25/P75 nằm ngoài, giới hạn tối đa 1 tỷ đồng; fallback vẫn cap originalPrice. Đánh giá giá bán kết hợp vị trí trong range và phần trăm chênh lệch so với giá đề xuất. Nếu LOW hoặc tổng <5 hoặc Mamihub <3, luôn dùng lời mềm và cảnh báo dữ liệu hạn chế.
+
+Nhận diện hiện dựa trên tên, hãng, model và danh mục; chưa phân tích ảnh. Lọc phụ kiện/combo và tên dòng sản phẩm trước khi chọn tier nội bộ. Response bổ sung `productIdentity` và tối đa ba `referenceProducts` đã tham gia tính giá, có tình trạng rõ ràng và URL HTTPS công khai đã bỏ query/fragment. Giá nguồn là giá gốc, trước quy đổi theo tình trạng/thời gian sử dụng; frontend cho xem nguồn và không tự áp dụng giá.
 
 ## Hợp đồng response và tiếng Việt
 

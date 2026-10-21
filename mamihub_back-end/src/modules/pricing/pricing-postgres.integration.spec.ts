@@ -36,12 +36,19 @@ describe.skipIf(!process.env.PRICING_TEST_DATABASE_URL)('matching against Postgr
     await insert('exact'); await insert('weaker', { model: 'different' });
     expect(await service.find(input)).toMatchObject({ matchLevel: 'BRAND_MODEL', listings: [expect.objectContaining({ model: '  antilop ' })] });
   });
-  it('falls through brand/category, title/category and category/condition', async () => {
+  it('falls through valid metadata/title tiers but never substitutes an unrelated product in the same category', async () => {
     await insert('brand', { model: null });
     expect((await service.find(input)).matchLevel).toBe('BRAND_CATEGORY');
     expect((await service.find({ ...input, brand: null, model: null })).matchLevel).toBe('TITLE_CATEGORY');
-    expect((await service.find({ ...input, brand: null, model: null, name: 'Xe đẩy trẻ em' })).matchLevel).toBe('CATEGORY_CONDITION');
+    expect((await service.find({ ...input, brand: null, model: null, name: 'Xe đẩy trẻ em' })).listings).toEqual([]);
     expect((await service.find({ ...input, categoryId: 'other', brand: null, model: null })).listings).toHaveLength(0);
+  });
+  it('does not let an exact-metadata accessory hide a correct title-only listing', async () => {
+    await insert('accessory', { name: 'Khay IKEA Antilop', price: 45000 });
+    await insert('whole-product', { name: 'Ghế ăn IKEA Antilop', brand: null, model: null, price: 450000 });
+    const result = await service.find(input);
+    expect(result.matchLevel).toBe('TITLE_CATEGORY');
+    expect(result.listings.map(item => item.price)).toEqual([450000]);
   });
   it('excludes giveaways, zero prices, rejected/hidden/draft/deleted and suspended sellers', async () => {
     await insert('valid');
