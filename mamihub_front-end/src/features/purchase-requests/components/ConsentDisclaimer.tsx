@@ -30,7 +30,7 @@ export const ConsentDisclaimer: React.FC<ConsentDisclaimerProps> = ({
         <span>Chính sách bảo mật liên lạc giao dịch (Privacy-L2)</span>
       </div>
       <p className="leading-relaxed text-slate-600">
-        Mamihub áp dụng tiêu chuẩn bảo mật dữ liệu cấp 2 (Privacy-L2). Toàn bộ thông tin nhạy cảm (tên, số điện thoại, địa chỉ nhà) được mã hóa riêng biệt và gắn với mã lựa chọn (selection).
+        MamiHub áp dụng tiêu chuẩn bảo mật dữ liệu cấp 2 (Privacy-L2). Toàn bộ thông tin nhạy cảm (tên, số điện thoại, địa chỉ nhà) được mã hóa riêng biệt và gắn với mã lựa chọn (selection).
       </p>
       <ul className="list-disc pl-4 space-y-1 text-slate-600">
         <li>

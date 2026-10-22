@@ -17,7 +17,7 @@ const navigationGroups = [
     ['Hướng dẫn đăng bán', '/help#sell'],
   ] },
   { title: 'Hướng dẫn', links: [
-    ['Giới thiệu Mamihub', '/about'],
+    ['Giới thiệu MamiHub', '/about'],
     ['Câu hỏi thường gặp', '/faq'],
     ['Mua hàng và COD', '/help#buy'],
     ['Cho tặng 0đ', '/help#free'],
@@ -60,7 +60,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1320px] px-4 pb-6 pt-10 md:px-6 md:pt-12 lg:px-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.35fr_0.85fr_1fr_1fr] lg:gap-x-10">
           <div className="col-span-2 min-w-0 md:col-span-1">
-            <p className="font-display text-3xl font-semibold leading-none tracking-tight text-primary">Mamihub</p>
+            <p className="font-display text-3xl font-semibold leading-none tracking-tight text-primary">MamiHub</p>
             <p className="mt-3 max-w-72 text-sm leading-6 text-secondary">
               Cộng đồng mua bán và chia sẻ đồ dùng cho mẹ và bé.
             </p>
@@ -69,14 +69,14 @@ export function Footer() {
               <Icon name="favorite" className="shrink-0 text-[18px] text-primary-container" />
               <span className="min-w-0">Trao đồ cũ · Gửi yêu thương</span>
             </p>
-            <div className="mt-3 flex gap-2" role="group" aria-label="Mạng xã hội Mamihub">
+            <div className="mt-3 flex gap-2" role="group" aria-label="Mạng xã hội MamiHub">
               {socialChannels.map(({ name, href, path }) => {
                 const iconColor = name === 'Facebook' ? 'text-[#1877F2]' : name === 'Instagram' ? 'text-[#C13584]' : 'text-black';
                 const glyph = <svg viewBox="0 0 24 24" className={`size-4 ${iconColor}`} fill="currentColor" aria-hidden="true" focusable="false"><path d={path} /></svg>;
                 return href ? (
-                  <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} Mamihub (mở trong tab mới)`} className={socialStyle}>{glyph}</a>
+                  <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} MamiHub (mở trong tab mới)`} className={socialStyle}>{glyph}</a>
                 ) : (
-                  <button key={name} type="button" disabled aria-label={`${name} Mamihub — chưa có đường dẫn`} title="Chưa có đường dẫn chính thức" className="inline-flex size-9 cursor-not-allowed items-center justify-center rounded-[10px] border border-secondary-container bg-surface text-secondary">{glyph}</button>
+                  <button key={name} type="button" disabled aria-label={`${name} MamiHub — chưa có đường dẫn`} title="Chưa có đường dẫn chính thức" className="inline-flex size-9 cursor-not-allowed items-center justify-center rounded-[10px] border border-secondary-container bg-surface text-secondary">{glyph}</button>
                 );
               })}
             </div>
@@ -93,7 +93,7 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-8 flex flex-col gap-3 border-t border-secondary-container pt-5 text-[13px] leading-5 text-secondary md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} Mamihub</p>
+          <p>© {new Date().getFullYear()} MamiHub</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label="Thông tin pháp lý và liên hệ">
             <SupportEmailLink email={import.meta.env.VITE_SUPPORT_EMAIL} compact className={linkStyle} />
             {legalLinks.map(({ label, href }) => href ? (

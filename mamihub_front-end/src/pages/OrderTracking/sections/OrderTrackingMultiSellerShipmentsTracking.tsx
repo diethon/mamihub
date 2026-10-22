@@ -136,7 +136,7 @@ export function OrderTrackingMultiSellerShipmentsTracking({
                 <div className="font-label-md text-label-md text-on-surface">
                   {"Dự kiến " +
                     formatTime(data.expressShipment.events[2].occurredAt) +
-                    " hôm nay - Shipper Mamihub nhận kiện hàng"}
+                    " hôm nay - Shipper MamiHub nhận kiện hàng"}
                 </div>
                 <div className="font-body-sm text-body-sm text-secondary">
                   {data.expressPickupDescription}

@@ -1,0 +1,30 @@
+# Apply after compose.production.yml and compose.ip-preview.yml.
+# Public release variables live in <release>/release.env; secrets stay unchanged.
+services:
+  backend:
+    image: ${MAMIHUB_BACKEND_IMAGE:?Set the pinned backend release image}
+    build:
+      context: ${MAMIHUB_RELEASE_DIR:?Set the absolute release directory}/backend-source
+      target: runtime
+    pull_policy: never
+    environment:
+      FRONTEND_URL: https://app.mamihub.shop
+      MAIL_FROM_NAME: MamiHub
+
+  migrate:
+    image: ${MAMIHUB_MIGRATE_IMAGE:?Set the migration release image}
+    build:
+      context: ${MAMIHUB_RELEASE_DIR}/backend-source
+      target: migrate
+
+  frontend:
+    image: ${MAMIHUB_FRONTEND_IMAGE:?Set the frontend release image}
+    build:
+      context: ${MAMIHUB_RELEASE_DIR:?Set the absolute release directory}/marketplace-source
+      args:
+        VITE_API_URL: /api
+    environment:
+      APP_DOMAIN: app.mamihub.shop
+    volumes:
+      - ${MAMIHUB_RELEASE_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${MAMIHUB_RELEASE_DIR}/landing:/srv-landing:ro

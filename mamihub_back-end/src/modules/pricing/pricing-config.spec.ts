@@ -25,7 +25,7 @@ describe('pricing configuration', () => {
     { EXTERNAL_MARKET_BASE_URL: 'https://secret:secret@example.com/search' },
     { EXTERNAL_MARKET_BASE_URL: 42 },
   ])('rejects unsafe or invalid configuration without exposing values', value => {
-    expect(() => validateEnvironment({ ...environment, ...value })).toThrow('Invalid Mamihub configuration');
+    expect(() => validateEnvironment({ ...environment, ...value })).toThrow('Invalid MamiHub configuration');
   });
   it('keeps external search opt-in and permits baseline-only deployment without an API', () => {
     expect(validateEnvironment(environment)).toMatchObject({ EXTERNAL_MARKET_ENABLED: false, EXTERNAL_MARKET_PROVIDER: 'openrouter_web_search', EXTERNAL_MARKET_BASE_URL: '', AI_PRICING_MIN_INTERNAL_COMPARABLES: 5 });

@@ -151,6 +151,6 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
       if (config.NODE_ENV === 'production' && externalUrl.protocol !== 'https:') throw new Error();
     } catch { errors.push('EXTERNAL_MARKET_BASE_URL must be an HTTP(S) URL without credentials (HTTPS in production)'); }
   }
-  if (errors.length) throw new Error(`Invalid Mamihub configuration: ${errors.join('; ')}`);
+  if (errors.length) throw new Error(`Invalid MamiHub configuration: ${errors.join('; ')}`);
   return config;
 }

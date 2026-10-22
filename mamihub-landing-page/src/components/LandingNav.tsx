@@ -8,7 +8,7 @@ interface LandingNavProps {
   onOpenFeedbackModal?: () => void;
 }
 const links = [
-  { href: "#story", label: "Về Mamihub" },
+  { href: "#story", label: "Về MamiHub" },
   { href: "#showroom", label: "Đồ cho bé" },
   { href: "#how-it-works", label: "Cách hoạt động" },
 ];
@@ -87,7 +87,7 @@ export function LandingNav({
       <div className="landing-container nav-bar">
         <a
           href="#main-content"
-          aria-label="Mamihub — về đầu trang"
+          aria-label="MamiHub — về đầu trang"
           className="brand-logo"
         >
           <BrandLogo />
@@ -107,7 +107,7 @@ export function LandingNav({
         </nav>
         <div className="nav-actions">
           <a className="nav-marketplace" href={marketplaceUrl}>
-            Vào chợ Mamihub <ArrowUpRight size={15} />
+            Vào chợ MamiHub <ArrowUpRight size={15} />
           </a>
           <button
             className="button-primary nav-download"
@@ -148,7 +148,7 @@ export function LandingNav({
             </a>
           ))}
           <a href={marketplaceUrl}>
-            Vào chợ Mamihub <ArrowUpRight size={16} />
+            Vào chợ MamiHub <ArrowUpRight size={16} />
           </a>
           <button
             onClick={() => {

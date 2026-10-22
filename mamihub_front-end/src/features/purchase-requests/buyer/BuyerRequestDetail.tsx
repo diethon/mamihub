@@ -525,7 +525,7 @@ export const BuyerRequestDetail: React.FC<BuyerRequestDetailProps> = ({
                 Người bán không thể cung cấp sản phẩm hoặc không thỏa thuận được phương thức vận chuyển phù hợp. Bạn không bị mất bất kỳ chi phí nào.
               </p>
               <div className="pt-2 text-xs text-slate-600">
-                Gợi ý: Bạn có thể tìm kiếm sản phẩm tương tự từ các người bán khác trên Mamihub.
+                Gợi ý: Bạn có thể tìm kiếm sản phẩm tương tự từ các người bán khác trên MamiHub.
               </div>
             </div>
           )}

@@ -270,7 +270,7 @@ export function ProductWorld() {
         <div className="slider-footnote">
           <span>Đồ còn tốt, sẵn sàng cho hành trình tiếp theo.</span>
           <a className="text-link" href={marketplaceUrl}>
-            Xem đồ trên Mamihub <ArrowUpRight size={16} />
+            Xem đồ trên MamiHub <ArrowUpRight size={16} />
           </a>
         </div>
       </div>

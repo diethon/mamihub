@@ -6,7 +6,7 @@ export const mockReviews: Review[] = [
     authorId: "user-hoang-yen",
     rating: 5,
     content:
-      ' "Bé nhà mình lớn nhanh quá, xe đẩy mua 4 triệu dùng đúng 5 tháng. Đăng lên Mamihub buổi sáng, trưa có mẹ ở quận kế bên qua bốc luôn, thanh toán siêu an tâm." ',
+      ' "Bé nhà mình lớn nhanh quá, xe đẩy mua 4 triệu dùng đúng 5 tháng. Đăng lên MamiHub buổi sáng, trưa có mẹ ở quận kế bên qua bốc luôn, thanh toán siêu an tâm." ',
     createdAt: "2026-09-28T10:00:00+07:00",
   },
   {
@@ -32,7 +32,7 @@ export const mockReviews: Review[] = [
     sellerId: "user-thu-hang",
     rating: 5,
     content:
-      ' "Mẹ Hằng đóng gói siêu kỹ lưỡng, bọc 3 lớp chống sốc và còn xịt thơm nước hoa em bé nữa. Ghế mới coong như hình chụp, giao qua Mamihub nhận trong 2 tiếng rất ưng ý ạ!" ',
+      ' "Mẹ Hằng đóng gói siêu kỹ lưỡng, bọc 3 lớp chống sốc và còn xịt thơm nước hoa em bé nữa. Ghế mới coong như hình chụp, giao qua MamiHub nhận trong 2 tiếng rất ưng ý ạ!" ',
     createdAt: "2026-09-18T15:00:00+07:00",
   },
   {
@@ -42,7 +42,7 @@ export const mockReviews: Review[] = [
     sellerId: "user-thu-hang",
     rating: 5,
     content:
-      ' "Rất thích các mẹ trên Mamihub vì ai cũng giữ gìn đồ cho con cẩn thận. Mẹ Hằng tư vấn nhiệt tình, ship đúng giờ bé mình chuẩn bị thức. Vote mẹ 5 sao tròn trĩnh!" ',
+      ' "Rất thích các mẹ trên MamiHub vì ai cũng giữ gìn đồ cho con cẩn thận. Mẹ Hằng tư vấn nhiệt tình, ship đúng giờ bé mình chuẩn bị thức. Vote mẹ 5 sao tròn trĩnh!" ',
     createdAt: "2026-09-02T15:00:00+07:00",
   },
   {

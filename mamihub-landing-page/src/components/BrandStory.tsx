@@ -16,7 +16,7 @@ export function BrandStory() {
       <div className="landing-container story-grid">
         <div>
           <Reveal>
-            <span className="eyebrow">CHUYỆN NHỎ CỦA MAMIHUB</span>
+            <span className="eyebrow">CHUYỆN NHỎ CỦA MamiHub</span>
           </Reveal>
           <h2>
             <RevealLine>Món đồ rồi sẽ cũ.</RevealLine>
@@ -35,7 +35,7 @@ export function BrandStory() {
           </Reveal>
           <Reveal delay={0.17}>
             <p>
-              Mamihub kết nối các gia đình để đồ còn tốt được dùng tiếp, mẹ tiết
+              MamiHub kết nối các gia đình để đồ còn tốt được dùng tiếp, mẹ tiết
               kiệm hơn và những điều tử tế được sẻ chia.
             </p>
           </Reveal>

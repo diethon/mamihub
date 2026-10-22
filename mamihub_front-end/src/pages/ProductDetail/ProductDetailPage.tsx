@@ -53,7 +53,7 @@ export function ProductDetailPage() {
     sellerBio: mode === 'api' ? '' : mockProductDetailRightColumnData.sellerBio,
     sellerResponse: mode === 'api' ? '' : mockProductDetailRightColumnData.sellerResponse,
     brandDescription:
-      product.description ?? "Đồ dùng mẹ và bé trong cộng đồng Mamihub.",
+      product.description ?? "Đồ dùng mẹ và bé trong cộng đồng MamiHub.",
     discount:
       product.originalPrice > 0
         ? Math.max(

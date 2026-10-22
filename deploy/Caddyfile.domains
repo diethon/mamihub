@@ -1,0 +1,106 @@
+{
+    default_sni {$PREVIEW_IP}
+}
+
+(security) {
+    encode zstd gzip
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options SAMEORIGIN
+    }
+}
+
+(api) {
+    @private path /api/docs /api/docs/* /api/docs-json /api/docs-yaml /__test__ /__test__/* /api/__test__ /api/__test__/* /api/feedback/latest
+    handle @private {
+        respond 404
+    }
+    @api path /api /api/*
+    handle @api {
+        request_body {
+            max_size 45MB
+        }
+        reverse_proxy backend:3000 {
+            flush_interval -1
+        }
+    }
+}
+
+mamihub.shop {
+    import security
+    route {
+        import api
+
+        # Preserve old account, email and marketplace links including their query.
+        @marketplace path /login /register /forgot-password /reset-password /verify-email /verify-otp /products /products/* /product/* /listings /listings/* /cart /checkout /orders /orders/* /order-tracking/* /profile /profile/* /favorites /admin /admin/* /chat /chat/* /messages /messages/* /notifications /about /faq /help /terms /privacy /contact
+        handle @marketplace {
+            redir https://app.mamihub.shop{uri} 302
+        }
+        handle /assets/* {
+            root * /srv-landing
+            header Cache-Control "public, max-age=31536000, immutable"
+            file_server
+        }
+        handle {
+            root * /srv-landing
+            header Cache-Control "no-cache"
+            try_files {path} /index.html
+            file_server
+        }
+    }
+}
+
+app.mamihub.shop {
+    import security
+    import api
+    handle /assets/* {
+        root * /srv
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+    handle {
+        root * /srv
+        header Cache-Control "no-cache"
+        try_files {path} /index.html
+        file_server
+    }
+}
+
+api.mamihub.shop {
+    import security
+    @private path /api/docs /api/docs/* /api/docs-json /api/docs-yaml /__test__ /__test__/* /api/__test__ /api/__test__/* /api/feedback/latest
+    handle @private {
+        respond 404
+    }
+    handle {
+        request_body {
+            max_size 45MB
+        }
+        reverse_proxy backend:3000 {
+            flush_interval -1
+        }
+    }
+}
+
+www.mamihub.shop {
+    redir https://mamihub.shop{uri} permanent
+}
+
+{$PREVIEW_IP} {
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+        }
+    }
+    import security
+    import api
+    handle {
+        root * /srv
+        header Cache-Control "no-cache"
+        try_files {path} /index.html
+        file_server
+    }
+}

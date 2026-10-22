@@ -26,7 +26,7 @@ interface ActionDialog {
   id: string;
 }
 const informationalContent: Record<string, string> = {
-  "Quy chế Mamihub":
+  "Quy chế MamiHub":
     "Bản demo cho phép xem và thử luồng đặt hàng, đồng kiểm. Chưa có thanh toán, vận chuyển hay kiểm định thật. Khi có backend, đơn hàng và chính sách sẽ được xác nhận bởi nền tảng.",
   "Thông báo":
     "Bạn đang dùng dữ liệu demo. Chưa có thông báo từ hệ thống thật.",

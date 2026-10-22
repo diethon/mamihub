@@ -25,7 +25,7 @@ export const mockInspections: Inspection[] = [
     proofs: [
       {
         image: "/assets/images/c18ac3281be97149.jpg",
-        alt: "Close up photograph of intact silver tamper-evident security seal on cardboard package for mother and baby essentials with clear Mamihub stamp",
+        alt: "Close up photograph of intact silver tamper-evident security seal on cardboard package for mother and baby essentials with clear MamiHub stamp",
       },
       {
         image: "/assets/images/868f73b225b5dddd.jpg",

@@ -40,7 +40,7 @@ export function GuestExplorePage() {
               </span>
               <p className="font-body-md text-body-md text-on-surface">
                 <strong className="font-headline-md text-headline-md text-primary font-semibold">
-                  {"Chào mừng Mẹ đến với Mamihub!"}
+                  {"Chào mừng Mẹ đến với MamiHub!"}
                 </strong>
                 <span className="text-on-surface-variant ml-1">
                   {

@@ -23,12 +23,12 @@ export function pricingSummary(assessment: PriceAssessment, confidence: PricingC
 }
 export function pricingReason(code: PricingReasonCode, sources: MarketSources): string {
   const texts: Record<PricingReasonCode, string> = {
-    SOURCE_COUNTS: `Hệ thống tìm thấy ${sources.internalCount} tin tương tự trên Mamihub và ${sources.externalCount} mức giá tham khảo từ thị trường.`,
+    SOURCE_COUNTS: `Hệ thống tìm thấy ${sources.internalCount} tin tương tự trên MamiHub và ${sources.externalCount} mức giá tham khảo từ thị trường.`,
     RETAIL_ADJUSTED: 'Các nguồn giá sản phẩm mới đã được điều chỉnh để tham khảo cho hàng đã qua sử dụng.',
     UNKNOWN_CONDITION: 'Các nguồn chưa rõ tình trạng sản phẩm không được dùng làm giá đối chiếu cho hàng đã qua sử dụng.',
     CONDITION_USAGE: 'Mức gợi ý có tính đến tình trạng sản phẩm và thông tin sử dụng bạn cung cấp.',
     DECLARED_DEFECTS: 'Khuyết điểm bạn khai báo đã được tính đến khi ước tính giá.',
-    SPARSE_INTERNAL: 'Chưa có nhiều tin tương tự trên Mamihub để đối chiếu mặt bằng giá.',
+    SPARSE_INTERNAL: 'Chưa có nhiều tin tương tự trên MamiHub để đối chiếu mặt bằng giá.',
     PRICE_SPREAD: 'Các mức giá tham khảo còn khác nhau khá nhiều; khoảng gợi ý được mở rộng để phản ánh sự khác biệt này.',
     STALE_REFERENCES: 'Một số mức giá tham khảo đã cũ hoặc chưa rõ thời điểm cập nhật.',
     ORIGINAL_PRICE_ESTIMATE: 'Ước tính dựa trên giá mua mới và tình trạng bạn khai báo; chưa có sản phẩm tương tự để đối chiếu.',
@@ -54,7 +54,7 @@ export function pricingNarrative(input: PricingSuggestionDto, market: MarketRefe
   const originalConflict = input.originalPrice && market.statistics.medianPrice && input.originalPrice < market.statistics.medianPrice * 0.5;
   const summary = count ? pricingSummary(assessment, confidence, limited, difference)
     : 'Mức giá được ước tính từ giá mua mới và tình trạng bạn khai báo; chưa có giá thị trường đủ điều kiện để đối chiếu.';
-  return { sources, summary, warnings: count === 1 ? ['Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.'] : !count ? ['Chưa tìm thấy đủ giá sản phẩm tương tự. Mức giá được ước tính dựa trên thông tin bạn cung cấp.'] : confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [],
+  return { sources, summary, warnings: count === 1 ? ['Hiện MamiHub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.'] : !count ? ['Chưa tìm thấy đủ giá sản phẩm tương tự. Mức giá được ước tính dựa trên thông tin bạn cung cấp.'] : confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [],
     candidates: candidates.map(code => ({ code, text: code === 'CONDITION_USAGE' ? conditionReason : pricingReason(code, sources) })),
     ...(originalConflict ? { warnings: [ORIGINAL_PRICE_CONFLICT_WARNING, ...(confidence === 'LOW' || limited ? [LIMITED_PRICING_WARNING] : [])] } : {}) };
 }

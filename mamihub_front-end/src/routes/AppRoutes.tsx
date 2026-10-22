@@ -104,7 +104,7 @@ function ScreenLayout({
   const loadingScreen = ['/products', '/giveaway'].includes(location.pathname) ? <ExploreLoading /> : <PageLoading kind={kind} />;
   const content = (
     <PageLoadBoundary>
-      {standalone ? children : loading ? loadingScreen : privatePage && !user ? <Navigate to={loginPath} replace /> : location.pathname === '/admin' && user?.role !== 'ADMIN' ? <main className="pt-36 px-margin pb-16 space-y-4"><h1 className="text-2xl font-semibold">Không có quyền truy cập quản trị</h1><p>Khu vực này dành cho tài khoản ADMIN.</p><Link className="text-primary underline" to="/">Về trang chủ</Link></main> : loadError ? <main className="pt-28 px-margin pb-16" role="alert"><h1>Không thể tải dữ liệu Mamihub</h1><p>{loadError}</p><Button onClick={retry}>Thử lại</Button><Link className="ml-4 text-primary underline" to="/products">Khám phá sản phẩm</Link></main> : <Suspense fallback={loadingScreen}>{children}</Suspense>}
+      {standalone ? children : loading ? loadingScreen : privatePage && !user ? <Navigate to={loginPath} replace /> : location.pathname === '/admin' && user?.role !== 'ADMIN' ? <main className="pt-36 px-margin pb-16 space-y-4"><h1 className="text-2xl font-semibold">Không có quyền truy cập quản trị</h1><p>Khu vực này dành cho tài khoản ADMIN.</p><Link className="text-primary underline" to="/">Về trang chủ</Link></main> : loadError ? <main className="pt-28 px-margin pb-16" role="alert"><h1>Không thể tải dữ liệu MamiHub</h1><p>{loadError}</p><Button onClick={retry}>Thử lại</Button><Link className="ml-4 text-primary underline" to="/products">Khám phá sản phẩm</Link></main> : <Suspense fallback={loadingScreen}>{children}</Suspense>}
     </PageLoadBoundary>
   );
   if (kind === "account") return <AccountShell>{content}</AccountShell>;
@@ -130,8 +130,8 @@ export function AppRoutes() {
   useEffect(() => {
     // InformationPage scrolls its mounted guide section for hash destinations.
     if (pathname !== '/help' || !hash) window.scrollTo(0, 0);
-    const informationTitles: Record<string, string> = { '/about': 'Giới thiệu | Mamihub', '/help': 'Hướng dẫn sử dụng | Mamihub', '/faq': 'Câu hỏi thường gặp | Mamihub' };
-    document.title = informationTitles[pathname] ?? (pathname.startsWith('/admin') ? 'Admin Portal | Mamihub' : pathname === '/giveaway' ? 'Cho tặng 0đ | Mamihub' : 'Mamihub');
+    const informationTitles: Record<string, string> = { '/about': 'Giới thiệu | MamiHub', '/help': 'Hướng dẫn sử dụng | MamiHub', '/faq': 'Câu hỏi thường gặp | MamiHub' };
+    document.title = informationTitles[pathname] ?? (pathname.startsWith('/admin') ? 'Admin Portal | MamiHub' : pathname === '/giveaway' ? 'Cho tặng 0đ | MamiHub' : 'MamiHub');
   }, [pathname, hash]);
   return (
     <Routes>
@@ -145,7 +145,7 @@ export function AppRoutes() {
       <Route path="/orders" element={<Navigate to="/profile?tab=bought" replace />} />
       <Route path="/listings" element={<Navigate to="/profile?tab=selling" replace />} />
       <Route path="/admin/*" element={<Suspense fallback={<div className="min-h-screen bg-slate-50 p-6"><AdminLoading /></div>}><AdminPage /></Suspense>} />
-      <Route path="/unauthorized" element={<ScreenLayout kind="marketplace"><main className="px-6 pb-16 pt-40"><h1 className="text-2xl font-semibold">Không có quyền truy cập quản trị</h1><p className="mt-3 text-secondary">Khu vực này dành cho quản trị viên Mamihub.</p><Link to="/" className="mt-5 inline-block text-action">Về Mamihub</Link></main></ScreenLayout>} />
+      <Route path="/unauthorized" element={<ScreenLayout kind="marketplace"><main className="px-6 pb-16 pt-40"><h1 className="text-2xl font-semibold">Không có quyền truy cập quản trị</h1><p className="mt-3 text-secondary">Khu vực này dành cho quản trị viên MamiHub.</p><Link to="/" className="mt-5 inline-block text-action">Về MamiHub</Link></main></ScreenLayout>} />
       <Route path="/exchanges" element={FREE_EXCHANGE_ENABLED ? <ScreenLayout kind="marketplace"><ExchangePage /></ScreenLayout> : <Navigate to="/products" replace />} />
       <Route
         path="/products"

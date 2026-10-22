@@ -58,7 +58,7 @@ describe('internal-first external market orchestration', () => {
     await f.service.references(input, 'Ghế ăn');
     expect(f.outside.findComparableProducts).toHaveBeenCalledOnce();
   });
-  it('keeps external retail separate when Mamihub already has real used comparables', async () => {
+  it('keeps external retail separate when MamiHub already has real used comparables', async () => {
     const f = fixture(2);
     f.own.references.mockResolvedValue(prepareMarketReference(input, [comparable(220000), comparable(240000)], 'BRAND_MODEL'));
     f.outside.findComparableProducts.mockResolvedValue([{ ...externalRow(690000), condition: 'NEW', usageDuration: 'UNUSED' }]);

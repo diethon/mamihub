@@ -19,7 +19,7 @@ export function Navbar() {
   const linkClass = (active: boolean) => `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm border-b-2 transition-colors duration-200 motion-reduce:transition-none ${focusClass} ${active ? 'border-primary-container text-action font-semibold' : 'border-transparent text-secondary hover:text-action'}`;
   const categoryUrl = (id: string) => `/products?category=${encodeURIComponent(id)}`;
   return (
-    <nav aria-label="Khám phá Mamihub" className="border-t border-border text-sm">
+    <nav aria-label="Khám phá MamiHub" className="border-t border-border text-sm">
       <div className="hidden h-11 items-center gap-6 md:flex lg:gap-7">
       {navigation.map(item => {
         const active = isActive(item.to);
@@ -44,7 +44,7 @@ export function Navbar() {
           <DrawerTrigger asChild><button type="button" aria-label="Mở menu điều hướng" className={`inline-flex h-10 items-center gap-2 rounded-lg text-secondary ${focusClass}`}><Menu size={18} aria-hidden="true" />Menu</button></DrawerTrigger>
           <DrawerContent className="rounded-t-2xl">
             <DrawerHeader className="relative text-left">
-              <DrawerTitle>Khám phá Mamihub</DrawerTitle>
+              <DrawerTitle>Khám phá MamiHub</DrawerTitle>
               <DrawerDescription className="sr-only">Navigation chính và danh mục sản phẩm</DrawerDescription>
               <DrawerClose asChild><button type="button" aria-label="Đóng menu điều hướng" className={`absolute right-4 top-3 rounded-lg p-2 text-secondary ${focusClass}`}><X size={18} aria-hidden="true" /></button></DrawerClose>
             </DrawerHeader>

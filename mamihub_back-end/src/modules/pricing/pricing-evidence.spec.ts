@@ -30,7 +30,7 @@ function service(market: MarketReference, mode: 'valid' | 'english' | 'invented'
 }
 
 describe('evidence-driven pricing and Vietnamese output', () => {
-  it.each([[0, 3, 'LOW'], [1, 3, 'LOW'], [3, 3, 'MEDIUM'], [5, 5, 'HIGH']] as const)('%s Mamihub + %s market => %s', async (own, outside, confidence) => {
+  it.each([[0, 3, 'LOW'], [1, 3, 'LOW'], [3, 3, 'MEDIUM'], [5, 5, 'HIGH']] as const)('%s MamiHub + %s market => %s', async (own, outside, confidence) => {
     const market = reference(own, outside);
     const result = await service(market).suggest(input);
     expect(result).toMatchObject({ status: 'AVAILABLE', confidence, marketSources: { internalCount: own, externalCount: outside } });

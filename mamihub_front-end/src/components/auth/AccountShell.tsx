@@ -11,7 +11,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
           <Link
             to="/"
             className="inline-flex items-center gap-2.5 text-primary"
-            aria-label="Mamihub — Trang chủ"
+            aria-label="MamiHub — Trang chủ"
           >
             <BrandLogo className="h-auto w-[148px] sm:w-[168px]" />
           </Link>
@@ -25,7 +25,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       </header>
       {children}
       <footer className="px-5 py-5 text-center text-xs leading-5 text-on-surface-variant">
-        © {new Date().getFullYear()} Mamihub
+        © {new Date().getFullYear()} MamiHub
       </footer>
     </div>
   );

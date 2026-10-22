@@ -35,33 +35,33 @@ function layout(title: string, preheader: string, content: string): string {
   <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all">${escapeEmailHtml(preheader)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF8FA"><tr><td class="email-outer" align="center" style="padding:36px 16px">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid #FBD8E0;border-radius:20px;overflow:hidden">
-  <tr><td class="email-padding" style="padding:28px 32px;background:#FBD8E0;border-bottom:1px solid #FBD8E0"><span style="font-family:'Baloo Bhaijaan 2',Arial,sans-serif;font-size:30px;font-weight:700;color:#D94670;letter-spacing:-1px">Mamihub</span><br><span style="font-size:13px;line-height:1.8;color:#1F2937">Trao yêu thương, nhận niềm vui</span></td></tr>
+  <tr><td class="email-padding" style="padding:28px 32px;background:#FBD8E0;border-bottom:1px solid #FBD8E0"><span style="font-family:'Baloo Bhaijaan 2',Arial,sans-serif;font-size:30px;font-weight:700;color:#D94670;letter-spacing:-1px">MamiHub</span><br><span style="font-size:13px;line-height:1.8;color:#1F2937">Trao yêu thương, nhận niềm vui</span></td></tr>
   <tr><td class="email-padding" style="padding:32px;overflow-wrap:anywhere;word-break:break-word"><h1 class="email-title" style="margin:0 0 20px;font-size:28px;line-height:1.35;font-weight:700;color:#1F2937">${escapeEmailHtml(title)}</h1>${content}</td></tr>
-  <tr><td class="email-padding" style="padding:22px 32px;border-top:1px solid #FBD8E0;background:#FFF8FA"><p style="margin:0;font-size:12px;line-height:1.8;color:#64748B">Email tự động từ Mamihub. Vui lòng không trả lời email này.<br>Cảm ơn bạn đã cùng Mamihub xây dựng cộng đồng mẹ và bé.</p></td></tr>
-  </table><p style="margin:18px 0 0;font-size:12px;color:#64748B;line-height:1.6">Mamihub · Kết nối mẹ và bé</p></td></tr></table></body></html>`;
+  <tr><td class="email-padding" style="padding:22px 32px;border-top:1px solid #FBD8E0;background:#FFF8FA"><p style="margin:0;font-size:12px;line-height:1.8;color:#64748B">Email tự động từ MamiHub. Vui lòng không trả lời email này.<br>Cảm ơn bạn đã cùng MamiHub xây dựng cộng đồng mẹ và bé.</p></td></tr>
+  </table><p style="margin:18px 0 0;font-size:12px;color:#64748B;line-height:1.6">MamiHub · Kết nối mẹ và bé</p></td></tr></table></body></html>`;
 }
 export function verificationEmail(code: string, duration: string): EmailContent {
   if (!/^\d{6}$/.test(code)) throw new Error('Invalid verification code format');
   const expires = durationLabel(duration);
   const title = 'Xác minh email của bạn';
-  return { subject: 'Mamihub — Mã xác minh email của bạn',
-    text: `Chào bạn,\nMã xác minh Mamihub của bạn: ${code}\nMã có hiệu lực ${expires}. Nhập mã tại màn hình xác minh email.\nKhông chia sẻ mã với bất kỳ ai. Nếu bạn không yêu cầu mã, hãy bỏ qua email này.`,
+  return { subject: 'MamiHub — Mã xác minh email của bạn',
+    text: `Chào bạn,\nMã xác minh MamiHub của bạn: ${code}\nMã có hiệu lực ${expires}. Nhập mã tại màn hình xác minh email.\nKhông chia sẻ mã với bất kỳ ai. Nếu bạn không yêu cầu mã, hãy bỏ qua email này.`,
     html: layout(title, `Mã xác minh có hiệu lực ${expires}. Không chia sẻ mã với bất kỳ ai.`,
-      paragraph('Chào bạn, cảm ơn bạn đã tham gia Mamihub! Nhập mã dưới đây tại màn hình xác minh để hoàn tất đăng ký.') +
+      paragraph('Chào bạn, cảm ơn bạn đã tham gia MamiHub! Nhập mã dưới đây tại màn hình xác minh để hoàn tất đăng ký.') +
       `<div style="margin:24px 0;padding:24px 12px;border:1px dashed #F17899;border-radius:16px;background:#FFF8FA;text-align:center"><p style="margin:0 0 12px;color:#64748B;font-size:12px;font-weight:700;letter-spacing:1px">MÃ XÁC MINH CỦA BẠN</p><p style="margin:0;font-family:'Be Vietnam Pro',Arial,sans-serif;font-size:36px;line-height:1.4;font-weight:700;letter-spacing:6px;color:#D94670">${code}</p><p style="margin:12px 0 0;font-size:13px;line-height:1.6;color:#64748B">Có hiệu lực trong ${expires}</p></div>` +
-      paragraph('Để bảo vệ tài khoản, không chia sẻ mã với bất kỳ ai, kể cả người tự xưng là nhân viên Mamihub.') + paragraph('Nếu bạn không yêu cầu mã này, bạn có thể bỏ qua email.')) };
+      paragraph('Để bảo vệ tài khoản, không chia sẻ mã với bất kỳ ai, kể cả người tự xưng là nhân viên MamiHub.') + paragraph('Nếu bạn không yêu cầu mã này, bạn có thể bỏ qua email.')) };
 }
 export function resetPasswordEmail(url: string, duration: string): EmailContent {
   const expires = durationLabel(duration);
-  return { subject: 'Mamihub — Đặt lại mật khẩu', text: `Đặt lại mật khẩu Mamihub: ${url}\nLiên kết có hiệu lực ${expires}. Nếu bạn không yêu cầu, hãy bỏ qua email này.`,
+  return { subject: 'MamiHub — Đặt lại mật khẩu', text: `Đặt lại mật khẩu MamiHub: ${url}\nLiên kết có hiệu lực ${expires}. Nếu bạn không yêu cầu, hãy bỏ qua email này.`,
     html: layout('Đặt lại mật khẩu', `Liên kết đặt lại mật khẩu có hiệu lực ${expires}.`,
-      paragraph('Mamihub nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Bấm nút dưới đây để tạo mật khẩu mới.') + button('Đặt lại mật khẩu', url) +
+      paragraph('MamiHub nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Bấm nút dưới đây để tạo mật khẩu mới.') + button('Đặt lại mật khẩu', url) +
       paragraph(`Liên kết có hiệu lực trong ${expires}. Không chia sẻ liên kết này với bất kỳ ai.`) + paragraph('Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. Mật khẩu hiện tại của bạn vẫn được giữ nguyên.')) };
 }
 export function orderEmail(data: OrderEmailData, role: 'BUYER' | 'SELLER'): EmailContent {
   const seller = role === 'SELLER';
   const title = seller ? 'Bạn có đơn hàng mới!' : 'Đơn hàng đã được ghi nhận';
-  const description = seller ? 'Có người mua vừa đặt sản phẩm của bạn. Hãy vào trang quản lý đơn bán để kiểm tra và xác nhận nhóm hàng.' : 'Cảm ơn bạn đã mua sắm trên Mamihub. Người bán sẽ kiểm tra và xác nhận đơn. Bạn có thể theo dõi từng nhóm hàng trên Mamihub.';
+  const description = seller ? 'Có người mua vừa đặt sản phẩm của bạn. Hãy vào trang quản lý đơn bán để kiểm tra và xác nhận nhóm hàng.' : 'Cảm ơn bạn đã mua sắm trên MamiHub. Người bán sẽ kiểm tra và xác nhận đơn. Bạn có thể theo dõi từng nhóm hàng trên MamiHub.';
   const date = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(data.createdAt);
   const payment = data.paymentMethod === 'COD' ? 'Thanh toán khi nhận hàng (COD)' : 'Theo phương thức đã chọn trong đơn hàng';
   const items = data.items.map(item => `<tr><td style="padding:14px 0;border-bottom:1px solid #FBD8E0;vertical-align:top;overflow-wrap:anywhere;word-break:break-word"><span style="font-size:14px;font-weight:700;line-height:1.6">${escapeEmailHtml(item.productName)}</span><br><span style="font-size:13px;color:#64748B;line-height:1.6">SL: ${item.quantity} × ${money(item.unitPrice)}</span></td><td align="right" style="padding:14px 0 14px 12px;border-bottom:1px solid #FBD8E0;vertical-align:top;font-size:14px;white-space:nowrap">${money(item.quantity * item.unitPrice)}</td></tr>`).join('');
@@ -71,7 +71,7 @@ export function orderEmail(data: OrderEmailData, role: 'BUYER' | 'SELLER'): Emai
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;margin-top:12px"><col style="width:65%"><col style="width:35%">${items}</table>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px">${totals}<tr><td style="padding-top:14px;font-weight:700;font-size:16px">${seller ? 'Giá trị nhóm hàng' : 'Tổng thanh toán'}</td><td align="right" style="padding-top:14px;font-size:22px;font-weight:700;color:#D94670">${money(data.total)}</td></tr></table>` +
     `<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#64748B">${escapeEmailHtml(payment)}</p>` + button(seller ? 'Quản lý đơn bán' : 'Xem đơn hàng', data.url) +
-    paragraph(seller ? 'Email này chỉ hiển thị nhóm sản phẩm thuộc về bạn. Chi tiết giao nhận và thao tác xác nhận nằm trong tài khoản Mamihub của bạn.' : 'Đơn hàng đang chờ người bán xác nhận. Email này xác nhận việc đặt hàng, không phải xác nhận đã thanh toán.');
-  return { subject: seller ? 'Mamihub — Bạn có đơn hàng mới' : 'Mamihub — Xác nhận đặt hàng', html: layout(title, seller ? 'Kiểm tra và xác nhận nhóm hàng của bạn trên Mamihub.' : 'Cảm ơn bạn đã đặt hàng. Theo dõi tiến trình trên Mamihub.', content),
+    paragraph(seller ? 'Email này chỉ hiển thị nhóm sản phẩm thuộc về bạn. Chi tiết giao nhận và thao tác xác nhận nằm trong tài khoản MamiHub của bạn.' : 'Đơn hàng đang chờ người bán xác nhận. Email này xác nhận việc đặt hàng, không phải xác nhận đã thanh toán.');
+  return { subject: seller ? 'MamiHub — Bạn có đơn hàng mới' : 'MamiHub — Xác nhận đặt hàng', html: layout(title, seller ? 'Kiểm tra và xác nhận nhóm hàng của bạn trên MamiHub.' : 'Cảm ơn bạn đã đặt hàng. Theo dõi tiến trình trên MamiHub.', content),
     text: `Chào ${data.name},\n${title}\n${description}\nMã đơn: ${data.orderId}\nNgày đặt: ${date}\n${data.items.map(item => `${item.productName}: ${item.quantity} × ${money(item.unitPrice)} = ${money(item.quantity * item.unitPrice)}`).join('\n')}\nTiền sản phẩm: ${money(data.subtotal)}\nPhí giao hàng: ${money(data.shipping)}\nGiảm giá: ${money(data.discountAmount)}\n${seller ? 'Giá trị nhóm hàng' : 'Tổng thanh toán'}: ${money(data.total)}\n${payment}\n${data.url}\nĐơn hàng đang chờ người bán xác nhận.` };
 }

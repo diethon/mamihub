@@ -13,7 +13,7 @@ export function WhyMamihub() {
           <h2>
             <RevealLine>Mẹ cần tiện lợi.</RevealLine>
             <RevealLine delay={0.1}>
-              <span>Mamihub chọn tử tế.</span>
+              <span>MamiHub chọn tử tế.</span>
             </RevealLine>
           </h2>
           <Reveal delay={0.15}>

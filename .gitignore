@@ -80,5 +80,6 @@ Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .agents/
+/deploy/__pycache__/
 # Keep source code, lockfiles, AGENTS.md, Prisma schema/migrations,
 # and stitch-export/ design references in version control.

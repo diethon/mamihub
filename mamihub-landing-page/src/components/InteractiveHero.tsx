@@ -59,12 +59,12 @@ export function InteractiveHero({ onOpenDownloadModal }: InteractiveHeroProps) {
           </h1>
           <m.p {...entrance(0.06)}>
             Đồ bé không dùng nữa, có thể là điều một gia đình khác đang cần.
-            Cùng Mamihub mua và bán lại đồ mẹ & bé, nhẹ nhàng hơn cho mẹ, ý
+            Cùng MamiHub mua và bán lại đồ mẹ & bé, nhẹ nhàng hơn cho mẹ, ý
             nghĩa hơn cho mỗi món đồ.
           </m.p>
           <m.div className="action-row" {...entrance(0.12)}>
             <a href={marketplaceUrl} className="button-primary">
-              Vào chợ Mamihub <ArrowRight size={18} />
+              Vào chợ MamiHub <ArrowRight size={18} />
             </a>
             <a href="#showroom" className="button-secondary">
               <Sparkles size={18} /> Khám phá đồ cho bé
@@ -83,7 +83,7 @@ export function InteractiveHero({ onOpenDownloadModal }: InteractiveHeroProps) {
           className="hero-art"
           data-active={enabled && rich && inView}
           role="img"
-          aria-label="Thỏ Mamihub cùng những món đồ đáng yêu dành cho bé"
+          aria-label="Thỏ MamiHub cùng những món đồ đáng yêu dành cho bé"
         >
           <m.div className="hero-art-stage" style={{ y: rich ? artY : 0 }}>
             <div className="hero-orbit orbit-one" />
@@ -172,7 +172,7 @@ export function InteractiveHero({ onOpenDownloadModal }: InteractiveHeroProps) {
       <div className="landing-container hero-bottom">
         <span>MUA BÁN TỬ TẾ · TIẾP NỐI YÊU THƯƠNG</span>
         <a href="#story">
-          Làm quen với Mamihub <ArrowDown size={15} />
+          Làm quen với MamiHub <ArrowDown size={15} />
         </a>
         {onOpenDownloadModal && (
           <button onClick={onOpenDownloadModal}>

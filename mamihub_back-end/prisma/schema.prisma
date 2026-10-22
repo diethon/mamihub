@@ -649,3 +649,16 @@ model TransactionContactBinding {
   accessRevokedAt DateTime?
   retentionAnchorAt DateTime?
 }
+
+model Feedback {
+  id        String   @id @default(uuid())
+  email     String
+  name      String?
+  role      String?
+  category  String?
+  rating    Int?
+  feedback  String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

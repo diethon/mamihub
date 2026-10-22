@@ -154,7 +154,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
             <div className="max-w-2xl">
               <h1 className="flex items-center gap-2 text-sm font-semibold text-action-hover"><Gift size={18} aria-hidden="true" />Cho tặng 0đ</h1>
               <p className="mt-2 font-display text-[28px] font-semibold leading-tight text-on-surface md:text-[34px]">Đồ còn tốt, mình trao lại nhau.</p>
-              <p className="mt-3 text-sm leading-6 text-secondary">Những món đồ được cộng đồng Mamihub chia sẻ lại hoàn toàn miễn phí.</p>
+              <p className="mt-3 text-sm leading-6 text-secondary">Những món đồ được cộng đồng MamiHub chia sẻ lại hoàn toàn miễn phí.</p>
               <p className="mt-1 text-[13px] leading-6 text-secondary">Món đồ cũ của mẹ có thể hữu ích cho một gia đình khác.</p>
             </div>
             <Button asChild variant="outline" className="h-11 rounded-xl border-secondary-container bg-surface text-primary shadow-none hover:bg-secondary-container/40"><Link to="/listings/new?listingType=FREE_EXCHANGE"><Gift size={16} aria-hidden="true" />Đăng món đồ cho tặng</Link></Button>
@@ -217,7 +217,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
               }
             >
               <Icon name="local_shipping" className="text-[16px]" />
-              <span>{"Freeship Mamihub"}</span>
+              <span>{"Freeship MamiHub"}</span>
             </button>
             <button
               className="filter-chip-toggle inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-label-md text-label-md bg-secondary-container text-primary shadow-xs hover:opacity-90 transition-all"
@@ -306,7 +306,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-container-low px-4 py-4 md:px-5">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <Icon name="verified_user" className="shrink-0 text-[24px] text-primary-container" />
-                <div><h2 className="text-sm font-semibold">{giveaway ? 'Cho tặng vẫn được kiểm duyệt' : mode === 'api' ? 'Mua bán có kiểm duyệt' : 'Bảo chứng Mamihub 48 Giờ'}</h2><p className="mt-1 text-xs leading-5 text-secondary">{giveaway ? 'Tin đăng cho tặng cũng được Mamihub kiểm duyệt trước khi công khai.' : mode === 'api' ? 'Tin đăng được admin duyệt trước khi công khai.' : '100% người bán đã xác thực căn cước & sổ khám mẹ bé. Đổi trả an tâm nếu sản phẩm không đúng độ mới mô tả.'}</p></div>
+                <div><h2 className="text-sm font-semibold">{giveaway ? 'Cho tặng vẫn được kiểm duyệt' : mode === 'api' ? 'Mua bán có kiểm duyệt' : 'Bảo chứng MamiHub 48 Giờ'}</h2><p className="mt-1 text-xs leading-5 text-secondary">{giveaway ? 'Tin đăng cho tặng cũng được MamiHub kiểm duyệt trước khi công khai.' : mode === 'api' ? 'Tin đăng được admin duyệt trước khi công khai.' : '100% người bán đã xác thực căn cước & sổ khám mẹ bé. Đổi trả an tâm nếu sản phẩm không đúng độ mới mô tả.'}</p></div>
               </div>
               <Link to={giveaway ? '/help#free' : '/help#buy'} className="inline-flex min-h-9 shrink-0 items-center rounded-lg px-2 text-xs font-medium text-primary transition-colors hover:bg-secondary-container/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Tìm hiểu thêm</Link>
             </div>

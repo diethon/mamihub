@@ -21,7 +21,7 @@ export function CreatePassword({ email }: { email: string | undefined }) {
   }
 
   return <div className="space-y-3">
-    <p className="text-sm leading-6 text-secondary">Bạn đang dùng Google và chưa tạo mật khẩu Mamihub. Tạo mật khẩu qua email để có thể đăng nhập bằng cả hai cách.</p>
+    <p className="text-sm leading-6 text-secondary">Bạn đang dùng Google và chưa tạo mật khẩu MamiHub. Tạo mật khẩu qua email để có thể đăng nhập bằng cả hai cách.</p>
     <Button type="button" variant="outline" disabled={!email || pending || requested} onClick={() => { void request(); }}>
       {pending ? 'Đang gửi yêu cầu...' : requested ? 'Đã gửi yêu cầu' : 'Tạo mật khẩu'}
     </Button>

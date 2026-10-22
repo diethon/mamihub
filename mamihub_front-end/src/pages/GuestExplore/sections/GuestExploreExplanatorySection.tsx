@@ -13,7 +13,7 @@ export function GuestExploreExplanatorySection({
           {" Cộng đồng có kiểm duyệt "}
         </span>
         <h2 className="font-headline-xl text-headline-xl text-on-surface font-bold font-display">
-          {" Mamihub — Mua bán và trao đổi cùng cộng đồng "}
+          {" MamiHub — Mua bán và trao đổi cùng cộng đồng "}
         </h2>
         <p className="font-body-lg text-body-lg text-on-surface-variant">
           {

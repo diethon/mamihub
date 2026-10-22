@@ -71,7 +71,7 @@ export function ListingDescription({ form, category }: {
           </button>;
         })}
       </div>
-      <p className="text-xs leading-5 text-secondary">Chỉ chọn thông tin bạn xác nhận đúng với sản phẩm. Đây là mô tả của người bán, chưa được Mamihub xác minh.</p>
+      <p className="text-xs leading-5 text-secondary">Chỉ chọn thông tin bạn xác nhận đúng với sản phẩm. Đây là mô tả của người bán, chưa được MamiHub xác minh.</p>
       {notice && <p role="status" className="text-sm leading-6 text-secondary">{notice}</p>}
     </div>
   </section>;

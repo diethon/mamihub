@@ -73,7 +73,7 @@ export function ProfileListings({
           className="rounded-2xl border border-border bg-white p-8 text-center"
         >
           <Package size={32} className="mx-auto mb-4 text-primary" />
-          <h3 className="text-lg font-semibold">Chưa có tin đăng trong nhóm này</h3><p className="mt-2 mb-4 text-sm text-secondary">Đăng sản phẩm để tiếp cận những phụ huynh khác trên Mamihub.</p>
+          <h3 className="text-lg font-semibold">Chưa có tin đăng trong nhóm này</h3><p className="mt-2 mb-4 text-sm text-secondary">Đăng sản phẩm để tiếp cận những phụ huynh khác trên MamiHub.</p>
           {own && (
             <Link className="text-primary underline" to="/listings/new">
               Đăng món đầu tiên

@@ -68,7 +68,7 @@ export function MessagesPage() {
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                {" Hệ thống bảo vệ giao dịch Mamihub 24/7 đang kích hoạt "}
+                {" Hệ thống bảo vệ giao dịch MamiHub 24/7 đang kích hoạt "}
               </span>
             </div>
           </div>
@@ -109,7 +109,7 @@ export function MessagesPage() {
               <Icon name="favorite" className="text-primary text-[18px]" />
               <span>
                 {
-                  "Mamihub đồng hành xây dựng cộng đồng sẻ chia đồ dùng mẹ và bé văn minh, tiết kiệm và yêu thương."
+                  "MamiHub đồng hành xây dựng cộng đồng sẻ chia đồ dùng mẹ và bé văn minh, tiết kiệm và yêu thương."
                 }
               </span>
             </div>

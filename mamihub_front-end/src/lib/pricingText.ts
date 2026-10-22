@@ -31,12 +31,12 @@ export function pricingDisplay(result: AvailablePricingSuggestion, input?: Prici
         : difference > 60 ? 'Giá bạn nhập cao đáng kể so với mức tham khảo của các sản phẩm tương tự được tìm thấy.'
           : difference > 30 ? 'Giá bạn nhập đang cao hơn mức tham khảo của các sản phẩm tương tự được tìm thấy.' : 'Giá bạn nhập hơi cao so với mức tham khảo hiện có.';
   const catalog: Record<PricingReasonCode, string> = {
-    SOURCE_COUNTS: `Hệ thống tìm thấy ${internal} tin tương tự trên Mamihub và ${external} mức giá tham khảo từ thị trường.`,
+    SOURCE_COUNTS: `Hệ thống tìm thấy ${internal} tin tương tự trên MamiHub và ${external} mức giá tham khảo từ thị trường.`,
     RETAIL_ADJUSTED: 'Các nguồn giá sản phẩm mới đã được điều chỉnh để tham khảo cho hàng đã qua sử dụng.',
     UNKNOWN_CONDITION: 'Các nguồn chưa rõ tình trạng sản phẩm không được dùng làm giá đối chiếu cho hàng đã qua sử dụng.',
     CONDITION_USAGE: 'Mức gợi ý có tính đến tình trạng sản phẩm và thông tin sử dụng bạn cung cấp.',
     DECLARED_DEFECTS: 'Khuyết điểm bạn khai báo đã được tính đến khi ước tính giá.',
-    SPARSE_INTERNAL: 'Chưa có nhiều tin tương tự trên Mamihub để đối chiếu mặt bằng giá.',
+    SPARSE_INTERNAL: 'Chưa có nhiều tin tương tự trên MamiHub để đối chiếu mặt bằng giá.',
     PRICE_SPREAD: 'Các mức giá tham khảo còn khác nhau khá nhiều; khoảng gợi ý được mở rộng để phản ánh sự khác biệt này.',
     STALE_REFERENCES: 'Một số mức giá tham khảo đã cũ hoặc chưa rõ thời điểm cập nhật.',
     ORIGINAL_PRICE_ESTIMATE: 'Ước tính dựa trên giá mua mới và tình trạng bạn khai báo; chưa có sản phẩm tương tự để đối chiếu.',
@@ -52,7 +52,7 @@ export function pricingDisplay(result: AvailablePricingSuggestion, input?: Prici
     searchMessage: result.marketSearchFailureReason === 'TIMEOUT' ? hasMarketData
       ? 'Chưa thể lấy thêm dữ liệu thị trường ở lần phân tích này. Mức giá dưới đây dựa trên các tin tương tự hiện có.'
       : 'Chưa thể lấy dữ liệu thị trường ở lần phân tích này. Mức giá dưới đây chỉ mang tính ước tính.' : undefined,
-    warnings: [...(input?.originalPrice && result.similarListingCount > 0 && input.originalPrice < result.recommendedPrice * 0.5 ? ['Giá mua mới bạn nhập thấp hơn nhiều so với dữ liệu tham khảo. Hãy kiểm tra lại số tiền; mức gợi ý này dựa trên giá thị trường.'] : []), ...(comparableCount === 1 ? ['Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.']
+    warnings: [...(input?.originalPrice && result.similarListingCount > 0 && input.originalPrice < result.recommendedPrice * 0.5 ? ['Giá mua mới bạn nhập thấp hơn nhiều so với dữ liệu tham khảo. Hãy kiểm tra lại số tiền; mức gợi ý này dựa trên giá thị trường.'] : []), ...(comparableCount === 1 ? ['Hiện MamiHub mới tìm được 1 giá tham khảo phù hợp, vì vậy mức đề xuất có độ tin cậy thấp.']
       : !hasMarketData ? ['Chưa tìm thấy đủ giá sản phẩm tương tự. Mức giá được ước tính dựa trên thông tin bạn cung cấp.']
         : limited ? ['Dữ liệu hiện tại còn hạn chế, vì vậy mức giá đề xuất chỉ mang tính tham khảo.'] : [])],
     reasons: [...new Set(codes)].filter(code => Object.hasOwn(catalog, code) &&

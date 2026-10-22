@@ -167,14 +167,14 @@ export function CheckoutSummary({ data }: { data: CheckoutSummaryData }) {
           <p className="text-[11px] text-secondary leading-relaxed">
             • Nhận hàng và thanh toán tiền mặt trực tiếp cho shipper.<br />
             • Kiểm tra hàng trước khi nhận, không yêu cầu cọc trước.<br />
-            • Mamihub không bao giờ yêu cầu chuyển khoản trước.
+            • MamiHub không bao giờ yêu cầu chuyển khoản trước.
           </p>
         </div>
 
         <p className="text-xs leading-relaxed text-secondary text-center">
           Bằng việc đặt hàng, bạn đồng ý với{' '}
           <Link to="/help#buy" className="text-primary underline font-medium">
-            Quy chế Mamihub
+            Quy chế MamiHub
           </Link>.
         </p>
       </OrderTotalsSummary>

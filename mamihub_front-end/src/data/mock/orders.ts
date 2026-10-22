@@ -91,7 +91,7 @@ export const mockShipments: Shipment[] = [
         status: "PROCESSING",
         occurredAt: "2026-10-02T14:45:00+07:00",
         description:
-          "Đóng gói trong túi zip vô trùng Mamihub Seal kèm thư tay hướng dẫn sử dụng máy hâm sữa.",
+          "Đóng gói trong túi zip vô trùng MamiHub Seal kèm thư tay hướng dẫn sử dụng máy hâm sữa.",
         estimated: false,
       },
       {

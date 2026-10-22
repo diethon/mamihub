@@ -217,7 +217,7 @@ export function CartLeftColumn({ items }: { items: CartItemView[] }) {
                   type="checkbox"
                 />
                 <span className="font-body-sm text-body-sm">
-                  Yêu cầu bọc màng khí tiệt trùng <strong>Mamihub</strong>
+                  Yêu cầu bọc màng khí tiệt trùng <strong>MamiHub</strong>
                 </span>
               </label>
               <span className="font-label-sm text-label-sm text-primary">

@@ -58,7 +58,7 @@ export function App() {
           {/* SECTION 4: How It Works */}
           <HowItWorks />
 
-          {/* SECTION 5: Why Mamihub */}
+          {/* SECTION 5: Why MamiHub */}
           <WhyMamihub />
 
           {/* SECTION 6: Download The App */}
@@ -81,7 +81,7 @@ export function App() {
             <MessageSquareHeart className="w-4 h-4 text-[#E95483] group-hover:text-white transition-colors" />
           </div>
           <span className="text-xs font-bold text-[#172238] group-hover:text-[#E95483] transition-colors pr-1 hidden sm:inline">
-            Góp ý cho Mamihub
+            Góp ý cho MamiHub
           </span>
         </m.button>
 

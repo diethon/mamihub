@@ -20,7 +20,7 @@ export function HomeTestimonials({
             {"Chia sẻ từ cộng đồng"}
           </span>
           <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold font-display">
-            {"Mẹ bỉm nói gì về Mamihub"}
+            {"Mẹ bỉm nói gì về MamiHub"}
           </h2>
         </div>
         <div className="flex items-center gap-2">

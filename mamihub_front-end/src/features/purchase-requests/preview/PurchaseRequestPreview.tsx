@@ -36,7 +36,7 @@ export const PurchaseRequestPreview: React.FC<PurchaseRequestPreviewProps> = ({ 
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-display font-semibold text-xl text-[#0f172a]">
-                  Mamihub Model B Sandbox
+                  MamiHub Model B Sandbox
                 </h1>
                 <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#fbd8e0] text-[#c7446b]">
                   MOCK PREVIEW

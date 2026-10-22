@@ -49,16 +49,16 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
     .map(value => [value.toLowerCase().replace(/[\s_-]/gu, ''), value])).values()].join(' · ');
   if (values.listingType !== 'SALE') return null;
 
-  return <section aria-label="Gợi ý giá từ Mamihub AI" aria-busy={mutation.isPending} className="space-y-4 rounded-xl border border-secondary-container bg-surface-container-low p-4 text-sm text-on-surface">
-    <div className="flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-action" aria-hidden="true" />Gợi ý giá từ Mamihub AI</div>
+  return <section aria-label="Gợi ý giá từ MamiHub AI" aria-busy={mutation.isPending} className="space-y-4 rounded-xl border border-secondary-container bg-surface-container-low p-4 text-sm text-on-surface">
+    <div className="flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-action" aria-hidden="true" />Gợi ý giá từ MamiHub AI</div>
     {result?.status !== 'AVAILABLE' && <p className="text-secondary leading-6">Phân tích thông tin sản phẩm và các tin đăng tương tự để tham khảo mức giá phù hợp.</p>}
-    <Button type="button" variant={result?.status === 'AVAILABLE' ? 'outline' : 'secondary'} className={result?.status === 'AVAILABLE' ? 'h-8' : undefined} aria-label="Phân tích giá với Mamihub AI" disabled={!ready || mutation.isPending} onClick={() => mutation.mutate(input)}>
+    <Button type="button" variant={result?.status === 'AVAILABLE' ? 'outline' : 'secondary'} className={result?.status === 'AVAILABLE' ? 'h-8' : undefined} aria-label="Phân tích giá với MamiHub AI" disabled={!ready || mutation.isPending} onClick={() => mutation.mutate(input)}>
       {mutation.isPending && <LoadingMark className="size-4  " aria-hidden="true" />}
-      {mutation.isPending ? 'Đang phân tích giá...' : result?.status === 'AVAILABLE' ? 'Phân tích lại' : 'Phân tích giá với Mamihub AI'}
+      {mutation.isPending ? 'Đang phân tích giá...' : result?.status === 'AVAILABLE' ? 'Phân tích lại' : 'Phân tích giá với MamiHub AI'}
     </Button>
     {!ready && <p className="text-secondary">Nhập tên, danh mục, tình trạng và giá bán hợp lệ. Nếu có khuyết điểm, hãy mô tả để phân tích chính xác hơn.</p>}
-    {ready && (!input.brand || !input.model || input.brand.toLocaleLowerCase('vi') === input.model.toLocaleLowerCase('vi')) && <p className="text-sm leading-6 text-secondary">Có thể tìm bằng tên sản phẩm; mã rõ ràng trong tên sẽ được dùng để đối chiếu. Bổ sung hãng/model nếu bạn biết. Hiện Mamihub chưa nhận diện qua ảnh.</p>}
-    {mutation.isPending && <p role="status">{mutation.stage === 'MARKET_SEARCH' ? 'Đang tham khảo thêm giá thị trường...' : 'Mamihub đang phân tích giá...'}</p>}
+    {ready && (!input.brand || !input.model || input.brand.toLocaleLowerCase('vi') === input.model.toLocaleLowerCase('vi')) && <p className="text-sm leading-6 text-secondary">Có thể tìm bằng tên sản phẩm; mã rõ ràng trong tên sẽ được dùng để đối chiếu. Bổ sung hãng/model nếu bạn biết. Hiện MamiHub chưa nhận diện qua ảnh.</p>}
+    {mutation.isPending && <p role="status">{mutation.stage === 'MARKET_SEARCH' ? 'Đang tham khảo thêm giá thị trường...' : 'MamiHub đang phân tích giá...'}</p>}
     {current && mutation.isError && <p role="alert" className="text-error">Chưa thể phân tích giá. Bạn vẫn có thể đăng sản phẩm với mức giá đã chọn. Hãy thử lại sau.</p>}
     {result?.productIdentity && <p className="text-sm text-secondary">Đang đối chiếu: <span className="font-medium text-on-surface">{identityLabel || result.productIdentity.name}</span></p>}
     {unclassifiedMatches.length > 0 && <div className="space-y-3 rounded-lg border border-border bg-white p-3">
@@ -72,9 +72,9 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
     {result?.status === 'INSUFFICIENT_DATA' && <div role="status" className="space-y-2"><p>Chưa đủ dữ liệu để đưa ra mức giá đáng tin cậy.</p>
       {insufficient?.searchMessage && <p>{insufficient.searchMessage}</p>}
       {insufficient?.reasons.map(reason => <p key={reason}>{reason}</p>)}
-      <p>Bạn có thể bổ sung giá mua mới và thời gian sử dụng để Mamihub ước tính theo tình trạng sản phẩm.</p><p>Bạn vẫn có thể đăng sản phẩm với mức giá đã chọn.</p></div>}
+      <p>Bạn có thể bổ sung giá mua mới và thời gian sử dụng để MamiHub ước tính theo tình trạng sản phẩm.</p><p>Bạn vẫn có thể đăng sản phẩm với mức giá đã chọn.</p></div>}
     {result?.status === 'AVAILABLE' && <div role="status" className="space-y-4">
-      <p className="font-semibold">{result.source === 'BASELINE' ? 'Gợi ý ước tính' : 'Mamihub AI'}</p>
+      <p className="font-semibold">{result.source === 'BASELINE' ? 'Gợi ý ước tính' : 'MamiHub AI'}</p>
       {display?.searchMessage && <p className="text-secondary">{display.searchMessage}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div><p className="text-xs text-secondary">{display?.rangeLabel}</p><p className="mt-1 font-semibold text-base">{money(result.minPrice)} – {money(result.maxPrice)}</p></div>
@@ -90,11 +90,11 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
         </li>)}</ul>
       </details>}
       <details className="border-t border-secondary-container pt-3">
-        <summary className="cursor-pointer rounded-md font-medium leading-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"><Lightbulb className="mr-1 inline size-4 text-action" aria-hidden="true" />Vì sao Mamihub đề xuất mức giá này?</summary>
+        <summary className="cursor-pointer rounded-md font-medium leading-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"><Lightbulb className="mr-1 inline size-4 text-action" aria-hidden="true" />Vì sao MamiHub đề xuất mức giá này?</summary>
         <ul className="mt-3 list-disc pl-5 space-y-2 leading-6 text-secondary">{display?.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
       </details>
       <div className="space-y-2 text-secondary">
-        <p>Nguồn đã dùng để tính giá: {result.marketSources?.internalCount ?? result.similarListingCount} tin Mamihub + {result.marketSources?.externalCount ?? 0} nguồn tham khảo thị trường</p>
+        <p>Nguồn đã dùng để tính giá: {result.marketSources?.internalCount ?? result.similarListingCount} tin MamiHub + {result.marketSources?.externalCount ?? 0} nguồn tham khảo thị trường</p>
         {Boolean(result.marketDetails?.newCount) && <p className="text-xs leading-5">{result.marketDetails?.newCount} giá hàng mới {result.marketDetails?.usedCount || !result.marketSources?.externalCount ? 'được giữ riêng để đối chiếu, không gộp vào giá hàng cũ.' : input.condition === 'NEW' ? 'được dùng để đối chiếu.' : 'được dùng để ước tính theo tình trạng và thời gian sử dụng bạn khai báo.'}</p>}
         {Boolean(result.marketDetails?.unknownCount) && <p className="text-xs leading-5">{result.marketDetails?.unknownCount} nguồn chưa rõ tình trạng được loại khỏi mức giá đối chiếu.</p>}
         <div>

@@ -270,7 +270,7 @@ async function listeners(cdp) {
         body: "<!doctype html><title>SPA fallback</title>",
       }),
     );
-    await page.getByRole("button", { name: "Gửi Góp Ý Đến Mamihub" }).click();
+    await page.getByRole("button", { name: "Gửi Góp Ý Đến MamiHub" }).click();
     await expect(page.getByRole("alert")).toContainText(
       "Dịch vụ góp ý chưa sẵn sàng",
     );
@@ -295,7 +295,7 @@ async function listeners(cdp) {
         body: JSON.stringify({ success: true }),
       });
     });
-    await page.getByRole("button", { name: "Gửi Góp Ý Đến Mamihub" }).click();
+    await page.getByRole("button", { name: "Gửi Góp Ý Đến MamiHub" }).click();
     await expect(
       page.getByText("Cảm ơn bạn đã đóng góp ý kiến!"),
     ).toBeVisible();

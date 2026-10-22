@@ -127,7 +127,7 @@ export function HowItWorks() {
           <p className="journey-note">
             Một tài khoản để mua và đăng bán.{" "}
             <a href="#download">
-              Bắt đầu cùng Mamihub <ArrowRight size={15} />
+              Bắt đầu cùng MamiHub <ArrowRight size={15} />
             </a>
           </p>
         </Reveal>

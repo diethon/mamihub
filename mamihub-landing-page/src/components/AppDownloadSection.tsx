@@ -29,7 +29,7 @@ export function AppDownloadSection({
         <div className="download-card">
           <div className="download-copy">
             <span className="eyebrow">
-              <Smartphone size={16} /> MAMIHUB LUÔN Ở BÊN MẸ
+              <Smartphone size={16} /> MamiHub LUÔN Ở BÊN MẸ
             </span>
             <m.h2
               initial={enabled ? { y: 12 } : false}
@@ -45,7 +45,7 @@ export function AppDownloadSection({
               trong tay mẹ.
             </m.h2>
             <p>
-              Mang Mamihub theo cùng mẹ. Khám phá đồ cho bé, quản lý tin đăng và
+              Mang MamiHub theo cùng mẹ. Khám phá đồ cho bé, quản lý tin đăng và
               theo dõi đơn hàng ngay trên điện thoại.
             </p>
             <m.div
@@ -95,7 +95,7 @@ export function AppDownloadSection({
             >
               <div
                 className="phone-preview"
-                aria-label="Minh họa giao diện Mamihub"
+                aria-label="Minh họa giao diện MamiHub"
               >
                 <div className="phone-speaker" />
                 <div className="phone-greeting">

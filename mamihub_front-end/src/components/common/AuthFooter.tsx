@@ -8,7 +8,7 @@ export function AuthFooter() {
             <Icon name="support_agent" className="text-primary text-[18px]" />
             {"Cộng đồng mua bán đồ mẹ & bé"}
             <strong className="text-on-surface font-label-md text-label-md">
-              {"Mamihub"}
+              {"MamiHub"}
             </strong>
           </span>
           <span className="hidden md:inline text-outline-variant">{"•"}</span>
@@ -27,7 +27,7 @@ export function AuthFooter() {
             {"Hướng dẫn mua hàng"}
           </a>
           <span className="text-outline-variant">{"•"}</span>
-          <span>© {new Date().getFullYear()} Mamihub</span>
+          <span>© {new Date().getFullYear()} MamiHub</span>
         </div>
       </div>
     </footer>

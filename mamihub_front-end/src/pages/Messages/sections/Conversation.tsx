@@ -100,7 +100,7 @@ export function Conversation({
               data-demo-action="buy"
               data-demo-id={product.id}
             >
-              Chốt đơn & Tạo đơn Mamihub
+              Chốt đơn & Tạo đơn MamiHub
             </button>
           </div>
         </div>
@@ -177,7 +177,7 @@ export function Conversation({
         {[
           "Mom có freeship không?",
           "Đồ đã được vệ sinh chưa mom?",
-          "Mình muốn chốt đơn qua Mamihub",
+          "Mình muốn chốt đơn qua MamiHub",
           "Mom có tặng kèm phụ kiện không?",
         ].map((reply) => (
           <button

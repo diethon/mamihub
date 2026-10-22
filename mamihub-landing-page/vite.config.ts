@@ -79,7 +79,7 @@ function productionMetadata(
         },
         {
           tag: "meta",
-          attrs: { property: "og:image:alt", content: "Logo Mamihub" },
+          attrs: { property: "og:image:alt", content: "Logo MamiHub" },
           injectTo: "head",
         },
       ];

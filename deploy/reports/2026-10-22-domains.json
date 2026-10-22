@@ -1,0 +1,891 @@
+{
+  "release": "20261022-mamihub",
+  "date": "2026-10-22",
+  "domains": {
+    "landing": "https://mamihub.shop",
+    "marketplace": "https://app.mamihub.shop",
+    "feedbackAdmin": "https://app.mamihub.shop/admin/feedback"
+  },
+  "baselines": {
+    "motionPerformance": "25345e2",
+    "landingOptimizations": "f61631a"
+  },
+  "deploymentStrategy": "Running marketplace/backend source plus reviewed branding and feedback patch only; no unrelated local lifecycle features",
+  "images": {
+    "/mamihub-backend-1": "sha256:c979be89b188d440443e5c4657183ca900d37377c6b55fa154e9c41b1dcdeb25",
+    "/mamihub-frontend-1": "sha256:3b34440bf7e9d2ed1657fb604dda1853f9fd5e6a72a4534968f9e49f663895f3"
+  },
+  "http": [
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://app.mamihub.shop/",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://api.mamihub.shop/api",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/login?next=%2Fprofile",
+      "status": 302,
+      "expected": 302,
+      "tlsVerified": true,
+      "location": "https://app.mamihub.shop/login?next=%2Fprofile"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.mamihub.shop/",
+      "status": 301,
+      "expected": 301,
+      "tlsVerified": true,
+      "location": "https://mamihub.shop/"
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/robots.txt",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/sitemap.xml",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://app.mamihub.shop/api/admin/feedback",
+      "status": 401,
+      "expected": 401,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/api/admin/feedback",
+      "status": 401,
+      "expected": 401,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://api.mamihub.shop/api/admin/feedback",
+      "status": 401,
+      "expected": 401,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/api/feedback/latest",
+      "status": 404,
+      "expected": 404,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://api.mamihub.shop/api/docs",
+      "status": 404,
+      "expected": 404,
+      "tlsVerified": true
+    },
+    {
+      "method": "POST",
+      "url": "https://mamihub.shop/api/feedback",
+      "status": 400,
+      "expected": 400,
+      "tlsVerified": true
+    }
+  ],
+  "assets": [
+    {
+      "asset": "index.html",
+      "sha256MatchesRelease": true,
+      "cacheControl": "no-cache"
+    },
+    {
+      "asset": "assets/index-BTl6v4oz.css",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/index-BjO0L3pi.js",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/brand/3d/Tho.webp",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/fonts/219459e7c7182f77.woff2",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/fonts/f7b45774ee6faddc.woff2",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/brand/logos/LOGO MAMIHUB-04.webp",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    }
+  ],
+  "landingBrowser": {
+    "timestamp": "2026-10-22T16:27:15.258Z",
+    "browser": "153.0.8010.12",
+    "viewports": [
+      {
+        "width": 320,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 16,
+            "right": 304
+          }
+        },
+        "touchResult": {
+          "horizontal": 288,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 375,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 20,
+            "right": 355
+          }
+        },
+        "touchResult": {
+          "horizontal": 313,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 390,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 20,
+            "right": 370
+          }
+        },
+        "touchResult": {
+          "horizontal": 326,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 430,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 20,
+            "right": 410
+          }
+        },
+        "touchResult": {
+          "horizontal": 361,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 768,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 241.328125,
+            "height": 51.5
+          },
+          "overlap": false,
+          "card": {
+            "left": 32,
+            "right": 736
+          }
+        },
+        "touchResult": {
+          "horizontal": 362,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 1024,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 241.328125,
+            "height": 51.5
+          },
+          "overlap": false,
+          "card": {
+            "left": 32,
+            "right": 992
+          }
+        },
+        "touchResult": {
+          "horizontal": 490,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 1440,
+        "hero": {
+          "overflow": -15,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": false
+        },
+        "download": {
+          "overflow": -15,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 241.328125,
+            "height": 51.5
+          },
+          "overlap": false,
+          "card": {
+            "left": 112.5,
+            "right": 1312.5
+          }
+        },
+        "touchResult": null,
+        "reducedMotion": true
+      }
+    ],
+    "errors": [],
+    "requests": [],
+    "notes": [],
+    "listeners": {
+      "before": {
+        "window": {
+          "scrollend": 1,
+          "resize": 4,
+          "scroll": 2,
+          "click": 1,
+          "pointerdown": 1,
+          "wheel": 1,
+          "touchstart": 1,
+          "touchmove": 1,
+          "touchend": 1,
+          "popstate": 1,
+          "hashchange": 1
+        },
+        "document": {
+          "selectionchange": 1,
+          "click": 1,
+          "keydown": 1
+        }
+      },
+      "after": {
+        "window": {
+          "scrollend": 1,
+          "resize": 4,
+          "scroll": 2,
+          "click": 1,
+          "pointerdown": 1,
+          "touchstart": 1,
+          "touchend": 1,
+          "wheel": 1,
+          "touchmove": 1,
+          "popstate": 1,
+          "hashchange": 1
+        },
+        "document": {
+          "selectionchange": 1,
+          "click": 1,
+          "keydown": 1
+        }
+      }
+    },
+    "tabReturn": {
+      "backgroundVisibility": "visible",
+      "foreground": "visible",
+      "scrollable": true
+    },
+    "historyTop": 99.875,
+    "htmlFeedbackFallbackRejected": true,
+    "feedback": {
+      "url": "https://mamihub.shop/api/feedback",
+      "method": "POST",
+      "mocked": true,
+      "payloadKeys": [
+        "email",
+        "role",
+        "category",
+        "rating",
+        "feedback"
+      ]
+    },
+    "contrast": {
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(223, 71, 120)",
+      "ratio": 3.9547251421399405,
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "normalTextThreshold": 4.5
+    },
+    "missingAlt": 0,
+    "brokenAnchors": [],
+    "focusVisible": {
+      "tag": "BODY",
+      "outline": "none"
+    },
+    "deferredDialog": {
+      "cancellableLoading": true,
+      "escapeRestoresFocus": true,
+      "reopen": true,
+      "explicitReloadRecoversFailedModule": true
+    }
+  },
+  "motionDiagnostics": {
+    "browser": "153.0.8010.12",
+    "note": "CDP frame diagnostics include recording/tracing overhead; not a physical-device FPS guarantee.",
+    "regression": {
+      "readableBeforeReveal": true,
+      "triggerBeforeViewport": true,
+      "navyStableOnEntry": true,
+      "hoverLayoutStable": true,
+      "reducedMotion": true
+    },
+    "runs": [
+      {
+        "video": "desktop-slow.webm",
+        "durationMs": 18010,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "input": "Playwright mouse wheel",
+        "samples": 227,
+        "faded": [],
+        "navyFailures": [],
+        "maxOverflow": 0,
+        "layoutShift": 0,
+        "frameTiming": {
+          "source": "Chrome DevTools Protocol DrawFrame events during recording",
+          "frames": 432,
+          "medianMs": 35.87,
+          "p95Ms": 47.53,
+          "maxMs": 89.404,
+          "idleGapsExcluded": 0
+        },
+        "chromeMetrics": {
+          "taskSeconds": 3.3298,
+          "scriptSeconds": 0.7238,
+          "layoutSeconds": 0.0251,
+          "styleSeconds": 0.2289
+        }
+      },
+      {
+        "video": "desktop-fast.webm",
+        "durationMs": 9114,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "input": "Playwright mouse wheel",
+        "samples": 107,
+        "faded": [],
+        "navyFailures": [],
+        "maxOverflow": 0,
+        "layoutShift": 0,
+        "frameTiming": {
+          "source": "Chrome DevTools Protocol DrawFrame events during recording",
+          "frames": 165,
+          "medianMs": 38.65,
+          "p95Ms": 67.13,
+          "maxMs": 86.892,
+          "idleGapsExcluded": 2
+        },
+        "chromeMetrics": {
+          "taskSeconds": 2.4615,
+          "scriptSeconds": 1.0069,
+          "layoutSeconds": 0.0225,
+          "styleSeconds": 0.1558
+        }
+      },
+      {
+        "video": "mobile-touch.webm",
+        "durationMs": 15769,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "input": "CDP native touch gestures",
+        "samples": 196,
+        "faded": [],
+        "navyFailures": [],
+        "maxOverflow": 0,
+        "layoutShift": 0,
+        "frameTiming": {
+          "source": "Chrome DevTools Protocol DrawFrame events during recording",
+          "frames": 410,
+          "medianMs": 18.15,
+          "p95Ms": 62.17,
+          "maxMs": 229.163,
+          "idleGapsExcluded": 3
+        },
+        "chromeMetrics": {
+          "taskSeconds": 4.5866,
+          "scriptSeconds": 0.7669,
+          "layoutSeconds": 0.0512,
+          "styleSeconds": 0.3617
+        }
+      }
+    ],
+    "withoutVideo": {
+      "source": "Chrome DevTools Protocol DrawFrame events; no recording or readability polling",
+      "frames": 361,
+      "medianMs": 18.91,
+      "p95Ms": 28.19,
+      "maxMs": 66.915,
+      "idleGapsExcluded": 1
+    }
+  },
+  "marketplaceBrowser": [
+    {
+      "width": 390,
+      "errors": [],
+      "network": [
+        {
+          "url": "https://accounts.google.com/gsi/button",
+          "status": 403
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "[GSI_LOGGER]: The given origin is not allowed for the given client ID."
+      ]
+    },
+    {
+      "width": 1440,
+      "errors": [],
+      "network": [
+        {
+          "url": "https://accounts.google.com/gsi/button",
+          "status": 403
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 403 ()",
+        "[GSI_LOGGER]: The given origin is not allowed for the given client ID."
+      ]
+    }
+  ],
+  "adminBrowser": {
+    "local": {
+      "passed": 4
+    },
+    "deployedFrontendWithMockAPIAndSession": {
+      "passed": 4
+    },
+    "realAdminSessionTested": false
+  },
+  "backendTests": {
+    "feedbackAndMailLocal": 19,
+    "feedbackAndMailReleaseImage": 19,
+    "rootLocal": 1
+  },
+  "checks": {
+    "landingBuild": true,
+    "landingLint": true,
+    "motionRegression": true,
+    "motionQA": true,
+    "productionBrowser": true,
+    "buildConfig": true,
+    "marketplaceTypecheck": true,
+    "marketplaceBuild": true,
+    "marketplaceFullLint": true,
+    "backendBuild": true,
+    "backendLint": true,
+    "backendExistingLintWarnings": 8,
+    "caddyValidate": true,
+    "containersHealthy": true
+  },
+  "database": {
+    "backupBytes": 424839,
+    "backupSHA256": "7a2b19bec25cf5900f90228f8c593124d48db9a32ffff0577bbb2efca6daa365",
+    "archiveListingVerified": true,
+    "affectedTableRestoredInIsolatedPostgreSQL17": true,
+    "fullSupabaseRestoreRehearsed": false,
+    "freshAndAdoptionMigrationPassed": true,
+    "schemaDriftRejected": true,
+    "existingSubmissionsPreserved": true,
+    "rlsEnabled": true,
+    "publicPolicies": 0,
+    "anonReadHidden": true,
+    "authenticatedReadHidden": true,
+    "backendInsertReadRolledBack": true,
+    "liveQAInboxEntriesCreated": 0
+  },
+  "historicalMigrationDifferences": [
+    {
+      "migration": "202610080002_admin_completion",
+      "databaseChecksum": "35e20deb89257b89101a2a7b444ab8c7c75f188ae196a9ff11fe2b764276a1ec",
+      "sourceLFChecksum": "28ad6a42f8c630e486c31b273be0b70ac8f3a94e100776ae48077e93d85c15c1",
+      "predatesRelease": true,
+      "historyModified": false
+    }
+  ],
+  "remaining": [
+    "Google OAuth app origin is not authorized: Google GSI HTTP 403 confirmed. OAuth client owner must add https://app.mamihub.shop to Authorized JavaScript origins.",
+    "Published APK URL has not been supplied; download unavailable state retained.",
+    "Real-device/iOS Safari, actual-account admin/password and Google sign-in flows not verified.",
+    "Historical admin_completion migration checksum mismatch predates release, preserved and documented.",
+    "Existing CTA contrast finding/palette retained as requested."
+  ],
+  "performanceLimit": "Production recordings/headless trace diagnostics are not a controlled before/after benchmark or proof of 60 FPS. Controlled baseline comparison remains in landing reports/performance-2026-10-22.json.",
+  "rollback": "ssh mamihub /home/mamihubadmin/mamihub-backups/20261022-mamihub/rollback.sh",
+  "artifacts": [
+    {
+      "path": ".tmp/deployment-20261022/asset-verification.json",
+      "bytes": 1029,
+      "sha256": "e5e1105a861e2e615523d41c37c6cdbbc629126bf8a34715ecde0555752fc601"
+    },
+    {
+      "path": ".tmp/deployment-20261022/http-qa.json",
+      "bytes": 2056,
+      "sha256": "bf362fd44a24ea6074a09ee1c4168889af393a95ad80e08acd35affcb88d2c24"
+    },
+    {
+      "path": ".tmp/deployment-20261022/manifest.json",
+      "bytes": 13832,
+      "sha256": "34d44957ae120ad62f945a991b8ae0f765539b4f7dff49088bf608be473f4fbb"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-1440-about.png",
+      "bytes": 255494,
+      "sha256": "ed0bcd11813d1e1b51344fcdf88eaf25a5100003d892620836e5c91bc3e78604"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-1440-home.png",
+      "bytes": 3031807,
+      "sha256": "8f7a2b4a6580aa69f8df421799d051aad131a788e62c4275cf9f11c72ba4b1d8"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-1440-login.png",
+      "bytes": 303562,
+      "sha256": "c8d25d36e1ef4bd5d8299273071b4968d0f33a2df2be3175629323c0397a6cab"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-1440-products.png",
+      "bytes": 605442,
+      "sha256": "e26ae001935cbf4a921f8f985d92d573f5fab0872569225151b7ed46c06713a9"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-390-about.png",
+      "bytes": 254333,
+      "sha256": "6e4cff9007ca4f936c8e06922779ae8c53c4c5ede94a2de5979c7f5320827a91"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-390-home.png",
+      "bytes": 2021414,
+      "sha256": "576048096a777eab04182ace625344526ee5d2125cd6d0ae2f9b3b5af3dc80cf"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-390-login.png",
+      "bytes": 49508,
+      "sha256": "ec4d8c3748b274f3943aa0fc050b2c4653c8ea01acba9aed244446f0b9cdf200"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-390-products.png",
+      "bytes": 898740,
+      "sha256": "2568b679651d2725d930290bfc4dcb08152a38f53fed66723724c7eea03d6429"
+    },
+    {
+      "path": ".tmp/deployment-20261022/marketplace-browser.json",
+      "bytes": 705,
+      "sha256": "edf70240a2f8921d6344070269fdf34417fcfca0cd747713484dab0b0e2c8bf7"
+    },
+    {
+      "path": ".tmp/deployment-20261022/admin/admin-feedback-desktop.png",
+      "bytes": 68121,
+      "sha256": "adb67c035b42660ccf0d1546c79cc2a06daa6599067fab11ca4a91c20b3e8e1e"
+    },
+    {
+      "path": ".tmp/deployment-20261022/admin/admin-feedback-mobile.png",
+      "bytes": 27136,
+      "sha256": "88a0bfffb49ec629b9f0ceaff2b6231a23d213ff735026f1351d83521eb21c4c"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/download-1024.png",
+      "bytes": 135872,
+      "sha256": "68476192092565d12a2f4e4d512f0da90b8b16994b4932fbc1dfc9d994b534c7"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/download-1440.png",
+      "bytes": 146024,
+      "sha256": "dde12aeb8abced30b22c77ea5498d60fd37446b2c91bf40b93dc911384104e78"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/download-320.png",
+      "bytes": 94577,
+      "sha256": "310a46d35e4fe5ed3517ca947f0b745fc23856ad65eaebdddfbad627a9361a0d"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/download-375.png",
+      "bytes": 105614,
+      "sha256": "b3b1020ae502a71d3b3a6f953cf7cccff6413b68a90638f500e1fceb8fcbc300"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/download-390.png",
+      "bytes": 106653,
+      "sha256": "9a775781430d18aaea929aa260689708fa6024b817bf6ddbad813ca4c5bc099b"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/download-430.png",
+      "bytes": 109869,
+      "sha256": "21a59130d34d8d932ec1f01dadac5cd088af1c84ca4fa70aa9336b77cca01e53"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/download-768.png",
+      "bytes": 131024,
+      "sha256": "8043c48068d3f4c16e94a7504c0ecf1bbf44a287ee3208561d9bd84fbb55aa5c"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/extra-checks.json",
+      "bytes": 113,
+      "sha256": "3a7f38ba0007567ab574712f580067ad8816eee8fbfc262907ca97009ee1b5a8"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/hero-1024.png",
+      "bytes": 263326,
+      "sha256": "10e655e9537e965f9ab29969d912ea0b6b79d67258a8e50d7e9370eab1bb03f6"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/hero-1440.png",
+      "bytes": 336495,
+      "sha256": "79230afc6d1bd92626e0e2fd3a93db5c696f530144be22a65a98ccbcd55bbd51"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/hero-320.png",
+      "bytes": 166968,
+      "sha256": "9f2b1251a52dcb2a62fafe273bcf04ac620cb9013f108242e75dff36a53ed5eb"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/hero-375.png",
+      "bytes": 189156,
+      "sha256": "553328382032928f112832e8dc8f658a4ce122e1bb7f75bfaa796ba2d2d58aca"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/hero-390.png",
+      "bytes": 191136,
+      "sha256": "15b3f23e24e66c043e59266636827943a472bd98008ad610cfb76de4f73c6b36"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/hero-430.png",
+      "bytes": 196858,
+      "sha256": "35371db348517513ece68f84f4fbc697464e36487b10479a080938dd63e6ebbe"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/hero-768.png",
+      "bytes": 234592,
+      "sha256": "557b9d2c72745959737c15c24a76ba8e5ffd667b5cd38e1736e67b69b1fd43d1"
+    },
+    {
+      "path": ".tmp/deployment-20261022/landing/report.json",
+      "bytes": 6080,
+      "sha256": "01314fde80d6b84b8e4d43ce6689a6225bda9b0f52c76501520580bcec57767c"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/apk-first-entry.png",
+      "bytes": 114700,
+      "sha256": "5bf66816b3b44aed3f2afcb5c528e8c102b4b756befa16e2ddc6dd0680649ce3"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/apk-settled.png",
+      "bytes": 162065,
+      "sha256": "7028a92efeae558a0142e5e22adb9883b5c233891c90e30ca98082af9521ab4c"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-fast-2s.png",
+      "bytes": 496467,
+      "sha256": "5fddb8fcd040787c9d79a72e185474581b73859169b8a85544a19bdd0bcc4ac3"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-fast-3s.png",
+      "bytes": 235542,
+      "sha256": "1fd411f56967f3a1573b5839e7e641f62195e7897cd579b424f16d6a69f53a53"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-fast-5s.png",
+      "bytes": 351420,
+      "sha256": "5546d8043d8fc09cd57ca27b36a860d34212a3b62e96fd81928b86337efdc032"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-fast-trace.json",
+      "bytes": 4142118,
+      "sha256": "d2a5f6ccf0319d44a9adf109e13af8e2a7b1c8cd1c732f1bc9542d488c30c1fd"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-fast.webm",
+      "bytes": 2198826,
+      "sha256": "22b8b422c3223332f749bec3caeeb98f72d397c0911cfddfdc15393474fdbf73"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-no-video-trace.json",
+      "bytes": 7296702,
+      "sha256": "c4571aa218cb40c1aacac2ba7dd9aa5528e31a0ce4f3b7354a3a242db4e47784"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-slow-14s.png",
+      "bytes": 502411,
+      "sha256": "8e0c5c47a73d83fceb8d3b988d5f124da25c03eaea272615b31983755174f003"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-slow-4s.png",
+      "bytes": 398341,
+      "sha256": "b00af3ea2a79a9f4e44b73571a23a1c68d97bde82f045a552169885b1bc2267d"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-slow-9s.png",
+      "bytes": 295669,
+      "sha256": "e01e1767519de2910ae64c0cca11733336b1e56327f17b3863ecb16959188a38"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-slow-trace.json",
+      "bytes": 9163657,
+      "sha256": "35a0c6d5242cc1832d1cfd505e3bc485b7a8a43111cb00c8b3430a898febd8b0"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/desktop-slow.webm",
+      "bytes": 3234118,
+      "sha256": "8cb4859c29e328568769d993f2ed90bf887fed449f23a4adc4ecc030c97c9e14"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/mobile-touch-7s.png",
+      "bytes": 220108,
+      "sha256": "4caa644cd7af01da4ec0f9d2b9de074158d856a7723dabd49a2af6af1ae346c6"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/mobile-touch-trace.json",
+      "bytes": 7810085,
+      "sha256": "184525f247107c42eeb70c234bb24bd9ce4ed353f31a903a9b37186bb933fe68"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/mobile-touch.webm",
+      "bytes": 1910135,
+      "sha256": "38cc7e8da9dda4ced06b021678e64693844f727b5a6ddb64b7077c2c795e2b44"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/production-fast-frame.png",
+      "bytes": 379715,
+      "sha256": "4521c7661dea6276a794058210c9d26b7cc5bb732dcd51a0bf387487a0583799"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/production-hero-frame.png",
+      "bytes": 614332,
+      "sha256": "fd604efb2a681df632ff4c3d1bb54affb4ddff59e79537df175ddcafa1c47362"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/production-mobile-frame.png",
+      "bytes": 155970,
+      "sha256": "de51ba62b20da761a53d370b68c2c18a564554283af09f5ba12e45624d856b62"
+    },
+    {
+      "path": ".tmp/deployment-20261022/motion/report.json",
+      "bytes": 2692,
+      "sha256": "3de78f4aa8f16e7910c7806ce0e344cab1918e71813745739437da664fb8092e"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { AdminReports, AdminCategories, AdminOrders, AdminOrderDetail, AdminSett
 import { AdminEmptyState } from './components/AdminUi';
 import { AdminAuditLogs } from './AdminAuditLogs';
 import { AdminReportDetail } from './AdminReportDetail';
+import { AdminFeedback } from './AdminFeedback';
 
 export function AdminPage() {
   return <Routes><Route element={<AdminLayout />}>
@@ -24,6 +25,7 @@ export function AdminPage() {
     <Route path="categories" element={<AdminCategories />} />
     <Route path="settings" element={<AdminSettings />} />
     <Route path="audit-logs" element={<AdminAuditLogs />} />
+    <Route path="feedback" element={<AdminFeedback />} />
     <Route path="*" element={<AdminEmptyState title="Không tìm thấy trang quản trị" description="Chọn một mục trên thanh điều hướng để tiếp tục." />} />
   </Route></Routes>;
 }

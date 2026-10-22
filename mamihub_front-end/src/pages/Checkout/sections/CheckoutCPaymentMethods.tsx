@@ -66,7 +66,7 @@ export function CheckoutCPaymentMethods({
               <strong>Chỉ thanh toán khi nhận hàng:</strong> Thanh toán tiền mặt trực tiếp cho nhân viên giao hàng sau khi đồng kiểm ưng ý.
             </li>
             <li>
-              <strong>Không chuyển khoản trước:</strong> Mamihub KHÔNG yêu cầu chuyển tiền cọc hoặc chuyển khoản thanh toán trước cho người bán.
+              <strong>Không chuyển khoản trước:</strong> MamiHub KHÔNG yêu cầu chuyển tiền cọc hoặc chuyển khoản thanh toán trước cho người bán.
             </li>
             <li>
               <strong>Cảnh giác giả mạo:</strong> Tuyệt đối không bấm vào các đường link lạ tự xưng là cổng thanh toán hoặc yêu cầu quét mã ngoài ứng dụng.
@@ -88,7 +88,7 @@ export function CheckoutCPaymentMethods({
             <div className="flex-1 stitch-space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-label-md text-label-md text-on-surface font-semibold text-secondary">
-                  Ví Mamihub Escrow / Chuyển khoản QR Napas 247
+                  Ví MamiHub Escrow / Chuyển khoản QR Napas 247
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-xs">
                   Sắp ra mắt

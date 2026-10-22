@@ -263,7 +263,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     );
     await page.getByLabel("Email của bạn:").fill("motion-test@example.com");
     await page.locator("textarea").fill("Kiem tra phan hoi khi API bao loi.");
-    await page.getByRole("button", { name: "Gửi Góp Ý Đến Mamihub" }).click();
+    await page.getByRole("button", { name: "Gửi Góp Ý Đến MamiHub" }).click();
     await expect(page.getByRole("alert")).toContainText(
       "Không thể gửi phản hồi lúc này",
     );

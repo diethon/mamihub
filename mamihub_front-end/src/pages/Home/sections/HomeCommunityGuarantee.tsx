@@ -13,7 +13,7 @@ export function HomeCommunityGuarantee() {
             <span>{"Mua bán an tâm hơn"}</span>
           </div>
           <h2 id="community-safety-heading" className="mt-3 text-headline-lg text-on-surface font-bold font-display">
-            {"An tâm hơn khi mua bán trên Mamihub"}
+            {"An tâm hơn khi mua bán trên MamiHub"}
           </h2>
           <p className="mt-2 text-sm leading-6 text-secondary">
             {
@@ -50,7 +50,7 @@ export function HomeCommunityGuarantee() {
               </h3>
               <p className="text-sm leading-6 text-secondary">
                 {
-                  "Mamihub xem xét tin đăng trước khi hiển thị công khai trên cộng đồng."
+                  "MamiHub xem xét tin đăng trước khi hiển thị công khai trên cộng đồng."
                 }
               </p>
             </div>
@@ -65,7 +65,7 @@ export function HomeCommunityGuarantee() {
               </h3>
               <p className="text-sm leading-6 text-secondary">
                 {
-                  "Phát hiện nội dung bất thường? Gửi báo cáo để Mamihub kiểm tra và xử lý."
+                  "Phát hiện nội dung bất thường? Gửi báo cáo để MamiHub kiểm tra và xử lý."
                 }
               </p>
             </div>

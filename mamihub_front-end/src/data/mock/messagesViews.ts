@@ -117,7 +117,7 @@ export const mockConversationData: ConversationData = {
 
   shippingQuickReply: " Hỗ trợ freeship Hà Đông mom nhé ",
   sanitizationQuickReply: " Xe đã tiệt trùng UV sẵn sàng giao ",
-  checkoutQuickReply: " Mom cứ đặt đơn Mamihub là shipper lấy ngay ",
+  checkoutQuickReply: " Mom cứ đặt đơn MamiHub là shipper lấy ngay ",
   giftQuickReply: " Tặng kèm màn che chống bụi cho bé ",
   draftMessage:
     "Dạ được mom nha, mình hỗ trợ freeship Hà Đông và gửi tặng thêm màn chống muỗi cho bé Bắp nhé!",

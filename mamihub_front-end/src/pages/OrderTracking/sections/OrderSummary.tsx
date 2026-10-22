@@ -87,7 +87,7 @@ export function OrderSummary({ data }: { data: OrderSummaryData }) {
               {"Đồng kiểm an tâm 4 bước"}
             </h3>
             <p className="font-label-sm text-label-sm text-secondary">
-              {"Chỉ có tại Mamihub Marketplace"}
+              {"Chỉ có tại MamiHub Marketplace"}
             </p>
           </div>
         </div>

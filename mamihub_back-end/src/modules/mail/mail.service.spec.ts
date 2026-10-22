@@ -7,7 +7,7 @@ import * as templates from './mail.templates.js';
 const transport = vi.hoisted(() => ({ sendMail: vi.fn().mockResolvedValue({ messageId: 'mock' }) }));
 vi.mock('nodemailer', () => ({ default: { createTransport: vi.fn(() => transport) } }));
 const baseSettings = { MAIL_HOST: 'smtp.example.test', MAIL_PORT: 587, MAIL_SECURE: false, MAIL_USER: 'mock-user', MAIL_PASSWORD: 'mock-password',
-  MAIL_FROM_NAME: 'Mamihub', MAIL_FROM_EMAIL: 'no-reply@example.test', EMAIL_VERIFICATION_EXPIRES_IN: '15m', PASSWORD_RESET_EXPIRES_IN: '1h', FRONTEND_URL: 'https://mamihub.example' };
+  MAIL_FROM_NAME: 'MamiHub', MAIL_FROM_EMAIL: 'no-reply@example.test', EMAIL_VERIFICATION_EXPIRES_IN: '15m', PASSWORD_RESET_EXPIRES_IN: '1h', FRONTEND_URL: 'https://mamihub.example' };
 const settings = new ConfigService(baseSettings);
 const order = { name: 'Mẹ Mai', orderId: 'order-123', createdAt: new Date('2026-10-08T08:00:00Z'), paymentMethod: 'COD',
   items: [{ productName: 'Xe đẩy', quantity: 2, unitPrice: 100000 }], subtotal: 200000, shipping: 30000, discountAmount: 20000, total: 210000, url: 'https://mamihub.example/orders/order-123' };
@@ -22,7 +22,7 @@ describe('branded mail and mocked SMTP', () => {
     await new MailService(config).sendVerification('buyer@example.test', '123456');
     expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({ host: 'smtp.gmail.com', port: 587, secure: false, requireTLS: true,
       auth: { user: gmail, pass: 'mock-password' } }));
-    expect(transport.sendMail).toHaveBeenCalledWith(expect.objectContaining({ from: { name: 'Mamihub', address: gmail }, replyTo: gmail, to: 'buyer@example.test' }));
+    expect(transport.sendMail).toHaveBeenCalledWith(expect.objectContaining({ from: { name: 'MamiHub', address: gmail }, replyTo: gmail, to: 'buyer@example.test' }));
   });
   it('supports a different authorized provider identity/reply inbox without changing OTP/reset/order recipients', async () => {
     const mail = new MailService(new ConfigService({ ...baseSettings, MAIL_HOST: 'provider.example.test', MAIL_PORT: 465, MAIL_SECURE: true,
@@ -34,7 +34,7 @@ describe('branded mail and mocked SMTP', () => {
     expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({ secure: true, requireTLS: false, port: 465, auth: { user: 'smtp-auth-user', pass: 'mock-password' } }));
     expect(transport.sendMail.mock.calls.map(([message]) => message.to)).toEqual(['otp-buyer@example.test', 'reset-buyer@example.test', 'buyer@example.test', 'seller@example.test']);
     for (const [message] of transport.sendMail.mock.calls) {
-      expect(message).toMatchObject({ from: { name: 'Mamihub', address: 'noreply@example.test' }, replyTo: 'support@example.test' });
+      expect(message).toMatchObject({ from: { name: 'MamiHub', address: 'noreply@example.test' }, replyTo: 'support@example.test' });
       expect(message).not.toHaveProperty('cc'); expect(message).not.toHaveProperty('bcc');
     }
     expect(transport.sendMail.mock.calls[0][0].text).toContain('123456');
@@ -44,7 +44,7 @@ describe('branded mail and mocked SMTP', () => {
     const mail = new MailService(new ConfigService({ ...baseSettings, SUPPORT_EMAIL: 'support@example.test', MAIL_REPLY_TO: replyTo }));
     await mail.sendOrderConfirmation('buyer@example.test', order);
     const message = transport.sendMail.mock.calls[0][0];
-    expect(message).toMatchObject({ from: { name: 'Mamihub', address: 'no-reply@example.test' }, to: 'buyer@example.test' });
+    expect(message).toMatchObject({ from: { name: 'MamiHub', address: 'no-reply@example.test' }, to: 'buyer@example.test' });
     expect(message).not.toHaveProperty('replyTo');
     expect(JSON.stringify(message)).not.toContain('support@example.test');
   });
@@ -54,7 +54,7 @@ describe('branded mail and mocked SMTP', () => {
     const mail = new MailService(new ConfigService({ ...baseSettings, MAIL_REPLY_TO: 'configured@example.test' }));
     await mail.sendVerification('buyer@example.test', '123456');
     const message = transport.sendMail.mock.calls[0][0];
-    expect(message).toMatchObject({ from: { name: 'Mamihub', address: 'no-reply@example.test' }, replyTo: 'configured@example.test', to: 'buyer@example.test' });
+    expect(message).toMatchObject({ from: { name: 'MamiHub', address: 'no-reply@example.test' }, replyTo: 'configured@example.test', to: 'buyer@example.test' });
     expect(message).not.toHaveProperty('bcc'); expect(JSON.stringify(message)).not.toContain('attacker@example.test');
   });
   it('sends a prominent OTP and equivalent text fallback without changing expiration', async () => {
@@ -75,8 +75,8 @@ describe('branded mail and mocked SMTP', () => {
     const mail = new MailService(settings);
     await mail.sendOrderConfirmation('buyer@example.test', order);
     await mail.sendSellerOrderNotification('seller@example.test', { ...order, name: 'Mẹ Lan', url: 'https://mamihub.example/profile?tab=orders' });
-    expect(transport.sendMail.mock.calls[0][0]).toMatchObject({ to: 'buyer@example.test', subject: 'Mamihub — Xác nhận đặt hàng', html: expect.stringContaining('210.000đ') });
-    expect(transport.sendMail.mock.calls[1][0]).toMatchObject({ to: 'seller@example.test', subject: 'Mamihub — Bạn có đơn hàng mới', html: expect.stringContaining('Giá trị nhóm hàng') });
+    expect(transport.sendMail.mock.calls[0][0]).toMatchObject({ to: 'buyer@example.test', subject: 'MamiHub — Xác nhận đặt hàng', html: expect.stringContaining('210.000đ') });
+    expect(transport.sendMail.mock.calls[1][0]).toMatchObject({ to: 'seller@example.test', subject: 'MamiHub — Bạn có đơn hàng mới', html: expect.stringContaining('Giá trị nhóm hàng') });
     expect(transport.sendMail.mock.calls[0][0].html).toContain('không phải xác nhận đã thanh toán');
   });
   it('escapes user/product content and links instead of rendering arbitrary HTML', () => {

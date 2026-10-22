@@ -149,7 +149,7 @@ export const SellerQuoteForm: React.FC<SellerQuoteFormProps> = ({
         request.id,
         'seller',
         {
-          name: 'Người bán Mamihub (Synthetic)',
+          name: 'Người bán MamiHub (Synthetic)',
           phone: '0987654321',
           requiresDeliveryAddress,
         }

@@ -39,7 +39,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     "Giao diện & Animation 3D",
     "Đề xuất tính năng mới",
     "Báo lỗi / Góp ý",
-    "Lời chúc gửi Mamihub",
+    "Lời chúc gửi MamiHub",
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -113,7 +113,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   };
 
   return (
-    <Modal open={isOpen} onClose={handleClose} title="Góp ý cho Mamihub">
+    <Modal open={isOpen} onClose={handleClose} title="Góp ý cho MamiHub">
       {/* Close button */}
       <button
         onClick={handleClose}
@@ -140,7 +140,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           </h3>
 
           <p className="text-sm text-gray-600 font-ui leading-relaxed max-w-sm mx-auto">
-            Mỗi chia sẻ của bạn là món quà vô giá giúp đội ngũ Mamihub hoàn
+            Mỗi chia sẻ của bạn là món quà vô giá giúp đội ngũ MamiHub hoàn
             thiện nền tảng mẹ & bé ngày một chu đáo, an toàn và đong đầy yêu
             thương hơn.
           </p>
@@ -186,7 +186,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             {/* Rating Stars */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Mức độ hài lòng của bạn với Mamihub:
+                Mức độ hài lòng của bạn với MamiHub:
               </label>
               <div className="flex items-center gap-1.5">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -319,7 +319,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 id="feedback-content"
                 required
                 rows={4}
-                placeholder="Hãy chia sẻ cảm nhận, ý tưởng hoặc điều bạn mong muốn Mamihub cải thiện..."
+                placeholder="Hãy chia sẻ cảm nhận, ý tưởng hoặc điều bạn mong muốn MamiHub cải thiện..."
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-[#E95483] focus:ring-2 focus:ring-[#E95483]/20 transition-all resize-none"
@@ -345,7 +345,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 ) : (
                   <>
                     <Send className="w-4 h-4" />
-                    <span>Gửi Góp Ý Đến Mamihub</span>
+                    <span>Gửi Góp Ý Đến MamiHub</span>
                   </>
                 )}
               </button>

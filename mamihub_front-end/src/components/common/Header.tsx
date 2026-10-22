@@ -15,7 +15,7 @@ export function Header({ user }: { user: User | undefined }) {
   return <header className="mamihub-header fixed inset-x-0 top-0 z-50 border-b border-border bg-white shadow-sm">
     <div className="mx-auto max-w-[1320px] px-4 md:px-6">
       <div className="mamihub-topbar grid items-center gap-3 py-3 md:gap-5">
-      <Link to="/" className="inline-flex items-center" aria-label="Mamihub — Trang chủ"><BrandLogo className="h-auto w-[132px] md:w-[168px]" /></Link>
+      <Link to="/" className="inline-flex items-center" aria-label="MamiHub — Trang chủ"><BrandLogo className="h-auto w-[132px] md:w-[168px]" /></Link>
         <SearchBar />
         <div className="mamihub-actions flex items-center justify-end gap-1 lg:gap-2">
           <Link to="/favorites" aria-label="Yêu thích" title="Yêu thích" className="hidden rounded-xl p-2.5 text-secondary hover:bg-accent md:inline-flex"><Heart size={22} /></Link>

@@ -15,7 +15,7 @@ export function LoginSection() {
   return (
     <AuthCard
       title="Chào mừng trở lại"
-      description="Đăng nhập để tiếp tục cùng Mamihub."
+      description="Đăng nhập để tiếp tục cùng MamiHub."
       mode="login"
     >
       <GoogleButton />

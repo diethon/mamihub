@@ -308,7 +308,7 @@ export function ProfileCommunity({ data }: { data: ProfileCommunityData }) {
         <div className="flex items-center gap-2 mb-1">
           <Icon name="eco" className="text-primary text-[22px]" />
           <span className="font-label-md text-label-md font-bold text-on-surface">
-            {"Mamihub Green Loop"}
+            {"MamiHub Green Loop"}
           </span>
         </div>
         <p className="font-body-sm text-body-sm text-on-surface-variant">

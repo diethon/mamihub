@@ -174,7 +174,7 @@ export function ProductDetailLeftColumn({
                   style={{ fontVariationSettings: "'FILL' 1" }}
                 />
                 <h3 className="font-headline-md text-headline-md text-on-surface font-bold">
-                  {"Kiểm định an toàn Mamihub Check"}
+                  {"Kiểm định an toàn MamiHub Check"}
                 </h3>
               </div>
               <span className="font-label-sm text-label-sm px-2.5 py-1 bg-secondary-container text-on-secondary-container rounded-full font-semibold">

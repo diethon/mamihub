@@ -19,7 +19,7 @@ export class PricingBaselineService {
     const recommendedPrice = round(Math.min(amount, cap));
     const externalCount = market.summary?.external.statistics.similarListingCount ?? 0;
     const internalCount = market.summary?.internal.statistics.similarListingCount ?? market.statistics.similarListingCount;
-    const marketReason = externalCount ? (internalCount ? 'Tham khảo tin Mamihub và dữ liệu thị trường bên ngoài; dữ liệu Mamihub được ưu tiên.' : 'Tham khảo dữ liệu thị trường bên ngoài; chưa có tin Mamihub tương tự.') : 'Tham khảo giá chào bán của các tin tương tự trên Mamihub, không phải giá giao dịch đã hoàn tất.';
+    const marketReason = externalCount ? (internalCount ? 'Tham khảo tin MamiHub và dữ liệu thị trường bên ngoài; dữ liệu MamiHub được ưu tiên.' : 'Tham khảo dữ liệu thị trường bên ngoài; chưa có tin MamiHub tương tự.') : 'Tham khảo giá chào bán của các tin tương tự trên MamiHub, không phải giá giao dịch đã hoàn tất.';
     const reasons = [median ? marketReason : 'Ước tính từ giá mua mới và tình trạng bạn cung cấp; chưa có tin tương tự.'];
     if (input.usageDuration) reasons.push('Mức tham khảo có điều chỉnh theo thời gian sử dụng.');
     if (input.hasDefects) reasons.push('Khuyết điểm được khai báo làm giảm giá tham khảo.');

@@ -10,7 +10,7 @@ export const escrowPillars: TrustCardData[] = [
     step: "Trụ cột 01",
     title: "Ký quỹ Tạm giữ Tiền",
     description:
-      " Khoản thanh toán được giữ an toàn tại tài khoản bảo chứng Mamihub 256-bit. Người bán chưa nhận tiền cho đến khi Mẹ nhận hàng & nhấn xác nhận ưng ý. ",
+      " Khoản thanh toán được giữ an toàn tại tài khoản bảo chứng MamiHub 256-bit. Người bán chưa nhận tiền cho đến khi Mẹ nhận hàng & nhấn xác nhận ưng ý. ",
   },
   {
     id: "escrowPillars-2",
@@ -26,7 +26,7 @@ export const escrowPillars: TrustCardData[] = [
     step: "Trụ cột 03",
     title: "Đổi trả 48 Giờ 1 Chạm",
     description:
-      " Nếu sản phẩm sai khác mô tả hay bé không chịu hợp tác, Mẹ chỉ cần bấm yêu cầu hoàn hàng. Shipper Mamihub tới lấy tận cửa, hoàn tiền 100% trong 2 giờ. ",
+      " Nếu sản phẩm sai khác mô tả hay bé không chịu hợp tác, Mẹ chỉ cần bấm yêu cầu hoàn hàng. Shipper MamiHub tới lấy tận cửa, hoàn tiền 100% trong 2 giờ. ",
   },
 ];
 export const inspectionCriteria: InspectionCriterionData[] = [
@@ -35,7 +35,7 @@ export const inspectionCriteria: InspectionCriterionData[] = [
     className:
       "px-2 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm",
     icon: "lock",
-    title: " 1. Tem niêm phong Mamihub Shield ",
+    title: " 1. Tem niêm phong MamiHub Shield ",
     badge: "Bảo vệ hàng giả",
     description:
       " Mẹ đã quan sát tem niêm phong bạc còn nguyên vẹn mép dán, không có dấu hiệu bóc tách trước khi mở lớp bọc màng khí tiệt trùng. ",
@@ -68,6 +68,6 @@ export const inspectionCriteria: InspectionCriterionData[] = [
     title: " 4. Vệ sinh & Khử trùng UV ",
     badge: "Tiệt trùng chuẩn y tế",
     description:
-      " Khoang nằm thơm sạch không mùi lạ, kèm thẻ cam kết đã chiếu đèn UV-C 15 phút tại trạm trung chuyển Mamihub Hub trước khi chuyển đi. ",
+      " Khoang nằm thơm sạch không mùi lạ, kèm thẻ cam kết đã chiếu đèn UV-C 15 phút tại trạm trung chuyển MamiHub Hub trước khi chuyển đi. ",
   },
 ];

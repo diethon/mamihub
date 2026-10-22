@@ -40,7 +40,7 @@ export function OtpVerificationSection() {
     finally { setPending(false); }
   }
   if (!recovery && user?.emailVerified) return <Navigate replace to={authDestination(params.get('returnTo'), user.role)} />;
-  return <AuthCard title={recovery ? 'Đặt mật khẩu mới' : 'Xác minh email'} description={recovery ? 'Nhập mật khẩu mới cho tài khoản Mamihub.' : 'Email của bạn chưa được xác minh. Nhập mã 6 số đã gửi khi đăng ký hoặc yêu cầu gửi lại mã.'} mode={recovery ? 'recovery' : undefined}>
+  return <AuthCard title={recovery ? 'Đặt mật khẩu mới' : 'Xác minh email'} description={recovery ? 'Nhập mật khẩu mới cho tài khoản MamiHub.' : 'Email của bạn chưa được xác minh. Nhập mã 6 số đã gửi khi đăng ký hoặc yêu cầu gửi lại mã.'} mode={recovery ? 'recovery' : undefined}>
     {recovery && !token && <p role="alert" className="mb-4 text-danger text-sm">Liên kết thiếu mã đặt lại mật khẩu. <Link to="/forgot-password" className="underline">Yêu cầu liên kết mới</Link>.</p>}
     {errorMessage && <p role="alert" className="mb-4 text-danger text-sm">{errorMessage}{recovery && <> <Link to="/forgot-password" className="underline">Yêu cầu liên kết mới</Link>.</>}</p>}
     <form className="space-y-5" onSubmit={event => { event.preventDefault(); void submit(event.currentTarget); }}>

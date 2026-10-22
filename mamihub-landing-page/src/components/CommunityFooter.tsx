@@ -80,7 +80,7 @@ export function CommunityFooter({ onOpenFeedbackModal }: CommunityFooterProps) {
       <section id="faq" className="section-space faq-section">
         <div className="landing-container faq-grid">
           <Reveal>
-            <span className="eyebrow">MẸ HỎI, MAMIHUB ĐÁP</span>
+            <span className="eyebrow">MẸ HỎI, MamiHub ĐÁP</span>
             <h2>
               <RevealLine>Một chút giải đáp,</RevealLine>
               <RevealLine delay={0.1}>
@@ -117,7 +117,7 @@ export function CommunityFooter({ onOpenFeedbackModal }: CommunityFooterProps) {
               </h2>
             </div>
             <a className="button-primary" href={marketplaceUrl}>
-              Vào chợ Mamihub <ArrowRight size={18} />
+              Vào chợ MamiHub <ArrowRight size={18} />
             </a>
           </Reveal>
           <Reveal className="footer-bottom" delay={0.1}>
@@ -126,11 +126,11 @@ export function CommunityFooter({ onOpenFeedbackModal }: CommunityFooterProps) {
               <span>Mua bán tử tế. Tiếp nối yêu thương.</span>
             </a>
             <nav aria-label="Liên kết cuối trang">
-              <a href="#story">Về Mamihub</a>
-              <a href={marketplaceUrl}>Vào chợ Mamihub</a>
+              <a href="#story">Về MamiHub</a>
+              <a href={marketplaceUrl}>Vào chợ MamiHub</a>
               <button onClick={onOpenFeedbackModal}>Gửi góp ý</button>
             </nav>
-            <small>© {new Date().getFullYear()} Mamihub</small>
+            <small>© {new Date().getFullYear()} MamiHub</small>
           </Reveal>
         </div>
       </footer>

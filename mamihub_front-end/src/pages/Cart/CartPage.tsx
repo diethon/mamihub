@@ -100,7 +100,7 @@ export function CartPage() {
               />
               <div className="flex flex-col">
                 <span className="font-label-sm text-label-sm text-primary font-bold">
-                  {"Đơn hàng qua Mamihub"}
+                  {"Đơn hàng qua MamiHub"}
                 </span>
                 <span className="font-body-sm text-body-sm text-secondary">
                   {"Giá và tồn kho được kiểm tra khi đặt đơn"}
@@ -118,7 +118,7 @@ export function CartPage() {
             <CartRightColumn data={rightColumn} />
           </div> : <EmptyState icon={ShoppingBag} title="Giỏ hàng của mẹ đang trống" description="Khám phá những món đồ phù hợp cho mẹ và bé."><Button asChild className="rounded-xl"><Link to="/products">Khám phá sản phẩm</Link></Button></EmptyState>}
           <CartCrossSellRecommendationSection
-            data={{ ...mockCartCrossSellRecommendationSectionData, nearbyAreaDescription: 'Những món đồ đang bán trên Mamihub' }}
+            data={{ ...mockCartCrossSellRecommendationSectionData, nearbyAreaDescription: 'Những món đồ đang bán trên MamiHub' }}
             cartRecommendations={cartRecommendations}
           />
         </div>

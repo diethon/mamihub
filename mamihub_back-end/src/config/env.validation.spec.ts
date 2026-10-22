@@ -11,7 +11,7 @@ export function testEnvironment(): Record<string, string> {
     MAIL_HOST: 'localhost',
     MAIL_USER: 'test@example.com',
     MAIL_PASSWORD: 'test-only',
-    MAIL_FROM_NAME: 'Mamihub',
+    MAIL_FROM_NAME: 'MamiHub',
     MAIL_FROM_EMAIL: 'test@example.com',
     CLOUDINARY_URL: 'cloudinary://test:test@mamihub-test',
   };

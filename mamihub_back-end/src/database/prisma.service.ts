@@ -12,7 +12,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
   async onModuleInit(): Promise<void> {
     try { await this.$connect(); await this.$queryRaw`SELECT 1`; }
-    catch { throw new Error('Mamihub database connection failed'); }
+    catch { throw new Error('MamiHub database connection failed'); }
   }
   async onModuleDestroy(): Promise<void> { await this.$disconnect(); }
 }
