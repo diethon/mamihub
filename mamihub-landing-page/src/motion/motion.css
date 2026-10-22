@@ -11,6 +11,11 @@ html {
 .reveal-line {
   display: block;
 }
+/* Clip lateral entrances at section edges without creating a scroll container. */
+.landing-page .section-space,
+.landing-page .download-section {
+  overflow-x: clip;
+}
 .landing-page .reveal-line .motion-word {
   display: inline-block;
   color: inherit;

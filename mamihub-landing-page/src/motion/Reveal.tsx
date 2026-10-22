@@ -7,19 +7,31 @@ export function Reveal({
   children,
   className,
   delay = 0,
+  from = "bottom",
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  from?: "bottom" | "left" | "right";
 }) {
   const { enabled, rich } = useMotionPreferences();
   // Reading content stays opaque, including when a fast gesture skips the lead-in.
   return (
     <m.div
       className={className}
-      initial={enabled ? { y: rich ? 14 : 8 } : false}
-      whileInView={{ y: 0 }}
-      animate={!enabled ? { y: 0 } : undefined}
+      initial={
+        enabled
+          ? {
+              x:
+                from === "bottom"
+                  ? 0
+                  : (from === "left" ? -1 : 1) * (rich ? 36 : 16),
+              y: from === "bottom" ? (rich ? 14 : 8) : 6,
+            }
+          : false
+      }
+      whileInView={{ x: 0, y: 0 }}
+      animate={!enabled ? { x: 0, y: 0 } : undefined}
       viewport={revealViewport}
       transition={{
         duration: enabled ? 0.5 : 0,
@@ -35,12 +47,15 @@ export function RevealLine({
   children,
   delay = 0,
   hero = false,
+  from = "left",
 }: {
   children: ReactNode;
   delay?: number;
   hero?: boolean;
+  from?: "left" | "right";
 }) {
   const { enabled, rich } = useMotionPreferences();
+  const direction = from === "left" ? -1 : 1;
   // Animate whole Vietnamese words, preserving emphasis, spaces and line breaks.
   // Text stays opaque: quick scrolling must never leave a heading unreadable.
   const words = (nodes: ReactNode, prefix = "word"): ReactNode =>
@@ -48,18 +63,31 @@ export function RevealLine({
       const key = `${prefix}-${index}`;
       if (typeof child === "string") {
         return child.split(/(\s+)/).map((part, wordIndex) =>
-          !part || /^\s+$/.test(part) ? part : (
+          !part || /^\s+$/.test(part) ? (
+            part
+          ) : (
             <m.span
               key={`${key}-${wordIndex}`}
               className="motion-word"
               variants={{
-                enter: { y: rich ? 38 : 20, rotate: rich ? -6 : -2, scale: 0.9 },
+                enter: {
+                  x: direction * (rich ? 18 : 8),
+                  y: rich ? 28 : 16,
+                  rotate: direction * (rich ? 5 : 2),
+                  scale: 0.94,
+                },
                 settled: {
+                  x: 0,
                   y: 0,
                   rotate: 0,
                   scale: 1,
                   transition: enabled
-                    ? { type: "spring", stiffness: 380, damping: 18, mass: 0.65 }
+                    ? {
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 18,
+                        mass: 0.65,
+                      }
                     : { duration: 0 },
                 },
               }}
@@ -69,7 +97,10 @@ export function RevealLine({
           ),
         );
       }
-      if (isValidElement<{ children?: ReactNode }>(child) && child.props.children) {
+      if (
+        isValidElement<{ children?: ReactNode }>(child) &&
+        child.props.children
+      ) {
         return cloneElement(child, { key }, words(child.props.children, key));
       }
       return child;
@@ -77,15 +108,19 @@ export function RevealLine({
   return (
     <m.span
       className="reveal-line"
+      data-from={from}
       initial={enabled ? "enter" : false}
       animate={hero || !enabled ? "settled" : undefined}
       whileInView={hero ? undefined : "settled"}
-      viewport={{ once: true, amount: 0.1, margin: "0px 0px -16px 0px" }}
+      viewport={{ once: true, amount: 0.1, margin: "0px 0px 24px 0px" }}
       variants={{
-        enter: {},
+        enter: { x: from === "left" ? "-12%" : "12%" },
         settled: {
+          x: "0%",
           transition: {
-            staggerChildren: enabled ? (rich ? 0.045 : 0.025) : 0,
+            duration: enabled ? 0.65 : 0,
+            ease: [0.22, 1, 0.36, 1],
+            staggerChildren: enabled ? (rich ? 0.04 : 0.025) : 0,
             delayChildren: enabled ? Math.min(delay, 0.1) : 0,
           },
         },

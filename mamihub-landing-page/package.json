@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test:motion": "node scripts/verify-motion.cjs",
+    "test:directional-motion": "node scripts/verify-directional-motion.cjs",
     "qa:motion": "node scripts/qa-motion-polish.cjs",
     "lint": "node ../mamihub_front-end/node_modules/eslint/bin/eslint.js --config ../mamihub_front-end/eslint.config.js src vite.config.ts",
     "qa:performance": "node scripts/qa-performance.cjs",

@@ -49,7 +49,7 @@ export function InteractiveHero({ onOpenDownloadModal }: InteractiveHeroProps) {
           </m.span>
           <h1 id="hero-heading">
             <RevealLine hero>Bé lớn từng ngày.</RevealLine>
-            <RevealLine hero delay={0.13}>
+            <RevealLine hero from="right" delay={0.13}>
               Đồ xinh{" "}
               <span>
                 tiếp nối

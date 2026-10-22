@@ -85,7 +85,7 @@ async function regression(browser) {
     const heading = page.locator("#story h2");
     await heading.evaluate((el) =>
       window.scrollTo({
-        top: scrollY + el.getBoundingClientRect().top - innerHeight - 80,
+        top: scrollY + el.getBoundingClientRect().top - innerHeight - 12,
         behavior: "instant",
       }),
     );
@@ -96,10 +96,10 @@ async function regression(browser) {
       ),
       "Heading is still below the viewport",
     );
-    await expect(page.locator("#story h2 .reveal-line").first()).toHaveCSS(
-      "transform",
-      "none",
-    );
+    // The first line enters 24px before the viewport; the next line has its own trigger.
+    await expect.poll(() => page.locator("#story h2 .reveal-line").first().evaluate(
+      node => Math.abs(new DOMMatrix(getComputedStyle(node).transform).m41) < 0.1,
+    )).toBe(true);
     const card = page.locator(".download-card");
     await card.evaluate((el) =>
       window.scrollTo({

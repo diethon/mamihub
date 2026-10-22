@@ -12,7 +12,7 @@ export function WhyMamihub() {
           <span className="eyebrow">AN TÂM TỪ NHỮNG ĐIỀU NHỎ</span>
           <h2>
             <RevealLine>Mẹ cần tiện lợi.</RevealLine>
-            <RevealLine delay={0.1}>
+            <RevealLine from="right" delay={0.1}>
               <span>MamiHub chọn tử tế.</span>
             </RevealLine>
           </h2>
@@ -55,7 +55,7 @@ export function WhyMamihub() {
               >
                 <item.icon size={23} />
               </m.span>
-              <Reveal delay={index * 0.06}>
+              <Reveal from="right" delay={index * 0.06}>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </Reveal>

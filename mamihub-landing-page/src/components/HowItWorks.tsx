@@ -67,7 +67,7 @@ export function HowItWorks() {
           <span className="eyebrow">DỄ BẮT ĐẦU, DỄ KẾT NỐI</span>
           <h2>
             <RevealLine>Chỉ vài bước nhỏ.</RevealLine>
-            <RevealLine delay={0.1}>
+            <RevealLine from="right" delay={0.1}>
               <span>Thêm một hành trình vui.</span>
             </RevealLine>
           </h2>

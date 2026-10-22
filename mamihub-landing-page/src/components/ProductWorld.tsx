@@ -201,7 +201,7 @@ export function ProductWorld() {
             </Reveal>
             <h2>
               <RevealLine>Một thế giới nhỏ.</RevealLine>
-              <RevealLine delay={0.1}>
+              <RevealLine from="right" delay={0.1}>
                 <span>Đủ đầy cho bé yêu.</span>
               </RevealLine>
             </h2>

@@ -1,0 +1,158 @@
+{
+  "baselineCommit": "978fc15",
+  "directional": [
+    {
+      "width": 320,
+      "left": -32.76,
+      "right": 32.76,
+      "maxOverflow": 0,
+      "faded": 0,
+      "samples": 324,
+      "unchangedHeadingLayout": true,
+      "pauseSettles": true,
+      "reducedMotionSettles": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "left": -40.2,
+      "right": 40.2,
+      "maxOverflow": 0,
+      "faded": 0,
+      "samples": 324,
+      "unchangedHeadingLayout": true,
+      "pauseSettles": true,
+      "reducedMotionSettles": true,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "left": -82.68,
+      "right": 82.68,
+      "maxOverflow": 0,
+      "faded": 0,
+      "samples": 323,
+      "unchangedHeadingLayout": true,
+      "pauseSettles": true,
+      "reducedMotionSettles": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "left": -144,
+      "right": 144,
+      "maxOverflow": 0,
+      "faded": 0,
+      "samples": 306,
+      "unchangedHeadingLayout": true,
+      "pauseSettles": true,
+      "reducedMotionSettles": true,
+      "errors": []
+    }
+  ],
+  "regression": {
+    "readableBeforeReveal": true,
+    "triggerBeforeViewport": true,
+    "navyStableOnEntry": true,
+    "hoverLayoutStable": true,
+    "reducedMotion": true
+  },
+  "recordingRuns": [
+    {
+      "video": "desktop-slow.webm",
+      "durationMs": 18157,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "input": "Playwright mouse wheel",
+      "samples": 228,
+      "faded": [],
+      "navyFailures": [],
+      "maxOverflow": 0,
+      "layoutShift": 0,
+      "frameTiming": {
+        "source": "Chrome DevTools Protocol DrawFrame events during recording",
+        "frames": 433,
+        "medianMs": 36.47,
+        "p95Ms": 46.42,
+        "maxMs": 85.309,
+        "idleGapsExcluded": 0
+      },
+      "chromeMetrics": {
+        "taskSeconds": 3.9297,
+        "scriptSeconds": 0.7723,
+        "layoutSeconds": 0.0644,
+        "styleSeconds": 0.2422
+      }
+    },
+    {
+      "video": "desktop-fast.webm",
+      "durationMs": 8050,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "input": "Playwright mouse wheel",
+      "samples": 100,
+      "faded": [],
+      "navyFailures": [],
+      "maxOverflow": 0,
+      "layoutShift": 0,
+      "frameTiming": {
+        "source": "Chrome DevTools Protocol DrawFrame events during recording",
+        "frames": 164,
+        "medianMs": 36.49,
+        "p95Ms": 48.9,
+        "maxMs": 72.633,
+        "idleGapsExcluded": 1
+      },
+      "chromeMetrics": {
+        "taskSeconds": 2.0683,
+        "scriptSeconds": 0.412,
+        "layoutSeconds": 0.046,
+        "styleSeconds": 0.1666
+      }
+    },
+    {
+      "video": "mobile-touch.webm",
+      "durationMs": 10805,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": "CDP native touch gestures",
+      "samples": 134,
+      "faded": [],
+      "navyFailures": [],
+      "maxOverflow": 0,
+      "layoutShift": 0,
+      "frameTiming": {
+        "source": "Chrome DevTools Protocol DrawFrame events during recording",
+        "frames": 393,
+        "medianMs": 16.74,
+        "p95Ms": 23.41,
+        "maxMs": 51.822,
+        "idleGapsExcluded": 0
+      },
+      "chromeMetrics": {
+        "taskSeconds": 2.2512,
+        "scriptSeconds": 0.3295,
+        "layoutSeconds": 0.0722,
+        "styleSeconds": 0.1837
+      }
+    }
+  ],
+  "withoutVideo": {
+    "source": "Chrome DevTools Protocol DrawFrame events; no recording or readability polling",
+    "frames": 358,
+    "medianMs": 20.09,
+    "p95Ms": 28.14,
+    "maxMs": 65.929,
+    "idleGapsExcluded": 1
+  },
+  "limitations": [
+    "Headless Chromium diagnostics, not physical-device FPS",
+    "Physical mobile and Safari unverified"
+  ]
+}

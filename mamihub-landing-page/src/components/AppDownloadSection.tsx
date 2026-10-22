@@ -34,7 +34,7 @@ export function AppDownloadSection({
             </span>
             <h2>
               <RevealLine>Tủ đồ nhỏ của bé.</RevealLine>
-              <RevealLine delay={0.06}>Cả một <span>cộng đồng</span></RevealLine>
+              <RevealLine from="right" delay={0.06}>Cả một <span>cộng đồng</span></RevealLine>
               <RevealLine delay={0.1}>trong tay mẹ.</RevealLine>
             </h2>
             <p>

@@ -20,26 +20,26 @@ export function BrandStory() {
           </Reveal>
           <h2>
             <RevealLine>Món đồ rồi sẽ cũ.</RevealLine>
-            <RevealLine delay={0.1}>
+            <RevealLine from="right" delay={0.1}>
               <span>Yêu thương thì không.</span>
             </RevealLine>
           </h2>
         </div>
         <div className="story-copy">
-          <Reveal delay={0.08}>
+          <Reveal from="right" delay={0.08}>
             <p>
               Chiếc xe đẩy của những chuyến đi đầu tiên. Bộ áo bé chỉ vừa mặc
               vài lần. Bé lớn nhanh, nhưng những món đồ ấy vẫn còn nhiều hành
               trình phía trước.
             </p>
           </Reveal>
-          <Reveal delay={0.17}>
+          <Reveal from="right" delay={0.17}>
             <p>
               MamiHub kết nối các gia đình để đồ còn tốt được dùng tiếp, mẹ tiết
               kiệm hơn và những điều tử tế được sẻ chia.
             </p>
           </Reveal>
-          <Reveal delay={0.24}>
+          <Reveal from="right" delay={0.24}>
             <a className="text-link" href="#how-it-works">
               Một khởi đầu thật đơn giản <ArrowUpRight size={17} />
             </a>

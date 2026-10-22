@@ -83,7 +83,7 @@ export function CommunityFooter({ onOpenFeedbackModal }: CommunityFooterProps) {
             <span className="eyebrow">MẸ HỎI, MamiHub ĐÁP</span>
             <h2>
               <RevealLine>Một chút giải đáp,</RevealLine>
-              <RevealLine delay={0.1}>
+              <RevealLine from="right" delay={0.1}>
                 <span>thêm phần an tâm.</span>
               </RevealLine>
             </h2>
