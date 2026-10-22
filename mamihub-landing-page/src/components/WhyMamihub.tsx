@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { Divider, Reveal, RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
+import { revealViewport } from "../motion/revealTiming";
 import { HeartHandshake, ShieldCheck, UserRound } from "lucide-react";
 export function WhyMamihub() {
   const { enabled } = useMotionPreferences();
@@ -43,18 +44,18 @@ export function WhyMamihub() {
             <article key={item.title}>
               <motion.span
                 className="why-icon"
-                initial={enabled ? { opacity: 0, scale: 0.85 } : false}
+                initial={enabled ? { opacity: 0.8, scale: 0.94 } : false}
                 whileInView={{ opacity: 1, scale: 1 }}
                 animate={!enabled ? { opacity: 1, scale: 1 } : undefined}
-                viewport={{ once: true }}
+                viewport={revealViewport}
                 transition={{
-                  duration: enabled ? 0.6 : 0,
-                  delay: enabled ? index * 0.08 : 0,
+                  duration: enabled ? 0.45 : 0,
+                  delay: enabled ? index * 0.06 : 0,
                 }}
               >
                 <item.icon size={23} />
               </motion.span>
-              <Reveal delay={index * 0.08}>
+              <Reveal delay={index * 0.06}>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </Reveal>

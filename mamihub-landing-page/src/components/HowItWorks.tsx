@@ -1,6 +1,7 @@
 import { motion, useScroll, useMotionValueEvent } from "motion/react";
 import { Reveal, RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
+import { revealViewport } from "../motion/revealTiming";
 import { useRef, useState } from "react";
 import {
   ArrowRight,
@@ -91,19 +92,25 @@ export function HowItWorks() {
         </div>
         <div ref={ref} className="steps-grid" aria-live="polite">
           <div className="journey-connector" aria-hidden="true">
-            <motion.span style={{ scaleX: enabled ? scrollYProgress : 1 }} />
+            <motion.span
+              initial={enabled ? { scaleX: 0 } : false}
+              whileInView={{ scaleX: 1 }}
+              animate={!enabled ? { scaleX: 1 } : undefined}
+              viewport={revealViewport}
+              transition={{ duration: enabled ? 0.55 : 0 }}
+            />
           </div>
           {journeys[journey].map((step, index) => (
             <motion.article
               key={step.title}
               className={`step-card ${activeStep === index ? "is-current" : ""}`}
-              initial={enabled ? { opacity: 0, y: 18 } : false}
+              initial={enabled ? { y: 10 } : false}
               whileInView={{ opacity: 1, y: 0 }}
               animate={!enabled ? { opacity: 1, y: 0 } : undefined}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={revealViewport}
               transition={{
-                duration: enabled ? 0.6 : 0,
-                delay: enabled ? index * 0.09 : 0,
+                duration: enabled ? 0.45 : 0,
+                delay: enabled ? index * 0.06 : 0,
               }}
             >
               <div className="step-top">

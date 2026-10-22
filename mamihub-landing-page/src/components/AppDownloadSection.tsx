@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
-import { Reveal } from "../motion/Reveal";
+import { revealViewport } from "../motion/revealTiming";
 import { useMotionPreferences } from "../motion/preferences";
 import {
   ArrowUpRight,
@@ -21,35 +21,44 @@ export function AppDownloadSection({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const phoneY = useTransform(scrollYProgress, [0, 1], [18, -18]);
+  const phoneY = useTransform(scrollYProgress, [0, 1], [6, -6]);
   const downloadUrl = import.meta.env.VITE_APP_DOWNLOAD_URL || "";
   return (
     <section ref={ref} id="download" className="download-section">
       <div className="landing-container">
-        <motion.div
-          className="download-card"
-          initial={enabled ? { opacity: 0, y: 24 } : false}
-          whileInView={{ opacity: 1, y: 0 }}
-          animate={!enabled ? { opacity: 1, y: 0 } : undefined}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: enabled ? 0.85 : 0 }}
-        >
-          <Reveal className="download-copy" delay={0.1}>
+        <div className="download-card">
+          <div className="download-copy">
             <span className="eyebrow">
               <Smartphone size={16} /> MAMIHUB LUÔN Ở BÊN MẸ
             </span>
-            <h2>
+            <motion.h2
+              initial={enabled ? { y: 12 } : false}
+              whileInView={{ y: 0 }}
+              animate={!enabled ? { y: 0 } : undefined}
+              viewport={revealViewport}
+              transition={{ duration: enabled ? 0.5 : 0 }}
+            >
               Tủ đồ nhỏ của bé.
               <br />
               Cả một <span>cộng đồng</span>
               <br />
               trong tay mẹ.
-            </h2>
+            </motion.h2>
             <p>
               Mang Mamihub theo cùng mẹ. Khám phá đồ cho bé, quản lý tin đăng và
               theo dõi đơn hàng ngay trên điện thoại.
             </p>
-            <div className="action-row">
+            <motion.div
+              className="action-row"
+              initial={enabled ? { y: 8 } : false}
+              whileInView={{ y: 0 }}
+              animate={!enabled ? { y: 0 } : undefined}
+              viewport={revealViewport}
+              transition={{
+                duration: enabled ? 0.45 : 0,
+                delay: enabled ? 0.06 : 0,
+              }}
+            >
               <button
                 className="button-primary"
                 onClick={() =>
@@ -61,13 +70,13 @@ export function AppDownloadSection({
                 <Download size={18} /> Tải ứng dụng Android{" "}
                 <ArrowUpRight size={17} />
               </button>
-            </div>
+            </motion.div>
             <small>
               {downloadUrl
                 ? "Tệp cài đặt APK dành cho Android."
                 : "Bản thử nghiệm · Xem thông tin cài đặt và tình trạng phát hành."}
             </small>
-          </Reveal>
+          </div>
           <motion.div
             className="download-visual"
             style={{ y: rich ? phoneY : 0 }}
@@ -75,16 +84,13 @@ export function AppDownloadSection({
             <motion.div
               className="phone-entrance"
               initial={
-                enabled
-                  ? { opacity: 0, y: rich ? 44 : 20, rotate: rich ? -5 : -2 }
-                  : false
+                enabled ? { y: rich ? 14 : 8, rotate: rich ? -1 : -0.5 } : false
               }
               whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               animate={!enabled ? { opacity: 1, y: 0, rotate: 0 } : undefined}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={revealViewport}
               transition={{
-                duration: enabled ? 1.1 : 0,
-                delay: enabled ? 0.12 : 0,
+                duration: enabled ? 0.6 : 0,
               }}
             >
               <div
@@ -146,19 +152,19 @@ export function AppDownloadSection({
             </motion.div>
             <motion.div
               className="phone-sticker"
-              initial={enabled ? { opacity: 0 } : false}
+              initial={enabled ? { opacity: 0.85 } : false}
               whileInView={{ opacity: 1 }}
               animate={!enabled ? { opacity: 1 } : undefined}
-              viewport={{ once: true }}
+              viewport={revealViewport}
               transition={{
-                duration: enabled ? 0.6 : 0,
-                delay: enabled ? 0.65 : 0,
+                duration: enabled ? 0.45 : 0,
+                delay: enabled ? 0.08 : 0,
               }}
             >
               <Heart fill="currentColor" size={19} /> Từ mẹ, đến mẹ.
             </motion.div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

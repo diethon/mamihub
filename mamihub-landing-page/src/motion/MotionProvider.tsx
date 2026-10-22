@@ -47,7 +47,7 @@ function SmoothScroll({ blocked }: { blocked: boolean }) {
   useEffect(() => {
     const lenis = new Lenis({
       autoRaf: false,
-      lerp: 0.11,
+      lerp: 0.16,
       smoothWheel: true,
       syncTouch: false,
       anchors: false,

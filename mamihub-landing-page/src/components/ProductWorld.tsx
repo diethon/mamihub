@@ -9,6 +9,7 @@ import {
 import { Reveal, RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
 import { usePointerDepth } from "../motion/usePointerDepth";
+import { revealViewport } from "../motion/revealTiming";
 import { marketplaceUrl } from "../config";
 const categories = [
   {
@@ -57,23 +58,22 @@ function ProductCard({
   progress: MotionValue<number>;
 }) {
   const { enabled, rich } = useMotionPreferences();
-  const { x, y, ...pointer } = usePointerDepth(3);
-  const imageY = useTransform(progress, [0, 1], [10 + index, -10 - index]);
+  const { x, y, ...pointer } = usePointerDepth(2);
+  const imageY = useTransform(progress, [0, 1], [6, -6]);
   const tiltX = useTransform(y, (value) => -value);
   return (
     <motion.article
       className={`category-card ${item.className}`}
       {...pointer}
-      initial={enabled ? { opacity: 0, y: rich ? 20 : 12 } : false}
+      initial={enabled ? { y: rich ? 12 : 8 } : false}
       whileInView={{ opacity: 1, y: 0 }}
       animate={!enabled ? { opacity: 1, y: 0 } : undefined}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={revealViewport}
       transition={{
-        duration: enabled ? 0.65 : 0,
-        delay: enabled ? (index % 3) * 0.08 : 0,
+        duration: enabled ? 0.5 : 0,
+        delay: enabled ? (index % 3) * 0.06 : 0,
       }}
       whileHover={rich ? "hover" : undefined}
-      variants={{ hover: { y: -4 }, rest: { y: 0 } }}
     >
       <div className="category-top">
         <span>{item.category}</span>
@@ -90,10 +90,10 @@ function ProductCard({
           height="240"
           style={{ rotateX: rich ? tiltX : 0, rotateY: rich ? x : 0 }}
           variants={{
-            hover: { scale: 1.045, rotate: -2, y: -5 },
+            hover: { scale: 1.025, rotate: -1, y: -3 },
             rest: { scale: 1, rotate: 0, y: 0 },
           }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.25 }}
         />
       </motion.div>
       <a href={marketplaceUrl}>

@@ -66,3 +66,17 @@ node mamihub_front-end/node_modules/eslint/bin/eslint.js --config mamihub_front-
 ```
 
 Chỉ số RAF in bởi bài kiểm tra là chẩn đoán Chromium headless trong môi trường chạy, không chứng minh 60 FPS trên thiết bị thực. Vẫn cần kiểm tra cảm giác trackpad, Safari và điện thoại thật trước khi đánh giá hiệu năng phát hành.
+
+### Motion polish và video QA
+
+Reveal đọc chính giữ nguyên opacity, kích hoạt trước viewport 160px và chỉ dịch chuyển nhẹ trong 0,45–0,6 giây. Banner APK có nền navy tĩnh; headline, CTA, phone và badge chuyển động riêng. Phone có parallax tối đa ±6px. Lenis dùng lerp 0,16 để giảm đuôi quán tính; xử lý anchor/history/keyboard giữ nguyên.
+
+Sau khi build và mở preview ở cổng 5176:
+
+```sh
+npm run qa:motion
+```
+
+Lệnh này kiểm tra nội dung rõ ngay trước reveal, navy lúc vừa vào viewport, hover không đổi kích thước card và reduced motion. Sau đó quay wheel chậm/nhanh trên desktop và touch mobile giả lập; lấy Chrome DevTools Protocol trace, frame timing, layout shift và báo cáo JSON. Có thêm lượt đo không ghi hình để tách chi phí recording. Video, screenshot, trace và `report.json` được lưu tại `.tmp/motion-polish/` ở gốc repo, không đưa vào Git.
+
+Frame timing của môi trường headless và recording không đại diện cho FPS trên thiết bị thật. Có thể mở các file `*-trace.json` trong Chrome DevTools Performance để xem chi tiết.
