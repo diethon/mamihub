@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import type { ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 import { useMotionPreferences } from "./preferences";
 import { revealViewport } from "./revealTiming";
 
@@ -40,21 +40,58 @@ export function RevealLine({
   delay?: number;
   hero?: boolean;
 }) {
-  const { enabled } = useMotionPreferences();
-  const visible = { opacity: 1, y: 0 };
+  const { enabled, rich } = useMotionPreferences();
+  // Animate whole Vietnamese words, preserving emphasis, spaces and line breaks.
+  // Text stays opaque: quick scrolling must never leave a heading unreadable.
+  const words = (nodes: ReactNode, prefix = "word"): ReactNode =>
+    Children.map(nodes, (child, index) => {
+      const key = `${prefix}-${index}`;
+      if (typeof child === "string") {
+        return child.split(/(\s+)/).map((part, wordIndex) =>
+          !part || /^\s+$/.test(part) ? part : (
+            <m.span
+              key={`${key}-${wordIndex}`}
+              className="motion-word"
+              variants={{
+                enter: { y: rich ? 38 : 20, rotate: rich ? -6 : -2, scale: 0.9 },
+                settled: {
+                  y: 0,
+                  rotate: 0,
+                  scale: 1,
+                  transition: enabled
+                    ? { type: "spring", stiffness: 380, damping: 18, mass: 0.65 }
+                    : { duration: 0 },
+                },
+              }}
+            >
+              {part}
+            </m.span>
+          ),
+        );
+      }
+      if (isValidElement<{ children?: ReactNode }>(child) && child.props.children) {
+        return cloneElement(child, { key }, words(child.props.children, key));
+      }
+      return child;
+    });
   return (
     <m.span
       className="reveal-line"
-      initial={enabled ? { opacity: hero ? 0.85 : 1, y: hero ? 20 : 12 } : false}
-      animate={hero || !enabled ? visible : undefined}
-      whileInView={hero ? undefined : visible}
-      viewport={revealViewport}
-      transition={{
-        duration: enabled ? 0.5 : 0,
-        delay: enabled ? Math.min(delay, 0.12) : 0,
+      initial={enabled ? "enter" : false}
+      animate={hero || !enabled ? "settled" : undefined}
+      whileInView={hero ? undefined : "settled"}
+      viewport={{ once: true, amount: 0.1, margin: "0px 0px -16px 0px" }}
+      variants={{
+        enter: {},
+        settled: {
+          transition: {
+            staggerChildren: enabled ? (rich ? 0.045 : 0.025) : 0,
+            delayChildren: enabled ? Math.min(delay, 0.1) : 0,
+          },
+        },
       }}
     >
-      {children}
+      {words(children)}
     </m.span>
   );
 }

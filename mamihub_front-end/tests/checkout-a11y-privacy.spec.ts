@@ -555,7 +555,7 @@ test.describe('4. Model B Regression Audit on Public Routes', () => {
       // Model B sandbox keywords must not appear in DOM
       const pageText = await page.innerText('body');
       expect(pageText).not.toContain('Kiến trúc Model B');
-      expect(pageText).not.toContain('Mamihub Model B Sandbox');
+      expect(pageText).not.toContain('MamiHub Model B Sandbox');
       expect(pageText).not.toContain('Tiến trình thương lượng giao dịch (Model B)');
     });
   }

@@ -51,7 +51,7 @@ test('successful refresh with a downgraded server role removes admin UI without 
     ? route.fulfill({ json: { items: [], total: 0, page: 1, limit: 12 } })
     : route.fulfill({ status: 401, json: { message: 'Expired access' } }));
   await login(page); await expect(page).toHaveURL(/\/admin\/dashboard$/);
-  await page.getByRole('link', { name: 'Về Mamihub', exact: true }).click();
+  await page.getByRole('link', { name: 'Về MamiHub', exact: true }).click();
   await page.getByRole('button', { name: 'Menu tài khoản', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Đơn đang bán', exact: true }).click();
   await expect(page).toHaveURL(/\/profile\?tab=orders$/);

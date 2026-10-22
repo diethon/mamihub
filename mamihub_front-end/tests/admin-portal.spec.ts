@@ -45,7 +45,7 @@ test('portal shell is separate, data is visible and marketplace navigation stays
   await page.screenshot({ path: testInfo.outputPath('admin-dashboard-desktop.png'), fullPage: true });
   await page.getByRole('button', { name: 'Thu gọn thanh điều hướng' }).click();
   await expect(page.getByRole('button', { name: 'Mở rộng thanh điều hướng' })).toBeVisible();
-  await page.getByRole('link', { name: 'Về Mamihub', exact: true }).click();
+  await page.getByRole('link', { name: 'Về MamiHub', exact: true }).click();
   await expect(page.locator('.mamihub-header')).toBeVisible();
 });
 test('listing filters go to backend and rejection requires a reason', async ({ page }) => {

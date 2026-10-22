@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { m, useScroll, useTransform } from "motion/react";
 import { revealViewport } from "../motion/revealTiming";
+import { RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
 import { downloadUrl } from "../config";
 import {
@@ -31,19 +32,11 @@ export function AppDownloadSection({
             <span className="eyebrow">
               <Smartphone size={16} /> MamiHub LUÔN Ở BÊN MẸ
             </span>
-            <m.h2
-              initial={enabled ? { y: 12 } : false}
-              whileInView={{ y: 0 }}
-              animate={!enabled ? { y: 0 } : undefined}
-              viewport={revealViewport}
-              transition={{ duration: enabled ? 0.5 : 0 }}
-            >
-              Tủ đồ nhỏ của bé.
-              <br />
-              Cả một <span>cộng đồng</span>
-              <br />
-              trong tay mẹ.
-            </m.h2>
+            <h2>
+              <RevealLine>Tủ đồ nhỏ của bé.</RevealLine>
+              <RevealLine delay={0.06}>Cả một <span>cộng đồng</span></RevealLine>
+              <RevealLine delay={0.1}>trong tay mẹ.</RevealLine>
+            </h2>
             <p>
               Mang MamiHub theo cùng mẹ. Khám phá đồ cho bé, quản lý tin đăng và
               theo dõi đơn hàng ngay trên điện thoại.

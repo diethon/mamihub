@@ -1,5 +1,10 @@
 # MamiHub domain release — 22 October 2026
 
+Update 23 October: the active marketplace now uses the full current local source.
+Google's origin 403 no longer reproduces in fresh browser checks. See
+[CURRENT_RELEASE.md](CURRENT_RELEASE.md) for the active release and its rollback.
+The remainder of this file records the original domain release.
+
 Landing: https://mamihub.shop. Marketplace: https://app.mamihub.shop.
 Admin feedback: https://app.mamihub.shop/admin/feedback.
 

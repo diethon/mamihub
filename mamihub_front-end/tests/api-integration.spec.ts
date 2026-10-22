@@ -375,7 +375,7 @@ test('seller preserves gallery when editing and sees rejection reason before res
   const reason = 'Please add a clearer condition description.';
   expect((await request.patch(`${backend}/api/admin/products/${fixture.saleId}`, { headers, data: { status: 'REJECTED', reason } })).status()).toBe(200);
   await page.reload();
-  await page.getByRole('navigation', { name: 'Tài khoản Mamihub' }).getByRole('link', { name: 'Tin của tôi', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Tài khoản MamiHub' }).getByRole('link', { name: 'Tin của tôi', exact: true }).click();
   await expect(page.getByText(`Lý do từ chối: ${reason}`)).toBeVisible();
   const article = page.locator('article').filter({ hasText: `${fixture.prefix}-sale` });
   await article.getByRole('button', { name: 'Sửa tin', exact: true }).click();

@@ -1,0 +1,1370 @@
+{
+  "date": "2026-10-23",
+  "release": "20261022-local-ui",
+  "previousRelease": "20261022-mamihub",
+  "problem": "Previous deployment used old server marketplace sources plus branding/feedback backports, omitting newer local frontend changes.",
+  "solution": "Deploy current local frontend and compatible current backend; strengthen landing per-word spring reveals.",
+  "domains": {
+    "landing": "https://mamihub.shop",
+    "marketplace": "https://app.mamihub.shop",
+    "version": "https://app.mamihub.shop/release-info.json"
+  },
+  "initialComparison": {
+    "frontendModifiedFiles": 51,
+    "frontendAddedFiles": 3,
+    "oldServerHadFreeExchangeFlag": false
+  },
+  "sourceFilesVerified": 784,
+  "applicationSource": "Current local frontend/backend; SHA256 verified against payload manifest",
+  "images": {
+    "/mamihub-backend-1": "sha256:f2f62b38ab8834aa3488eeec262f71781b8b920085af7bb7d0d084a39ea09c6d",
+    "/mamihub-frontend-1": "sha256:64dcf9c016483e822ea9d24bf75c0b53fb2776d9a3db4aa06ad11fa9acaa7da4"
+  },
+  "productionMigrationsRun": false,
+  "effectiveBackendEnvironmentChanged": false,
+  "schemaChanged": false,
+  "tests": {
+    "backendUnit": {
+      "passed": 797,
+      "skipped": 244
+    },
+    "mvpPostgres": {
+      "passed": 87,
+      "skipped": 5
+    },
+    "frontendReleaseFinal": {
+      "passed": 79,
+      "skipped": 5
+    },
+    "currentUIAndFeedbackLocal": {
+      "passed": 6
+    },
+    "currentUIAndFeedbackProductionFrontendMockAPI": {
+      "passed": 6
+    },
+    "informationRerun": {
+      "passed": 7
+    },
+    "landingBuild": true,
+    "landingLint": true,
+    "frontendBuild": true,
+    "frontendFullLint": true,
+    "dockerBackendBuild": true,
+    "dockerFrontendBuild": true,
+    "landingMotionTest": true,
+    "landingBuildConfigTest": true,
+    "landingProductionBrowserLocalAndLive": true,
+    "landingMotionQA": true,
+    "caddyValidate": true
+  },
+  "fullIntegrationLimitation": {
+    "initialDefaultTimeoutFailures": 3,
+    "serial15SecondRun": {
+      "passed": 237,
+      "skipped": 5,
+      "failed": 2
+    },
+    "failedCases": [
+      "Model B independent SELLER_WITHDRAW transaction acceptance race timeout",
+      "Model B independent CANCEL transaction acceptance race timeout"
+    ],
+    "fullSuitePassed": false,
+    "modelBSourceChanged": false,
+    "modelBRegisteredInAppModule": false,
+    "modelBPublicRouteStatus": 404,
+    "followUp": "Investigate before activating Model B. No assertions weakened or runtime logic changed to conceal these failures."
+  },
+  "frontendInitialFailuresResolved": [
+    "Use sandbox build containing the expected synthetic support mailbox fixture",
+    "Information anchors respect FREE_EXCHANGE_ENABLED=false and assert missing #free",
+    "Isolate Playwright artifact output directories to avoid ENOENT during concurrent trace cleanup"
+  ],
+  "wordReveal": [
+    {
+      "width": 390,
+      "differences": [
+        {
+          "text": "Bé lớn từng ngày.Đồ xinh tiếp nối yêu thương.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Món đồ rồi sẽ cũ.Yêu thương thì không.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Một thế giới nhỏ.Đủ đầy cho bé yêu.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Chỉ vài bước nhỏ.Thêm một hành trình vui.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Mẹ cần tiện lợi.MamiHub chọn tử tế.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Tủ đồ nhỏ của bé.Cả một cộng đồngtrong tay mẹ.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Một chút giải đáp,thêm phần an tâm.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Đồ nhỏ trao tay.Yêu thương ở lại.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        }
+      ],
+      "visibleWords": 9,
+      "pauseSettles": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 1440,
+      "differences": [
+        {
+          "text": "Bé lớn từng ngày.Đồ xinh tiếp nối yêu thương.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Món đồ rồi sẽ cũ.Yêu thương thì không.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Một thế giới nhỏ.Đủ đầy cho bé yêu.",
+          "heightDelta": 0,
+          "widthDelta": 0.09375,
+          "sameText": true
+        },
+        {
+          "text": "Chỉ vài bước nhỏ.Thêm một hành trình vui.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Mẹ cần tiện lợi.MamiHub chọn tử tế.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Tủ đồ nhỏ của bé.Cả một cộng đồngtrong tay mẹ.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Một chút giải đáp,thêm phần an tâm.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        },
+        {
+          "text": "Đồ nhỏ trao tay.Yêu thương ở lại.",
+          "heightDelta": 0,
+          "widthDelta": 0,
+          "sameText": true
+        }
+      ],
+      "visibleWords": 9,
+      "pauseSettles": true,
+      "reducedMotion": true
+    }
+  ],
+  "google": [
+    {
+      "width": 390,
+      "frames": 1,
+      "responses": [
+        {
+          "status": 200,
+          "clientId": "589931511858-i27gl1al6cgfjgj1lj0tqhqmv15ir4qj.apps.googleusercontent.com"
+        }
+      ],
+      "errors": [],
+      "realAccountSignInTested": false
+    },
+    {
+      "width": 1440,
+      "frames": 1,
+      "responses": [
+        {
+          "status": 200,
+          "clientId": "589931511858-i27gl1al6cgfjgj1lj0tqhqmv15ir4qj.apps.googleusercontent.com"
+        }
+      ],
+      "errors": [],
+      "realAccountSignInTested": false
+    }
+  ],
+  "publicMarketplace": [
+    {
+      "width": 390,
+      "errors": [],
+      "network": [],
+      "consoleErrors": []
+    },
+    {
+      "width": 1440,
+      "errors": [],
+      "network": [],
+      "consoleErrors": []
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://app.mamihub.shop/",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://api.mamihub.shop/api",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/login?next=%2Fprofile",
+      "status": 302,
+      "expected": 302,
+      "tlsVerified": true,
+      "location": "https://app.mamihub.shop/login?next=%2Fprofile"
+    },
+    {
+      "method": "GET",
+      "url": "https://www.mamihub.shop/",
+      "status": 301,
+      "expected": 301,
+      "tlsVerified": true,
+      "location": "https://mamihub.shop/"
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/robots.txt",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/sitemap.xml",
+      "status": 200,
+      "expected": 200,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://app.mamihub.shop/api/admin/feedback",
+      "status": 401,
+      "expected": 401,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/api/admin/feedback",
+      "status": 401,
+      "expected": 401,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://api.mamihub.shop/api/admin/feedback",
+      "status": 401,
+      "expected": 401,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://mamihub.shop/api/feedback/latest",
+      "status": 404,
+      "expected": 404,
+      "tlsVerified": true
+    },
+    {
+      "method": "GET",
+      "url": "https://api.mamihub.shop/api/docs",
+      "status": 404,
+      "expected": 404,
+      "tlsVerified": true
+    },
+    {
+      "method": "POST",
+      "url": "https://mamihub.shop/api/feedback",
+      "status": 400,
+      "expected": 400,
+      "tlsVerified": true
+    }
+  ],
+  "marketplaceAssetProof": [
+    {
+      "asset": "index.html",
+      "sha256MatchesBuiltImage": true
+    },
+    {
+      "asset": "/assets/LoadingIndicator-XlMJGCO6.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/button-sunfY_k_.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/client-BCHLz3S4.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/dist-Br2vdmyY.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/dist-DvL4Shhm.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/index-B-IKPJRz.css",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/index-B8F-s5iC.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/input-DPecbfX1.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/react-dom-CGdYX5Sx.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/removable-C0D9OQMB.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/useQuery-C7c3T0-j.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "/assets/x-CeaW6iRG.js",
+      "sha256MatchesBuiltImage": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "path": "/api/admin/orders/qa/sellers/qa/cancel",
+      "status": 401
+    },
+    {
+      "path": "/api/purchase-requests",
+      "status": 404
+    }
+  ],
+  "landingAssetProof": [
+    {
+      "asset": "index.html",
+      "sha256MatchesRelease": true,
+      "cacheControl": "no-cache"
+    },
+    {
+      "asset": "assets/index-C2rm7861.css",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/index-DnVvaBN7.js",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/brand/3d/Tho.webp",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/fonts/219459e7c7182f77.woff2",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/fonts/f7b45774ee6faddc.woff2",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "asset": "assets/brand/logos/LOGO MAMIHUB-04.webp",
+      "sha256MatchesRelease": true,
+      "cacheControl": "public, max-age=31536000, immutable"
+    }
+  ],
+  "landingProductionBrowser": {
+    "timestamp": "2026-10-22T17:14:22.173Z",
+    "browser": "153.0.8010.12",
+    "viewports": [
+      {
+        "width": 320,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 16,
+            "right": 304
+          }
+        },
+        "touchResult": {
+          "horizontal": 288,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 375,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 20,
+            "right": 355
+          }
+        },
+        "touchResult": {
+          "horizontal": 313,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 390,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 20,
+            "right": 370
+          }
+        },
+        "touchResult": {
+          "horizontal": 326,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 430,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 206.046875,
+            "height": 50
+          },
+          "overlap": false,
+          "card": {
+            "left": 20,
+            "right": 410
+          }
+        },
+        "touchResult": {
+          "horizontal": 361,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 768,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 241.328125,
+            "height": 51.5
+          },
+          "overlap": false,
+          "card": {
+            "left": 32,
+            "right": 736
+          }
+        },
+        "touchResult": {
+          "horizontal": 362,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 1024,
+        "hero": {
+          "overflow": 0,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": true
+        },
+        "download": {
+          "overflow": 0,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 241.328125,
+            "height": 51.5
+          },
+          "overlap": false,
+          "card": {
+            "left": 32,
+            "right": 992
+          }
+        },
+        "touchResult": {
+          "horizontal": 490,
+          "vertical": 165
+        },
+        "reducedMotion": true
+      },
+      {
+        "width": 1440,
+        "hero": {
+          "overflow": -15,
+          "mascotInsideViewport": true,
+          "mascotInsideArt": true,
+          "copyCovered": false,
+          "native": false
+        },
+        "download": {
+          "overflow": -15,
+          "navy": "rgb(25, 42, 53)",
+          "opacity": "1",
+          "button": {
+            "width": 241.328125,
+            "height": 51.5
+          },
+          "overlap": false,
+          "card": {
+            "left": 112.5,
+            "right": 1312.5
+          }
+        },
+        "touchResult": null,
+        "reducedMotion": true
+      }
+    ],
+    "errors": [],
+    "requests": [],
+    "notes": [],
+    "listeners": {
+      "before": {
+        "window": {
+          "scrollend": 1,
+          "resize": 4,
+          "scroll": 2,
+          "click": 1,
+          "pointerdown": 1,
+          "wheel": 1,
+          "touchstart": 1,
+          "touchmove": 1,
+          "touchend": 1,
+          "popstate": 1,
+          "hashchange": 1
+        },
+        "document": {
+          "selectionchange": 1,
+          "click": 1,
+          "keydown": 1
+        }
+      },
+      "after": {
+        "window": {
+          "scrollend": 1,
+          "resize": 4,
+          "scroll": 2,
+          "click": 1,
+          "pointerdown": 1,
+          "touchstart": 1,
+          "touchend": 1,
+          "wheel": 1,
+          "touchmove": 1,
+          "popstate": 1,
+          "hashchange": 1
+        },
+        "document": {
+          "selectionchange": 1,
+          "click": 1,
+          "keydown": 1
+        }
+      }
+    },
+    "tabReturn": {
+      "backgroundVisibility": "visible",
+      "foreground": "visible",
+      "scrollable": true
+    },
+    "historyTop": 99.875,
+    "htmlFeedbackFallbackRejected": true,
+    "feedback": {
+      "url": "https://mamihub.shop/api/feedback",
+      "method": "POST",
+      "mocked": true,
+      "payloadKeys": [
+        "email",
+        "role",
+        "category",
+        "rating",
+        "feedback"
+      ]
+    },
+    "contrast": {
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(223, 71, 120)",
+      "ratio": 3.9547251421399405,
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "normalTextThreshold": 4.5
+    },
+    "missingAlt": 0,
+    "brokenAnchors": [],
+    "focusVisible": {
+      "tag": "BODY",
+      "outline": "none"
+    },
+    "deferredDialog": {
+      "cancellableLoading": true,
+      "escapeRestoresFocus": true,
+      "reopen": true,
+      "explicitReloadRecoversFailedModule": true
+    }
+  },
+  "motionDiagnostics": {
+    "browser": "153.0.8010.12",
+    "note": "CDP frame diagnostics include recording/tracing overhead; not a physical-device FPS guarantee.",
+    "regression": {
+      "readableBeforeReveal": true,
+      "triggerBeforeViewport": true,
+      "navyStableOnEntry": true,
+      "hoverLayoutStable": true,
+      "reducedMotion": true
+    },
+    "runs": [
+      {
+        "video": "desktop-slow.webm",
+        "durationMs": 29105,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "input": "Playwright mouse wheel",
+        "samples": 326,
+        "faded": [],
+        "navyFailures": [],
+        "maxOverflow": 0,
+        "layoutShift": 0,
+        "frameTiming": {
+          "source": "Chrome DevTools Protocol DrawFrame events during recording",
+          "frames": 506,
+          "medianMs": 35.91,
+          "p95Ms": 51.89,
+          "maxMs": 164.209,
+          "idleGapsExcluded": 2
+        },
+        "chromeMetrics": {
+          "taskSeconds": 9.1977,
+          "scriptSeconds": 2.2519,
+          "layoutSeconds": 0.0475,
+          "styleSeconds": 0.2667
+        }
+      },
+      {
+        "video": "desktop-fast.webm",
+        "durationMs": 10127,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "input": "Playwright mouse wheel",
+        "samples": 123,
+        "faded": [],
+        "navyFailures": [],
+        "maxOverflow": 0,
+        "layoutShift": 0,
+        "frameTiming": {
+          "source": "Chrome DevTools Protocol DrawFrame events during recording",
+          "frames": 180,
+          "medianMs": 34.56,
+          "p95Ms": 56.64,
+          "maxMs": 216.561,
+          "idleGapsExcluded": 1
+        },
+        "chromeMetrics": {
+          "taskSeconds": 2.7083,
+          "scriptSeconds": 0.5732,
+          "layoutSeconds": 0.0451,
+          "styleSeconds": 0.1623
+        }
+      },
+      {
+        "video": "mobile-touch.webm",
+        "durationMs": 12712,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "input": "CDP native touch gestures",
+        "samples": 158,
+        "faded": [],
+        "navyFailures": [],
+        "maxOverflow": 0,
+        "layoutShift": 0,
+        "frameTiming": {
+          "source": "Chrome DevTools Protocol DrawFrame events during recording",
+          "frames": 411,
+          "medianMs": 16.76,
+          "p95Ms": 33.57,
+          "maxMs": 66.293,
+          "idleGapsExcluded": 0
+        },
+        "chromeMetrics": {
+          "taskSeconds": 2.5015,
+          "scriptSeconds": 0.3655,
+          "layoutSeconds": 0.073,
+          "styleSeconds": 0.2032
+        }
+      }
+    ],
+    "withoutVideo": {
+      "source": "Chrome DevTools Protocol DrawFrame events; no recording or readability polling",
+      "frames": 331,
+      "medianMs": 24.44,
+      "p95Ms": 35.41,
+      "maxMs": 71.437,
+      "idleGapsExcluded": 1
+    }
+  },
+  "performanceLimit": "Headless/video diagnostics are not proof of 60 FPS or real-device performance. No new controlled before/after performance claim.",
+  "backup": {
+    "privateRemoteDirectory": "/home/mamihubadmin/mamihub-backups/20261022-local-ui",
+    "bytes": 425243,
+    "sha256": "f5386ffa4a6b566e0286771d9eda0b5c91ddbe66b58db07f9e32b1c4855737dd",
+    "archiveListingVerified": true,
+    "includedInArtifacts": false
+  },
+  "rollback": "ssh mamihub /home/mamihubadmin/mamihub-backups/20261022-local-ui/rollback.sh",
+  "remaining": [
+    "Actual Google/admin account sign-in not performed; Google button now receives 200 with no origin errors",
+    "Real-device/iOS Safari unverified",
+    "APK release URL not supplied",
+    "Two inactive Model B race tests time out; see fullIntegrationLimitation",
+    "Historical migration checksum difference from previous release remains documented separately"
+  ],
+  "evidence": [
+    {
+      "path": ".tmp/current-ui-qa/asset-verification.json",
+      "bytes": 1029,
+      "sha256": "b45a3e03d652e5b5db8b77f07282949b5fb8e0abf38f346d3500c8bf28fa4162"
+    },
+    {
+      "path": ".tmp/current-ui-qa/google-origin.json",
+      "bytes": 521,
+      "sha256": "958fcaed60ef6bacf5ced7bff74d1c9e69243142f67841e9643426bc8f8fb1c9"
+    },
+    {
+      "path": ".tmp/current-ui-qa/http-qa.json",
+      "bytes": 2056,
+      "sha256": "bf362fd44a24ea6074a09ee1c4168889af393a95ad80e08acd35affcb88d2c24"
+    },
+    {
+      "path": ".tmp/current-ui-qa/marketplace-build-qa.json",
+      "bytes": 24351,
+      "sha256": "9cfbbf3fdaa1026d841d7e9cdda4bd49ba69fab9fbdf5d834ec2384e1deb3dbf"
+    },
+    {
+      "path": ".tmp/current-ui-qa/marketplace-live-assets.json",
+      "bytes": 2064,
+      "sha256": "fe075077c4ba4ef7fd7e390b742fde0ddc1d0207b54517127f1b09cfa389b409"
+    },
+    {
+      "path": ".tmp/current-ui-qa/server-manifest.json",
+      "bytes": 134421,
+      "sha256": "1eab91b48d1097eefcc2dd83beaeb5512b56d0683c760f8591cf58befcc6a270"
+    },
+    {
+      "path": ".tmp/current-ui-qa/word-reveal-1440.png",
+      "bytes": 186538,
+      "sha256": "972bc7cd5b526c7c1baee1efc18a4fd191ab74a162ede5b2011163c32148c107"
+    },
+    {
+      "path": ".tmp/current-ui-qa/word-reveal-390.png",
+      "bytes": 66335,
+      "sha256": "0d5804874427467184b3bae687092dad845a9719d06f25ceaa9826c2be914d8f"
+    },
+    {
+      "path": ".tmp/current-ui-qa/word-reveal.json",
+      "bytes": 2925,
+      "sha256": "35c9b6021bb4d37680a1afc4adf387be653132df7dfc877392a70463177f3915"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/download-1024.png",
+      "bytes": 135906,
+      "sha256": "b96680cf3532d165a9bdaed6c4f3b95248464c3156623e3a885c0ddacc90a5d0"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/download-1440.png",
+      "bytes": 146980,
+      "sha256": "259fcf832202043d54e7ed1c939c5f444055893697461663b6b230681b6cf805"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/download-320.png",
+      "bytes": 94770,
+      "sha256": "0655467e157c361d13699ffc6abef3cad690fe1baabfc2d7935305a48f460d3a"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/download-375.png",
+      "bytes": 105489,
+      "sha256": "9f5305c4463ce3b1f4ce2fa18dc790e9facf586ac5775c7fb1c273b3b2d66182"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/download-390.png",
+      "bytes": 106317,
+      "sha256": "2f4b3d9e7d1c78dbc8bc18703a2872c4b5e430c209d3e71ecfc3ad325203c7c1"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/download-430.png",
+      "bytes": 109751,
+      "sha256": "b9ffa798ac8838d8730cb3e7cb15d8c52a345dc1b1c4a98f3cc7a2014222a587"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/download-768.png",
+      "bytes": 131022,
+      "sha256": "bebf19f515f567c147bd78cef6e985135036abc44448523da8522106a9999f6b"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/extra-checks.json",
+      "bytes": 113,
+      "sha256": "3a7f38ba0007567ab574712f580067ad8816eee8fbfc262907ca97009ee1b5a8"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/hero-1024.png",
+      "bytes": 262589,
+      "sha256": "b6e81f2854508b8b18781d64fa36ba02f95fe4177face7ff662cd84c012b207b"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/hero-1440.png",
+      "bytes": 338422,
+      "sha256": "37c635143725f2db1730187f69e07795dda3f1dd22704e1248d6b04a9c46a40f"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/hero-320.png",
+      "bytes": 166969,
+      "sha256": "4985a9ca1c9d34f07a25276caa7727fd9106f47c5146726233b608966516331d"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/hero-375.png",
+      "bytes": 189090,
+      "sha256": "abd02e40486a5617e45292181bc1d909331cef92d4117fa5c113f87a44357013"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/hero-390.png",
+      "bytes": 191146,
+      "sha256": "f16f405f005d0c244c54c0911023850fcd7c05f5483eec074ebfc53d7d63662d"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/hero-430.png",
+      "bytes": 196853,
+      "sha256": "abbec4dcef22838393ef304a781ca64871f5643dda3b97a3867a221908e91948"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/hero-768.png",
+      "bytes": 234632,
+      "sha256": "26f29a170da97b9945a52221a9363b5b9df6573eec57a8d1d07754f9cb6026e9"
+    },
+    {
+      "path": ".tmp/current-ui-qa/landing-production/report.json",
+      "bytes": 6080,
+      "sha256": "4242bd8a959e435f0a1a38240c6fd3de16ee9850ae297323ce3c571d8bf87389"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/apk-first-entry.png",
+      "bytes": 114881,
+      "sha256": "5826527b4f79dfb9fbb4d6bb98e8cdd61a9cb8316253d2cd2f6fa3881ba95540"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/apk-settled.png",
+      "bytes": 162028,
+      "sha256": "157b86cc492eebbae4694eddd8b4d81b3431d41053ff764b534d7b8171247c07"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-fast-2s.png",
+      "bytes": 496467,
+      "sha256": "5fddb8fcd040787c9d79a72e185474581b73859169b8a85544a19bdd0bcc4ac3"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-fast-3s.png",
+      "bytes": 235542,
+      "sha256": "1fd411f56967f3a1573b5839e7e641f62195e7897cd579b424f16d6a69f53a53"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-fast-5s.png",
+      "bytes": 351420,
+      "sha256": "5546d8043d8fc09cd57ca27b36a860d34212a3b62e96fd81928b86337efdc032"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-fast-trace.json",
+      "bytes": 4199056,
+      "sha256": "23be5525044b85ea31f767bbe8b29738c896425f085cda67dd439e3ac992c68c"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-fast.webm",
+      "bytes": 2211995,
+      "sha256": "1769149ac2b287816279e9af7d343f85cb85fd5503cb4f4f0f5589870f5315b2"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-no-video-trace.json",
+      "bytes": 6915250,
+      "sha256": "243187bfa8d4082a68dc9f0d5495272b6fb0c4477e7957f40651653d4b35a79c"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-slow-14s.png",
+      "bytes": 502411,
+      "sha256": "8e0c5c47a73d83fceb8d3b988d5f124da25c03eaea272615b31983755174f003"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-slow-4s.png",
+      "bytes": 398341,
+      "sha256": "b00af3ea2a79a9f4e44b73571a23a1c68d97bde82f045a552169885b1bc2267d"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-slow-9s.png",
+      "bytes": 295669,
+      "sha256": "e01e1767519de2910ae64c0cca11733336b1e56327f17b3863ecb16959188a38"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-slow-trace.json",
+      "bytes": 10481585,
+      "sha256": "714ad0ab1ade4b90f358f1cad4fc4f6651e3912965ddc12c27ac8b95ad3b1cb5"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/desktop-slow.webm",
+      "bytes": 3983198,
+      "sha256": "c03647ce7a8380f762142206a9fc7ac1a581b003e9b6d9fbb618d77a3e018c2e"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/mobile-touch-7s.png",
+      "bytes": 220108,
+      "sha256": "4caa644cd7af01da4ec0f9d2b9de074158d856a7723dabd49a2af6af1ae346c6"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/mobile-touch-trace.json",
+      "bytes": 7291098,
+      "sha256": "a0368115ff774d38d3264a3ab9f4bb34db8a1212ebd056ec2e641e459134fb10"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/mobile-touch.webm",
+      "bytes": 1340284,
+      "sha256": "79cf1764ad89c1f23d13cffe9863eb6f6c9ec551b8863285d606385879cca1cf"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/production-fast-frame.png",
+      "bytes": 379715,
+      "sha256": "4521c7661dea6276a794058210c9d26b7cc5bb732dcd51a0bf387487a0583799"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/production-hero-frame.png",
+      "bytes": 614332,
+      "sha256": "fd604efb2a681df632ff4c3d1bb54affb4ddff59e79537df175ddcafa1c47362"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/production-mobile-frame.png",
+      "bytes": 155970,
+      "sha256": "de51ba62b20da761a53d370b68c2c18a564554283af09f5ba12e45624d856b62"
+    },
+    {
+      "path": ".tmp/current-ui-qa/motion/report.json",
+      "bytes": 2693,
+      "sha256": "95a7f03fc88b087df3af46a6be114776d21f6637d7c7bacfe426b640c62196f1"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-current/.last-run.json",
+      "bytes": 45,
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/.last-run.json",
+      "bytes": 45,
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/.last-run.json",
+      "bytes": 45,
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-1440-about.png",
+      "bytes": 238246,
+      "sha256": "a3091bece76c9ab792cc7453e8d40dd1e03fa536078c33b539ba3e8d5973fcf4"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-1440-home.png",
+      "bytes": 2349023,
+      "sha256": "a1816d58bf429ab7b83cd1376039abce08db8f41ca1ea825452bc323ee6043a5"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-1440-login.png",
+      "bytes": 305984,
+      "sha256": "bd87c903737602f04207fce430817a94198a8feb863a180955f2f1c05a69d145"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-1440-products.png",
+      "bytes": 626198,
+      "sha256": "6810866ecac875ba672222184aeaaffb15e36f3e8600024e09078bd13760b5be"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-390-about.png",
+      "bytes": 235488,
+      "sha256": "29c935440bc7d16efd744299e1d1524fa266edd655e3696dc9a66e7b1aee3a76"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-390-home.png",
+      "bytes": 1319808,
+      "sha256": "f27ca28ba0ab668a3e8eae6d884b2b57c3c368a9cc029656570c099eacbbd75e"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-390-login.png",
+      "bytes": 51681,
+      "sha256": "18fa9cf44dba980bec77a2bf7ae7719b2126612f7882ed182efb2da06f582990"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-390-products.png",
+      "bytes": 918961,
+      "sha256": "0f4e2cd6c492e231190017a10d209aac234c85bd36a8ed522c9b08d445c01ec9"
+    },
+    {
+      "path": ".tmp/current-ui-qa/public-marketplace/marketplace-browser.json",
+      "bytes": 179,
+      "sha256": "d1dca1892be58190712bbde4a419e315e1cfc4e0b18350f6a16fe5fb0171a0cb"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-current/admin-feedback-admin-can-r-0283b-dback-safely-and-refresh-it/admin-feedback-desktop.png",
+      "bytes": 68126,
+      "sha256": "4a464e28ea8256432da4521266a318bc6ccd69e22678c37a9f1b08cb797569e1"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-current/admin-feedback-empty-feedb-98e09--mobile-menu-remains-usable/admin-feedback-mobile.png",
+      "bytes": 27136,
+      "sha256": "88a0bfffb49ec629b9f0ceaff2b6231a23d213ff735026f1351d83521eb21c4c"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-current/current-marketplace-curren-2639b-ughout-navigation-at-1440px/current-marketplace-1440.png",
+      "bytes": 428531,
+      "sha256": "56c9a82c2df9494c1314f36eaadc8381674bb2d4cf33b48e10651c14c69a1df4"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-current/current-marketplace-curren-3ac9f-oughout-navigation-at-375px/current-marketplace-375.png",
+      "bytes": 385539,
+      "sha256": "e85e4ff8355d4da133d759fb5ce1d15305092664b0df45c10838f62783aadf96"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/about-1440.png",
+      "bytes": 242661,
+      "sha256": "5d9ed02516c97c9a2c2e540056e43aadc4a2aae00e55539e7ad5f1b5c16822fb"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/about-375.png",
+      "bytes": 231485,
+      "sha256": "f7aa946c7bdb950110758dba61f74f92bde13205b8b0964a207f8e3720bf5e32"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/faq-1440.png",
+      "bytes": 199458,
+      "sha256": "6b2f49d784ae97be65ff197db95eecf887f48d6692f2c46d1bb3e935eee47fde"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/faq-375.png",
+      "bytes": 171799,
+      "sha256": "b9e5ce03135b5f834a8a86c466c27b0a9ec6237a80a2414b65e71541afd9e247"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/help-1440.png",
+      "bytes": 469794,
+      "sha256": "c8226b6d2685aec3c6db17de77e20f89a234769823d8b1aa99d2629921855786"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/help-375.png",
+      "bytes": 423713,
+      "sha256": "d63d5cb22ebe9486414c145ce7d74c5c7fbd1adcc1404c182131fd453f817c23"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/unknown-page-1440.png",
+      "bytes": 114064,
+      "sha256": "d29d046f0487bcb1ea4362d80106f447d0c87d9ccccfdf1f50297367fb46916f"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-information/information-information-pa-8e373-t-desktop-and-mobile-widths/unknown-page-375.png",
+      "bytes": 102166,
+      "sha256": "9d230624518d941b80d991de4a7777315abe206aed6267a724325d67be851224"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/admin-completion-new-secti-ba7f2--existing-drawer-navigation/audit-mobile.png",
+      "bytes": 41720,
+      "sha256": "a63fadc2554233a410c493d43edd1684789f711756cf89015597e385b03c8f66"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/admin-portal-mobile-drawer-b811f-without-stretching-the-page/admin-listings-mobile.png",
+      "bytes": 42775,
+      "sha256": "a27f5de277999f3a4294366ec49e0925ffa1246c75a056467b5cd25233c1e55e"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/admin-portal-portal-shell--b728e-igation-stays-outside-admin/admin-dashboard-desktop.png",
+      "bytes": 115565,
+      "sha256": "458b3a656313c79117686bff65ad08bb8a349dae00f40db7fcaa09596f3a264d"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/about-1440.png",
+      "bytes": 242661,
+      "sha256": "5d9ed02516c97c9a2c2e540056e43aadc4a2aae00e55539e7ad5f1b5c16822fb"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/about-375.png",
+      "bytes": 231485,
+      "sha256": "f7aa946c7bdb950110758dba61f74f92bde13205b8b0964a207f8e3720bf5e32"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/faq-1440.png",
+      "bytes": 199458,
+      "sha256": "6b2f49d784ae97be65ff197db95eecf887f48d6692f2c46d1bb3e935eee47fde"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/faq-375.png",
+      "bytes": 171799,
+      "sha256": "b9e5ce03135b5f834a8a86c466c27b0a9ec6237a80a2414b65e71541afd9e247"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/help-1440.png",
+      "bytes": 469794,
+      "sha256": "c8226b6d2685aec3c6db17de77e20f89a234769823d8b1aa99d2629921855786"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/help-375.png",
+      "bytes": 423713,
+      "sha256": "d63d5cb22ebe9486414c145ce7d74c5c7fbd1adcc1404c182131fd453f817c23"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/unknown-page-1440.png",
+      "bytes": 114064,
+      "sha256": "d29d046f0487bcb1ea4362d80106f447d0c87d9ccccfdf1f50297367fb46916f"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/information-information-pa-8e373-t-desktop-and-mobile-widths/unknown-page-375.png",
+      "bytes": 102166,
+      "sha256": "9d230624518d941b80d991de4a7777315abe206aed6267a724325d67be851224"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/orders-buyer-receipt-is-av-1a5b7-ly-after-shipping-SHIPPING-/buyer-SHIPPING-mobile.png",
+      "bytes": 66946,
+      "sha256": "8a1e8bcb9c05165ec10a131f94088fad69f58ee0068c36d02fb3a44de1f4751d"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/orders-buyer-receipt-is-av-97166-y-after-shipping-PREPARING-/buyer-PREPARING-mobile.png",
+      "bytes": 61150,
+      "sha256": "3f61ebab8a353977ff2eec1cb47a1a21060088aef0f6d0b54d0d91828ae74e89"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/orders-buyer-receipt-is-av-dad0e--after-shipping-PROCESSING-/buyer-PROCESSING-mobile.png",
+      "bytes": 61416,
+      "sha256": "f56d2d35ee4b351b3e055c33581624fb116e5f1c7d4a1af6d85b2897c76b999a"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/orders-seller-confirms-pre-7182a-ctions-replacing-each-other/seller-shipping-mobile.png",
+      "bytes": 59903,
+      "sha256": "33e2dbd7e7fbe6413f9c8033903beb69c40d117501f223d98760312728543f2f"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-condition-and-age--e9a49-from-the-current-form-value/condition-choices-mobile.png",
+      "bytes": 11775,
+      "sha256": "4632bf8e8d0fa514f0337f35eed54e4df7fce4f3aa0f4c16f67dfa72f8dbb08b"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/description-1024.png",
+      "bytes": 35707,
+      "sha256": "b8e632bbd9de3eb70278b8a6c366d1d66354377a26d1fea1f22e6b54a5c2616b"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/description-1440.png",
+      "bytes": 35464,
+      "sha256": "fb1a7d43af670ba9517361e42b37a1278e920b370f3990f31ec4dfe6b261f372"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/description-375.png",
+      "bytes": 35803,
+      "sha256": "ca865e1ab4dc47b6cbbf78d28dba08f4e1133e05732949210080a244025f6d00"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/description-430.png",
+      "bytes": 36070,
+      "sha256": "942be5d420d673f0747789e0a7d87ba3e836edf65043c9a2bf4f9ca8cbef494c"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/description-768.png",
+      "bytes": 35481,
+      "sha256": "a606e4c61b3ed317cdb8873bfccd59e32d37113dee075a0fec0582e0bd37e29d"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/pricing-1024.png",
+      "bytes": 54096,
+      "sha256": "2be4f2c2f7355e03c51d4416b8d9403bab3a7372547ff2aeaf3765814c4a4ed3"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/pricing-1440.png",
+      "bytes": 53554,
+      "sha256": "72af41c1485cd9899e1e06cf74e0c25bdfe34759e2e6ef92fc97d0fa55ece884"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/pricing-375.png",
+      "bytes": 52827,
+      "sha256": "770603e855ca521a8dbb130eef7fa755b26d5d266a4ce59b5f3ae2c174f5c10a"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/pricing-430.png",
+      "bytes": 53411,
+      "sha256": "60c6a8558ec5790793bba756d47a5cf56b9f7bbddaaa6386ed389d66b76bb5e2"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-description-and-pr-7a3aa-onfidence-on-keyboard-click/pricing-768.png",
+      "bytes": 53310,
+      "sha256": "f460a6f2c00e5b2e301651a654d9253af6fca7fcf81718941c4184ef54090448"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-name-only-matches--f9f28-unsupported-suggested-price/name-only-matched-products-mobile.png",
+      "bytes": 74195,
+      "sha256": "2c858d29d30c572f01a025a6e57670ca3b4dd9a65ae77e5dbbf22ebcce1ecef2"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-product-detail-displays-real-remaining-stock-2/detail-stock-mobile.png",
+      "bytes": 48983,
+      "sha256": "5dfd676be2f393e04a53c04abdb4a6694193911c3120fc14a06eb13aec564948"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-renders-LOW-assessment-and-fits-mobile-width/pricing-mobile.png",
+      "bytes": 45273,
+      "sha256": "8e56c580852523eec698d97e70a3852b1adb81e2b76204013381bf6d60600d3b"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-renders-sparse-evi-a3cf9-n-legacy-AI-text-is-English/pricing-limited-mobile.png",
+      "bytes": 56923,
+      "sha256": "3cb69bda1fac408bef2ffe4c4935593bc6d45b37e0a9bbbd5e6d18904d680545"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-sale-quantity-defa-a64d7-separate-from-free-exchange/listing-stock-mobile.png",
+      "bytes": 64069,
+      "sha256": "18a16f7f1e35e5056f0f0ffff5d3953c60a6d9b609df848306c2ec4bee17aeb2"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-shows-matched-iden-90dfc-efore-applying-a-suggestion/ai-pricing-evidence-desktop.png",
+      "bytes": 99133,
+      "sha256": "aca3c75880b3be1776583dcafb7867bd6682d154db182548e597b665b726b6b2"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-shows-matched-iden-90dfc-efore-applying-a-suggestion/ai-pricing-evidence-mobile.png",
+      "bytes": 68577,
+      "sha256": "d35a8612da8264a460ea24e3d1a2eee74e310facc28a25cc8502b577e3b5e8b7"
+    },
+    {
+      "path": ".tmp/current-ui-qa/playwright-release-final/pricing-renders-LOW-assessment-and-fits-mobile-width/attachments/Pricing-card-mobile-3ef956750377a1b1d0cda811e2ae17fbcba20e13.png",
+      "bytes": 45273,
+      "sha256": "8e56c580852523eec698d97e70a3852b1adb81e2b76204013381bf6d60600d3b"
+    }
+  ]
+}

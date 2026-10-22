@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { supportEmail, supportMailto } from '../src/lib/supportEmail';
+import { FREE_EXCHANGE_ENABLED } from '../src/lib/features';
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/**', route => route.fulfill({ json: new URL(route.request().url()).pathname.endsWith('/products') ? { items: [], total: 0, page: 1, limit: 24 } : [] }));
@@ -42,17 +43,17 @@ test('configured Help and Footer support mailto stay public without sending mail
 test('public information routes, titles, navigation and footer links work without login', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  for (const [path, title] of [['/about', 'Giới thiệu Mamihub'], ['/help', 'Hướng dẫn Mamihub'], ['/faq', 'Câu hỏi thường gặp']]) {
+  for (const [path, title] of [['/about', 'Giới thiệu MamiHub'], ['/help', 'Hướng dẫn MamiHub'], ['/faq', 'Câu hỏi thường gặp']]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Thông tin Mamihub' }).locator('[aria-current="page"]')).toHaveAttribute('href', path);
-    await expect(page).toHaveTitle(/Mamihub/);
+    await expect(page.getByRole('navigation', { name: 'Thông tin MamiHub' }).locator('[aria-current="page"]')).toHaveAttribute('href', path);
+    await expect(page).toHaveTitle(/MamiHub/);
     await page.reload();
     await expect(page.getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible();
   }
-  await page.locator('footer').getByRole('link', { name: 'Giới thiệu Mamihub', exact: true }).click();
+  await page.locator('footer').getByRole('link', { name: 'Giới thiệu MamiHub', exact: true }).click();
   await expect(page).toHaveURL(/\/about$/);
-  await page.getByRole('navigation', { name: 'Thông tin Mamihub' }).getByRole('link', { name: 'Hướng dẫn sử dụng' }).click();
+  await page.getByRole('navigation', { name: 'Thông tin MamiHub' }).getByRole('link', { name: 'Hướng dẫn sử dụng' }).click();
   await expect(page).toHaveURL(/\/help$/);
   expect(errors).toEqual([]);
 });
@@ -63,15 +64,17 @@ test('guide links preserve existing anchors and scroll to the readable section',
   await expect(page).toHaveURL(/\/help#sell$/);
   await expect(page.locator('#sell')).toBeInViewport();
   await expect.poll(() => page.locator('#sell').evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThan(90);
-  for (const id of ['buy', 'sell', 'free', 'account', 'reports', 'pricing']) {
+  const guides = ['buy', 'sell', ...(FREE_EXCHANGE_ENABLED ? ['free'] : []), 'account', 'reports', 'pricing'];
+  for (const id of guides) {
     await page.goto('/help#' + id);
     await expect(page.locator('#' + id)).toBeInViewport();
   }
+  if (!FREE_EXCHANGE_ENABLED) await expect(page.locator('#free')).toHaveCount(0);
 });
 
 test('FAQ is collapsed initially and opens/closes by keyboard', async ({ page }) => {
   await page.goto('/faq');
-  const question = page.locator('summary').filter({ hasText: 'Đăng ký bằng Google có dùng mật khẩu Mamihub được không?' });
+  const question = page.locator('summary').filter({ hasText: 'Đăng ký bằng Google có dùng mật khẩu MamiHub được không?' });
   const details = page.locator('details').filter({ has: question });
   await expect(details).not.toHaveAttribute('open');
   await question.focus();
@@ -87,10 +90,10 @@ test('404 offers recovery and static pages work even when the API is unavailable
   await page.route('**/api/**', route => route.fulfill({ status: 503, json: { message: 'Temporarily unavailable' } }));
   await page.goto('/unknown-page');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
-  await page.getByRole('link', { name: 'Xem cách sử dụng Mamihub' }).click();
-  await expect(page.getByRole('heading', { name: 'Hướng dẫn Mamihub', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Xem cách sử dụng MamiHub' }).click();
+  await expect(page.getByRole('heading', { name: 'Hướng dẫn MamiHub', level: 1 })).toBeVisible();
   await page.goto('/about');
-  await expect(page.getByRole('heading', { name: 'Giới thiệu Mamihub' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Giới thiệu MamiHub' })).toBeVisible();
   await page.goto('/faq');
   await expect(page.getByRole('heading', { name: 'Câu hỏi thường gặp', level: 1 })).toBeVisible();
 });

@@ -11,6 +11,11 @@ html {
 .reveal-line {
   display: block;
 }
+.landing-page .reveal-line .motion-word {
+  display: inline-block;
+  color: inherit;
+  transform-origin: 50% 80%;
+}
 .hero-copy h1 > .reveal-line,
 .landing-page h2 > .reveal-line {
   color: inherit;

@@ -3,8 +3,8 @@ import { FREE_EXCHANGE_ENABLED } from '../src/lib/features';
 
 const response = { status: 'AVAILABLE', source: 'AI', recommendedPrice: 430000, minPrice: 390000, maxPrice: 460000,
   sellerPrice: 550000, priceAssessment: 'HIGH', confidence: 'HIGH', similarListingCount: 18, reasons: ['Tình trạng sản phẩm còn tốt.'] };
-const card = (page: Page) => page.getByRole('region', { name: 'Gợi ý giá từ Mamihub AI' });
-const analyze = (page: Page) => card(page).getByRole('button', { name: 'Phân tích giá với Mamihub AI' });
+const card = (page: Page) => page.getByRole('region', { name: 'Gợi ý giá từ MamiHub AI' });
+const analyze = (page: Page) => card(page).getByRole('button', { name: 'Phân tích giá với MamiHub AI' });
 async function fillPricing(page: Page) {
   await page.locator('#product-name').fill('Ghế ăn IKEA Antilop');
   await page.locator('#price-input').fill('550000');
@@ -102,7 +102,7 @@ test('explains a purchase-price estimate and deduplicates legacy SKU identity wh
   await expect(card(page)).toContainText('ước tính từ giá mua mới 1.200.000đ');
   await expect(card(page)).toContainText('chưa phải giá được xác nhận từ thị trường');
   await expect(card(page)).toContainText('1.736.500đ · Chưa rõ mới/cũ');
-  await expect(card(page)).toContainText('Nguồn đã dùng để tính giá: 0 tin Mamihub + 0 nguồn tham khảo thị trường');
+  await expect(card(page)).toContainText('Nguồn đã dùng để tính giá: 0 tin MamiHub + 0 nguồn tham khảo thị trường');
   await expect(card(page).getByRole('button', { name: 'Dùng giá 741.000đ' })).toBeVisible();
   await expect(page.locator('#price-input')).toHaveValue('3.000.000');
 });
@@ -352,11 +352,11 @@ test('shows local loading, sends numeric price and applies only on explicit clic
   });
   try {
     await analyze(page).click();
-    await expect(card(page).getByText('Mamihub đang phân tích giá...')).toBeVisible();
+    await expect(card(page).getByText('MamiHub đang phân tích giá...')).toBeVisible();
     await expect(page.locator('#product-name')).toBeEnabled();
     await expect(page.locator('#btn-submit')).toBeEnabled();
   } finally { release(); }
-  await expect(card(page).getByText('Mamihub AI', { exact: true })).toBeVisible();
+  await expect(card(page).getByText('MamiHub AI', { exact: true })).toBeVisible();
   expect(payload).toMatchObject({ sellerPrice: 550000, originalPrice: 690000, listingType: 'SALE', name: 'Ghế ăn IKEA Antilop', usageDuration: 'THREE_TO_SIX_MONTHS' });
   expect(payload).not.toHaveProperty('images');
   expect(payload).not.toHaveProperty('userId');
@@ -393,7 +393,7 @@ test('renders sparse evidence cautiously in Vietnamese even when legacy AI text 
   } }));
   await analyze(page).click();
   await expect(card(page)).toContainText('4 sản phẩm tương tự · Độ tin cậy: Thấp');
-  await expect(card(page)).toContainText('1 tin Mamihub + 3 nguồn tham khảo thị trường');
+  await expect(card(page)).toContainText('1 tin MamiHub + 3 nguồn tham khảo thị trường');
   await expect(card(page)).toContainText('cần thêm dữ liệu để đánh giá chính xác hơn');
   await expect(card(page)).toContainText('Dữ liệu hiện tại còn hạn chế, vì vậy mức giá đề xuất chỉ mang tính tham khảo.');
   await expect(card(page)).not.toContainText('Các nguồn giá sản phẩm mới đã được điều chỉnh');
@@ -614,8 +614,8 @@ test('description and pricing card wrap at requested widths, expose confidence o
     marketSources: { internalCount: 0, externalCount: 1 }, reasonCodes: ['SOURCE_COUNTS', 'CONDITION_USAGE'] } }));
   await analyze(page).click();
   await expect(card(page)).toContainText('Độ tin cậy: Thấp');
-  await expect(card(page)).toContainText('Hiện Mamihub mới tìm được 1 giá tham khảo phù hợp');
-  await expect(card(page)).toContainText('Vì sao Mamihub đề xuất mức giá này?');
+  await expect(card(page)).toContainText('Hiện MamiHub mới tìm được 1 giá tham khảo phù hợp');
+  await expect(card(page)).toContainText('Vì sao MamiHub đề xuất mức giá này?');
   const explanation = card(page).locator('summary');
   await explanation.focus();
   await explanation.press('Enter');
@@ -661,12 +661,12 @@ test('supports older/custom baby ages, synchronizes preview and rejects invalid 
   await expect(page.locator('#recommended-age-max-error')).toHaveCount(0);
 });
 
-test('shows both market sources and avoids claiming external baseline is Mamihub-only', async ({ page }) => {
+test('shows both market sources and avoids claiming external baseline is MamiHub-only', async ({ page }) => {
   await fillPricing(page);
   await page.route('**/api/products/pricing-suggestion', route => route.fulfill({ json: { ...response, source: 'BASELINE', similarListingCount: 10, confidence: 'MEDIUM', marketSources: { internalCount: 2, externalCount: 8 } } }));
   await analyze(page).click();
   await expect(card(page)).toContainText('Gợi ý ước tính');
-  await expect(card(page)).toContainText('2 tin Mamihub + 8 nguồn tham khảo thị trường');
+  await expect(card(page)).toContainText('2 tin MamiHub + 8 nguồn tham khảo thị trường');
   await expect(card(page)).toContainText('Độ tin cậy: Trung bình');
 });
 
@@ -704,7 +704,7 @@ test('external-only comparables use market labels and real source counts', async
   await expect(card(page)).toContainText('KHOẢNG GIÁ THAM KHẢO');
   await expect(card(page)).not.toContainText('KHOẢNG GIÁ ƯỚC TÍNH');
   await expect(card(page)).toContainText('4 sản phẩm tương tự');
-  await expect(card(page)).toContainText('0 tin Mamihub + 4 nguồn tham khảo thị trường');
+  await expect(card(page)).toContainText('0 tin MamiHub + 4 nguồn tham khảo thị trường');
   await expect(card(page)).not.toContainText('0 sản phẩm tương tự');
 });
 
@@ -732,6 +732,6 @@ test('shows market loading only after server progress, handles fragmented stream
   await expect(card(page)).toContainText('Đang tham khảo thêm giá thị trường...');
   await expect(page.locator('#btn-submit')).toBeEnabled();
   await page.evaluate(() => { (window as Window & { releasePricingStream?: () => void }).releasePricingStream?.(); });
-  await expect(card(page).getByText('Mamihub AI', { exact: true })).toBeVisible();
+  await expect(card(page).getByText('MamiHub AI', { exact: true })).toBeVisible();
   await expect(page.locator('#price-input')).toHaveValue('550.000');
 });
