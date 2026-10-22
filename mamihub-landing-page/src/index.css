@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --mamihub-pink: #E95483;
+  --mamihub-blush: #FFF0F5;
+  --mamihub-cream: #FFF9F6;
+  --mamihub-navy: #172238;
+  --font-display: "Baloo Bhaijaan 2", cursive, sans-serif;
+  --font-ui: "Be Vietnam Pro", sans-serif;
+}
+
+.font-display {
+  font-family: "Baloo Bhaijaan 2", cursive, sans-serif;
+}
+
+.font-ui {
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+
+@keyframes float-subtle {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-16px) rotate(-3deg); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+.animate-float-subtle {
+  animation: float-subtle 4s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3.5s ease-in-out infinite;
+}
+
+html {
+  scroll-behavior: smooth;
+}
