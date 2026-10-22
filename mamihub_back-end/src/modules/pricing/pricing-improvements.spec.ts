@@ -177,7 +177,7 @@ describe('separate retail/used evidence and sparse pricing', () => {
 
 describe('quality-based cache TTL', () => {
   afterEach(() => vi.useRealTimers());
-  it.each([[0, 45], [1, 360], [2, 1440]] as const)('%s references expires after %s minutes', async (count, minutes) => {
+  it.each([[0, 5], [1, 360], [2, 1440]] as const)('%s references expires after %s minutes', async (count, minutes) => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-08T00:00:00Z'));
     const table = { upsert: vi.fn().mockResolvedValue({}) };
     const cache = new ExternalMarketCacheService({ externalMarketCache: table } as unknown as PrismaService, new ConfigService());

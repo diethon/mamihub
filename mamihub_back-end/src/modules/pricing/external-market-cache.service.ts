@@ -32,6 +32,11 @@ export interface ExternalCacheLookup {
   hit: boolean; negative: boolean; expired: boolean; invalid: boolean; storageAvailable: boolean; results: ExternalPriceReference[];
   matchedProducts?: MatchedMarketProduct[];
 }
+export function marketCacheTtlMinutes(settings: ReturnType<typeof externalMarketConfig>, references: ExternalPriceReference[]): number {
+  // Missing/unknown prices and missing condition are weak evidence, not a six-hour price cache.
+  if (!references.some(item => item.condition && item.condition !== 'UNKNOWN')) return Math.min(5, settings.negativeCacheTtlMinutes);
+  return references.length === 1 ? settings.singleCacheTtlMinutes : settings.cacheTtlMinutes;
+}
 const cacheFields = new Set(['title', 'price', 'currency', 'source', 'sourceUrl', 'capturedAt', 'condition', 'usageDuration', 'hasDefects', 'originalPrice', 'brand', 'model', 'category']);
 export function readCachedExternalReferences(value: unknown, query: MarketSearchQuery): ExternalPriceReference[] | null {
   if (!Array.isArray(value)) return null;
@@ -67,7 +72,7 @@ export class ExternalMarketCacheService {
   async get(cacheKey: string, provider: string, query: MarketSearchQuery): Promise<ExternalCacheLookup> {
     const miss: ExternalCacheLookup = { hit: false, negative: false, expired: false, invalid: false, storageAvailable: true, results: [] };
     try {
-      const record = await this.db.externalMarketCache.findUnique({ where: { cacheKey_provider: { cacheKey, provider } }, select: { results: true, expiresAt: true } });
+      const record = await this.db.externalMarketCache.findUnique({ where: { cacheKey_provider: { cacheKey, provider } }, select: { results: true, expiresAt: true, updatedAt: true } });
       if (!record) return miss;
       const expiry = record.expiresAt.getTime();
       if (!Number.isFinite(expiry)) return { ...miss, invalid: true };
@@ -77,6 +82,8 @@ export class ExternalMarketCacheService {
       const references = readCachedExternalReferences(envelope ? envelope.references : record.results, query);
       const matchedProducts = envelope ? normalizeMatchedProducts(envelope.matchedProducts, query) : [];
       if (references === null || (envelope && Array.isArray(envelope.matchedProducts) && matchedProducts.length !== envelope.matchedProducts.length)) return { ...miss, invalid: true };
+      // Apply the shorter weak-evidence lifetime to records written before this policy too.
+      if (record.updatedAt instanceof Date && record.updatedAt.getTime() + marketCacheTtlMinutes(externalMarketConfig(this.config), references) * 60000 <= Date.now()) return { ...miss, expired: true };
       return { ...miss, hit: true, negative: references.length === 0 && matchedProducts.length === 0, results: references, ...(envelope ? { matchedProducts } : {}) };
     } catch { return { ...miss, storageAvailable: false }; }
   }
@@ -87,7 +94,7 @@ export class ExternalMarketCacheService {
     const matchedProducts = normalizeMatchedProducts(products, query);
     if (matchedProducts.length !== products.length) return false;
     const settings = externalMarketConfig(this.config);
-    const ttl = references.length === 0 ? matchedProducts.length ? Math.min(15, settings.negativeCacheTtlMinutes) : settings.negativeCacheTtlMinutes : references.length === 1 ? settings.singleCacheTtlMinutes : settings.cacheTtlMinutes;
+    const ttl = marketCacheTtlMinutes(settings, references);
     const jsonReferences = references.map(jsonReference);
     const data = {
       query: query.query, results: matchedProducts.length ? { version: 1, references: jsonReferences,

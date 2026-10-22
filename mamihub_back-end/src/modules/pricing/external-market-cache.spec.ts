@@ -42,6 +42,18 @@ describe('normalized provider-aware cache keys', () => {
   });
 });
 describe('PostgreSQL cache read/write boundary', () => {
+  it('limits empty, product-only and unknown-condition entries to five minutes and ages out old weak entries', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-07T10:00:00.000Z'));
+    const f = fixture();
+    for (const references of [[], [{ ...row, condition: 'UNKNOWN' as const }]]) {
+      await f.cache.set(key, 'http_json', query, references);
+      expect(f.table.upsert.mock.lastCall?.[0].create.expiresAt).toEqual(new Date('2026-10-07T10:05:00.000Z'));
+    }
+    await f.cache.set(key, 'http_json', query, [], [{ title: row.title, price: null, condition: 'UNKNOWN', sourceUrl: 'https://commerce.example/antilop' }]);
+    expect(f.table.upsert.mock.lastCall?.[0].create.expiresAt).toEqual(new Date('2026-10-07T10:05:00.000Z'));
+    f.table.findUnique.mockResolvedValue({ results: [], updatedAt: new Date('2026-10-07T09:54:00.000Z'), expiresAt: new Date('2026-10-07T10:40:00.000Z') });
+    expect(await f.cache.get(key, 'http_json', query)).toMatchObject({ hit: false, expired: true });
+  });
   afterEach(() => vi.useRealTimers());
   it('validates JSON without a blind cast and accepts a successful empty cache', () => {
     expect(readCachedExternalReferences([row], query)).toHaveLength(1);
@@ -85,6 +97,25 @@ describe('PostgreSQL cache read/write boundary', () => {
   });
 });
 describe('market cache hit/miss pricing flow', () => {
+  it('an explicit refresh recovers a cached empty result and replaces it with newly found prices', async () => {
+    const f = fixture();
+    f.own.references.mockResolvedValue({ ...marketStatistics([]), matchLevel: null });
+    f.outside.findComparableProducts.mockResolvedValueOnce([]).mockResolvedValue([row]);
+    f.table.upsert.mockImplementation(async args => { f.table.findUnique.mockResolvedValue(args.create); return {}; });
+    expect((await f.service.references(input, 'Ghế ăn')).statistics.similarListingCount).toBe(0);
+    expect((await f.service.references(input, 'Ghế ăn')).statistics.similarListingCount).toBe(0);
+    expect(f.outside.findComparableProducts).toHaveBeenCalledTimes(1);
+    f.table.findUnique.mockClear();
+    expect((await f.service.references({ ...input, refreshMarket: true }, 'Ghế ăn')).statistics.similarListingCount).toBe(1);
+    expect(f.table.findUnique).not.toHaveBeenCalled();
+    expect(f.outside.findComparableProducts).toHaveBeenCalledTimes(2);
+    expect((await f.service.references(input, 'Ghế ăn')).statistics.similarListingCount).toBe(1);
+    expect(f.outside.findComparableProducts).toHaveBeenCalledTimes(2);
+    f.table.upsert.mockClear();
+    f.outside.findComparableProducts.mockRejectedValue(new DOMException('deadline', 'TimeoutError'));
+    expect((await f.service.references({ ...input, refreshMarket: true }, 'Ghế ăn')).marketSearchFailureReason).toBe('TIMEOUT');
+    expect(f.table.upsert).not.toHaveBeenCalled();
+  });
   it('keeps product-only matches on both fresh search and cache hit without calling them usable prices', async () => {
     const f = fixture();
     f.own.references.mockResolvedValue({ ...marketStatistics([]), matchLevel: null });

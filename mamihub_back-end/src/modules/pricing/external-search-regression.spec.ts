@@ -492,7 +492,7 @@ describe('recorded search through cache and baseline (mock DB and networks)', ()
     await f.pricing.suggest(input);
     expect(f.fetcher).toHaveBeenCalledTimes(2);
   });
-  it('negative cache suppresses searches for 45 minutes without representing usable price data', async () => {
+  it('negative cache suppresses background searches for at most five minutes without representing usable price data', async () => {
     const logs = vi.mocked(vi.spyOn(Logger.prototype, 'log'));
     const f = setup(false);
     const started = Date.now();
@@ -505,8 +505,8 @@ describe('recorded search through cache and baseline (mock DB and networks)', ()
       results: [],
     });
     const expiry = f.table.upsert.mock.calls[0][0].create.expiresAt.getTime();
-    expect(expiry).toBeGreaterThanOrEqual(started + 45 * 60000);
-    expect(expiry).toBeLessThanOrEqual(Date.now() + 45 * 60000);
+    expect(expiry).toBeGreaterThanOrEqual(started + 5 * 60000);
+    expect(expiry).toBeLessThanOrEqual(Date.now() + 5 * 60000);
     expect(
       await f.cache.get(
         externalMarketCacheKey(query, input.categoryId),

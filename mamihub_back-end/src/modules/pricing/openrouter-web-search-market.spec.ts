@@ -197,7 +197,7 @@ describe('real adapter through market/cache/baseline flow (mock network and Pris
     expect(expiry).toBeGreaterThanOrEqual(started + 86400000);
     expect(expiry).toBeLessThanOrEqual(Date.now() + 86400000);
   });
-  it('caches a successful rejected search for 45 minutes', async () => {
+  it('caches a successful rejected search for at most five minutes', async () => {
     const fetcher = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(envelope([citation(0, 'Ghế rung Joie Serina', 'Giá 2 triệu')])))));
     vi.stubGlobal('fetch', fetcher);
     const f = setup(0);
@@ -205,8 +205,8 @@ describe('real adapter through market/cache/baseline flow (mock network and Pris
     expect(await f.suggestion.suggest(joie)).toMatchObject({ marketSearchAttempted: true, marketSearchSuccess: true, pricingMethod: 'RULE_FALLBACK' });
     expect(f.table.upsert.mock.calls[0][0].create.results).toEqual([]);
     const expiry = f.table.upsert.mock.calls[0][0].create.expiresAt.getTime();
-    expect(expiry).toBeGreaterThanOrEqual(started + 2700000);
-    expect(expiry).toBeLessThanOrEqual(Date.now() + 2700000);
+    expect(expiry).toBeGreaterThanOrEqual(started + 300000);
+    expect(expiry).toBeLessThanOrEqual(Date.now() + 300000);
     await f.suggestion.suggest(joie);
     expect(fetcher).toHaveBeenCalledOnce();
     expect(f.table.upsert).toHaveBeenCalledOnce();

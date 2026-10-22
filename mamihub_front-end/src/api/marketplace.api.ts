@@ -36,8 +36,8 @@ export interface ListingInput extends ListingMetadata {
   uploadIds?: string[]; status: 'DRAFT' | 'PENDING';
 }
 export const marketplace = {
-  pricingSuggestion: (input: PricingInput, onStage?: (stage: PricingStage) => void) => api<PricingSuggestion>('/products/pricing-suggestion',
-    { ...jsonBody(input), headers: { Accept: 'application/x-ndjson' } }, true, response => readPricingResponse(response, onStage)),
+  pricingSuggestion: (input: PricingInput, onStage?: (stage: PricingStage) => void, refreshMarket = false) => api<PricingSuggestion>('/products/pricing-suggestion',
+    { ...jsonBody({ ...input, ...(refreshMarket ? { refreshMarket: true } : {}) }), headers: { Accept: 'application/x-ndjson' } }, true, response => readPricingResponse(response, onStage)),
   me: () => api<User>('/users/me'),
   user: (id: string) => api<User>(`/users/${encodeURIComponent(id)}`),
   updateAvatar: (avatarUploadId: string) => api<User>('/users/me', jsonBody({avatarUploadId}, 'PATCH')),

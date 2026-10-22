@@ -122,6 +122,24 @@ test('shows matching pages even when the search excerpt contains no usable price
   await expect(card(page).getByRole('button', { name: /^Dùng giá/ })).toHaveCount(0);
 });
 
+test('explicit reanalysis requests fresh market data instead of reusing the earlier no-price result', async ({ page }) => {
+  await fillPricing(page);
+  let calls = 0;
+  await page.route('**/api/products/pricing-suggestion', async route => {
+    expect(route.request().postDataJSON()).toMatchObject({ refreshMarket: true });
+    calls++;
+    await route.fulfill({ json: calls === 1 ? { status: 'INSUFFICIENT_DATA', source: 'BASELINE', confidence: 'LOW',
+      sellerPrice: 550000, similarListingCount: 0, reasons: [], matchedProducts: [{ title: 'Ghế ăn IKEA ANTILOP',
+        price: null, condition: 'UNKNOWN', sourceUrl: 'https://shop.example/antilop' }] } : response });
+  });
+  await analyze(page).click();
+  await expect(card(page)).toContainText('Chưa lấy được giá rõ ràng');
+  await analyze(page).click();
+  await expect(card(page).getByRole('button', { name: 'Dùng giá 430.000đ' })).toBeVisible();
+  expect(calls).toBe(2);
+  await expect(page.locator('#price-input')).toHaveValue('550.000');
+});
+
 test('only coarse listing area survives reload; street stays in the current form', async ({ page }) => {
   await mockListingLocations(page);
   await page.reload();

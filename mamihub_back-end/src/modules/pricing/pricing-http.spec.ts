@@ -39,6 +39,13 @@ describe('pricing HTTP contract and authentication (no external calls)', () => {
     expect(response.body.status).toBe('INSUFFICIENT_DATA');
     expect(suggest).toHaveBeenCalledWith(expect.objectContaining(payload));
   });
+  it('accepts an explicit boolean refresh flag and rejects string coercion', async () => {
+    await request(app.getHttpServer()).post('/api/products/pricing-suggestion').set('Authorization', 'Bearer test-session')
+      .send({ ...payload, refreshMarket: true }).expect(200);
+    expect(suggest).toHaveBeenCalledWith(expect.objectContaining({ refreshMarket: true }));
+    await request(app.getHttpServer()).post('/api/products/pricing-suggestion').set('Authorization', 'Bearer test-session')
+      .send({ ...payload, refreshMarket: 'true' }).expect(400);
+  });
   it('optionally streams actual pricing progress and a final result through the same authenticated endpoint', async () => {
     suggest.mockImplementationOnce(async (_dto: PricingSuggestionDto, onStage?: (stage: PricingStage) => void) => {
       onStage?.('MARKET_SEARCH');

@@ -7,7 +7,8 @@ export function usePricingSuggestion() {
   const [stage, setStage] = useState<PricingStage>('ANALYSIS');
   const mutation = useMutation({ mutationFn: (input: PricingInput) => {
     setStage('ANALYSIS');
-    return marketplace.pricingSuggestion(input, setStage);
+    // This mutation only runs on an explicit Analyze click, never on keystrokes.
+    return marketplace.pricingSuggestion(input, setStage, true);
   }, retry: false });
   return { ...mutation, stage };
 }

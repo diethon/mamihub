@@ -134,7 +134,7 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
   integer('AI_PRICING_MIN_INTERNAL_COMPARABLES', EXTERNAL_MARKET_DEFAULTS.minInternalComparables, 1, 200);
   integer('EXTERNAL_MARKET_CACHE_TTL_MINUTES', EXTERNAL_MARKET_DEFAULTS.cacheTtlMinutes, 1, 525600);
   integer('EXTERNAL_MARKET_SINGLE_CACHE_TTL_MINUTES', 360, 1, 525600);
-  integer('EXTERNAL_MARKET_NEGATIVE_CACHE_TTL_MINUTES', 45, 1, 525600);
+  integer('EXTERNAL_MARKET_NEGATIVE_CACHE_TTL_MINUTES', 5, 1, 525600);
   for (const [key, fallback] of [['MARKET_SEARCH_DEBUG', false], ['MARKET_SOURCE_VERIFICATION_ENABLED', true]] as const) {
     const value = input[key] ?? fallback;
     if (value !== true && value !== false && value !== 'true' && value !== 'false') errors.push(`${key} must be true or false`);

@@ -27,7 +27,7 @@ export function externalMarketConfig(config: ConfigService) {
     minInternalComparables: Number.isInteger(threshold) && threshold >= 1 && threshold <= 200 ? threshold : EXTERNAL_MARKET_DEFAULTS.minInternalComparables,
     cacheTtlMinutes: Number.isInteger(cacheTtl) && cacheTtl >= 1 && cacheTtl <= 525600 ? cacheTtl : EXTERNAL_MARKET_DEFAULTS.cacheTtlMinutes,
     singleCacheTtlMinutes: ttl('EXTERNAL_MARKET_SINGLE_CACHE_TTL_MINUTES', 360),
-    negativeCacheTtlMinutes: ttl('EXTERNAL_MARKET_NEGATIVE_CACHE_TTL_MINUTES', 45),
+    negativeCacheTtlMinutes: ttl('EXTERNAL_MARKET_NEGATIVE_CACHE_TTL_MINUTES', 5),
     debugCandidates: config.get<string>('NODE_ENV') === 'development' && (debug === true || debug === 'true'),
     verifySources: verify === true || verify === 'true',
     maxResults: Number.isInteger(maxResults) && maxResults >= 1 && maxResults <= PRICING_POLICY.externalMaxResults ? Math.min(maxResults, config.get<string>('EXTERNAL_MARKET_PROVIDER', EXTERNAL_MARKET_DEFAULTS.provider) === 'http_json' ? PRICING_POLICY.externalMaxResults : 8) : EXTERNAL_MARKET_DEFAULTS.maxResults,
