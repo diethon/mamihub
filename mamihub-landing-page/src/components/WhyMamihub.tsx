@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Divider, Reveal, RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
 import { revealViewport } from "../motion/revealTiming";
@@ -42,7 +42,7 @@ export function WhyMamihub() {
             },
           ].map((item, index) => (
             <article key={item.title}>
-              <motion.span
+              <m.span
                 className="why-icon"
                 initial={enabled ? { opacity: 0.8, scale: 0.94 } : false}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -54,7 +54,7 @@ export function WhyMamihub() {
                 }}
               >
                 <item.icon size={23} />
-              </motion.span>
+              </m.span>
               <Reveal delay={index * 0.06}>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>

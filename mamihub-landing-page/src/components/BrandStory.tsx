@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { ArrowUpRight, Store, Leaf, ShoppingBag } from "lucide-react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { m, useScroll, useTransform } from "motion/react";
 import { Divider, Reveal, RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
 export function BrandStory() {
@@ -66,9 +66,9 @@ export function BrandStory() {
           },
         ].map(({ Icon, title, text }, i) => (
           <Reveal key={title} delay={i * 0.09}>
-            <motion.div className="value-icon" style={{ y: rich ? iconY : 0 }}>
+            <m.div className="value-icon" style={{ y: rich ? iconY : 0 }}>
               <Icon aria-hidden="true" />
-            </motion.div>
+            </m.div>
             <span>
               <strong>{title}</strong>
               <small>{text}</small>

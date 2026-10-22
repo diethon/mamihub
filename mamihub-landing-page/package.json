@@ -9,7 +9,11 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test:motion": "node scripts/verify-motion.cjs",
-    "qa:motion": "node scripts/qa-motion-polish.cjs"
+    "qa:motion": "node scripts/qa-motion-polish.cjs",
+    "lint": "node ../mamihub_front-end/node_modules/eslint/bin/eslint.js --config ../mamihub_front-end/eslint.config.js src vite.config.ts",
+    "qa:performance": "node scripts/qa-performance.cjs",
+    "test:production": "node scripts/verify-production.cjs",
+    "test:config": "node scripts/verify-build-config.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",

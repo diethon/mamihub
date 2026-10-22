@@ -1,11 +1,11 @@
 ﻿import { Download, Smartphone, X } from "lucide-react";
 import { Modal } from "./Modal";
+import { downloadUrl } from "../config";
 interface ApkDownloadModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 export function ApkDownloadModal({ isOpen, onClose }: ApkDownloadModalProps) {
-  const downloadUrl = import.meta.env.VITE_APP_DOWNLOAD_URL?.trim();
   return (
     <Modal
       open={isOpen}

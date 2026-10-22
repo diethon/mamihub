@@ -16,7 +16,10 @@ npm run build
 
 - `VITE_MARKETPLACE_URL`: mặc định `https://app.mamihub.shop`. Các nút vào chợ sử dụng chung cấu hình trong `src/config.ts`.
 - `VITE_APP_DOWNLOAD_URL`: đường dẫn APK thực. Khi chưa cấu hình, hộp thoại thông báo chưa phát hành, không giả lập tải xuống hay tạo mã QR giả.
-- `VITE_API_URL`: địa chỉ gốc API cho form góp ý; form hiện gọi `${VITE_API_URL}/api/feedback`, mặc định gốc là `http://localhost:3000`. Gửi thất bại hiển thị lỗi và giữ nội dung để thử lại.
+- `VITE_API_URL`: origin API, không kèm `/api`. Production mặc định gửi `POST /api/feedback` cùng domain; máy chủ cần proxy route này tới backend. Dev mặc định `http://localhost:3000`. Gửi thất bại hiển thị lỗi và giữ nội dung để thử lại.
+- `VITE_SITE_URL`: origin landing, mặc định production `https://mamihub.shop` theo domain đã xác nhận. Build tạo canonical, Open Graph, robots.txt và sitemap.xml; dev giữ noindex. Không dùng domain marketplace làm canonical landing.
+
+Xem `.env.example`. Build từ chối URL không hợp lệ, HTTP/localhost trong production và API origin có thêm `/api`, để tránh endpoint trùng tiền tố hoặc mixed content. URL APK phải là HTTPS công khai; chưa có URL thì giữ thông báo chưa phát hành.
 
 Các biến Vite là cấu hình công khai của frontend; không đặt khóa bí mật vào đây. Sau khi đổi cấu hình cần build lại.
 
@@ -59,10 +62,10 @@ Bài kiểm tra tái sử dụng Playwright từ `mamihub_front-end/node_modules
 
 Kiểm tra cuộn chuột và cuộn nhanh, anchor/Back/focus, active nav, gallery/progress, mua/bán, FAQ, pause/re-enable, cuộn modal, lỗi feedback, APK, live reduced motion, 320–1440px và touch dọc/ngang trên mobile giả lập. Ảnh kiểm tra lưu tại `.tmp/landing-review/` ở gốc repository.
 
-Landing chưa có cấu hình ESLint riêng; dùng cấu hình hiện có của frontend từ gốc repository:
+Lệnh lint tái sử dụng cấu hình và ESLint đã cài của frontend:
 
 ```sh
-node mamihub_front-end/node_modules/eslint/bin/eslint.js --config mamihub_front-end/eslint.config.js mamihub-landing-page/src
+npm run lint
 ```
 
 Chỉ số RAF in bởi bài kiểm tra là chẩn đoán Chromium headless trong môi trường chạy, không chứng minh 60 FPS trên thiết bị thực. Vẫn cần kiểm tra cảm giác trackpad, Safari và điện thoại thật trước khi đánh giá hiệu năng phát hành.
@@ -80,3 +83,22 @@ npm run qa:motion
 Lệnh này kiểm tra nội dung rõ ngay trước reveal, navy lúc vừa vào viewport, hover không đổi kích thước card và reduced motion. Sau đó quay wheel chậm/nhanh trên desktop và touch mobile giả lập; lấy Chrome DevTools Protocol trace, frame timing, layout shift và báo cáo JSON. Có thêm lượt đo không ghi hình để tách chi phí recording. Video, screenshot, trace và `report.json` được lưu tại `.tmp/motion-polish/` ở gốc repo, không đưa vào Git.
 
 Frame timing của môi trường headless và recording không đại diện cho FPS trên thiết bị thật. Có thể mở các file `*-trace.json` trong Chrome DevTools Performance để xem chi tiết.
+
+### Performance và production QA
+
+Baseline đối chiếu: `25345e2`. Xem [báo cáo trước/sau và các mục còn lại trước deploy](reports/performance-2026-10-22.md), cùng [dữ liệu JSON](reports/performance-2026-10-22.json).
+
+Sau khi build và chạy preview:
+
+```sh
+npm run lint
+npm run test:config
+npm run test:production
+npm run qa:performance -- ten-luot
+```
+
+`test:production` kiểm tra 7 viewport, touch ngang/chéo/dọc, history, resize/pause cleanup, accessibility, feedback và lỗi tải dialog. `qa:performance` đo 3 lượt desktop/mobile lạnh và 3 lượt cho mỗi tình huống chuyển động; kết quả gồm FCP/LCP/CLS, long tasks/LoAF, CDP CPU metrics và raw trace. `blockingMs` là chẩn đoán long task, không phải Lighthouse TBT. Mobile là Chromium giả lập, không thay thế kiểm tra thiết bị thật.
+
+Khi so sánh hai build, dùng cùng server local `node scripts/serve-benchmark.cjs <thu-muc-dist> <port>` và đặt `LANDING_TEST_URL` tới từng bản. Giữ dist baseline bất biến; đừng ghi đè khi build bản đang tối ưu. Server benchmark không dùng để deploy.
+
+Production cần phục vụ `dist/`, nén tài nguyên và proxy `/api/feedback` nếu không cấu hình API origin riêng. Chưa có APK thật; TLS của `app.mamihub.shop`, proxy feedback, tương phản CTA và QA trên thiết bị thật vẫn cần xử lý/xác minh theo báo cáo trước khi phát hành.

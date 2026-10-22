@@ -5,7 +5,12 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { MotionConfig, useAnimationFrame } from "motion/react";
+import {
+  LazyMotion,
+  domAnimation,
+  MotionConfig,
+  useAnimationFrame,
+} from "motion/react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
@@ -199,13 +204,15 @@ export function MotionProvider({
     <MotionContext.Provider
       value={{ enabled, rich: enabled && desktop, paused, reduced, toggle }}
     >
-      <MotionConfig
-        reducedMotion={enabled ? "user" : "always"}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {enabled && desktop && <SmoothScroll blocked={blocked} />}
-        {children}
-      </MotionConfig>
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig
+          reducedMotion={enabled ? "user" : "always"}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {enabled && desktop && <SmoothScroll blocked={blocked} />}
+          {children}
+        </MotionConfig>
+      </LazyMotion>
     </MotionContext.Provider>
   );
 }

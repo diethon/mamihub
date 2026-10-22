@@ -1,7 +1,8 @@
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { m, useScroll, useTransform } from "motion/react";
 import { revealViewport } from "../motion/revealTiming";
 import { useMotionPreferences } from "../motion/preferences";
+import { downloadUrl } from "../config";
 import {
   ArrowUpRight,
   Download,
@@ -22,7 +23,6 @@ export function AppDownloadSection({
     offset: ["start end", "end start"],
   });
   const phoneY = useTransform(scrollYProgress, [0, 1], [6, -6]);
-  const downloadUrl = import.meta.env.VITE_APP_DOWNLOAD_URL || "";
   return (
     <section ref={ref} id="download" className="download-section">
       <div className="landing-container">
@@ -31,7 +31,7 @@ export function AppDownloadSection({
             <span className="eyebrow">
               <Smartphone size={16} /> MAMIHUB LUÔN Ở BÊN MẸ
             </span>
-            <motion.h2
+            <m.h2
               initial={enabled ? { y: 12 } : false}
               whileInView={{ y: 0 }}
               animate={!enabled ? { y: 0 } : undefined}
@@ -43,12 +43,12 @@ export function AppDownloadSection({
               Cả một <span>cộng đồng</span>
               <br />
               trong tay mẹ.
-            </motion.h2>
+            </m.h2>
             <p>
               Mang Mamihub theo cùng mẹ. Khám phá đồ cho bé, quản lý tin đăng và
               theo dõi đơn hàng ngay trên điện thoại.
             </p>
-            <motion.div
+            <m.div
               className="action-row"
               initial={enabled ? { y: 8 } : false}
               whileInView={{ y: 0 }}
@@ -70,18 +70,18 @@ export function AppDownloadSection({
                 <Download size={18} /> Tải ứng dụng Android{" "}
                 <ArrowUpRight size={17} />
               </button>
-            </motion.div>
+            </m.div>
             <small>
               {downloadUrl
                 ? "Tệp cài đặt APK dành cho Android."
                 : "Bản thử nghiệm · Xem thông tin cài đặt và tình trạng phát hành."}
             </small>
           </div>
-          <motion.div
+          <m.div
             className="download-visual"
             style={{ y: rich ? phoneY : 0 }}
           >
-            <motion.div
+            <m.div
               className="phone-entrance"
               initial={
                 enabled ? { y: rich ? 14 : 8, rotate: rich ? -1 : -0.5 } : false
@@ -149,8 +149,8 @@ export function AppDownloadSection({
                 </div>
                 <span className="preview-label">Giao diện minh họa</span>
               </div>
-            </motion.div>
-            <motion.div
+            </m.div>
+            <m.div
               className="phone-sticker"
               initial={enabled ? { opacity: 0.85 } : false}
               whileInView={{ opacity: 1 }}
@@ -162,8 +162,8 @@ export function AppDownloadSection({
               }}
             >
               <Heart fill="currentColor" size={19} /> Từ mẹ, đến mẹ.
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </div>
       </div>
     </section>

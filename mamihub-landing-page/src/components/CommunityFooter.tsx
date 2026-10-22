@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Reveal, RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
 import { BrandLogo } from "./BrandLogo";
@@ -52,7 +52,7 @@ function FaqItem({
         {question}
         <Plus size={19} aria-hidden="true" />
       </summary>
-      <motion.div
+      <m.div
         className="faq-answer"
         inert={!expanded}
         aria-hidden={!expanded}
@@ -67,7 +67,7 @@ function FaqItem({
         }}
       >
         <p>{answer}</p>
-      </motion.div>
+      </m.div>
     </details>
   );
 }

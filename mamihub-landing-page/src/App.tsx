@@ -7,10 +7,9 @@ import { HowItWorks } from "./components/HowItWorks";
 import { WhyMamihub } from "./components/WhyMamihub";
 import { AppDownloadSection } from "./components/AppDownloadSection";
 import { CommunityFooter } from "./components/CommunityFooter";
-import { ApkDownloadModal } from "./components/ApkDownloadModal";
-import { FeedbackModal } from "./components/FeedbackModal";
+import { DeferredDialogs } from "./components/DeferredDialogs";
 import { MessageSquareHeart } from "lucide-react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { MotionProvider } from "./motion/MotionProvider";
 import { MotionControl } from "./motion/MotionControl";
 
@@ -71,7 +70,7 @@ export function App() {
 
         <MotionControl />
         {/* Floating Feedback Trigger Pill */}
-        <motion.button
+        <m.button
           onClick={handleOpenFeedbackModal}
           whileHover={{ scale: 1.05, y: -2 }}
           whileTap={{ scale: 0.96 }}
@@ -84,19 +83,16 @@ export function App() {
           <span className="text-xs font-bold text-[#172238] group-hover:text-[#E95483] transition-colors pr-1 hidden sm:inline">
             Góp ý cho Mamihub
           </span>
-        </motion.button>
+        </m.button>
 
-        {/* Interactive APK Download Modal */}
-        <ApkDownloadModal
-          isOpen={downloadModalOpen}
-          onClose={handleCloseDownloadModal}
-        />
-
-        {/* Interactive Feedback / Góp ý Modal */}
-        <FeedbackModal
-          isOpen={feedbackModalOpen}
-          onClose={handleCloseFeedbackModal}
-        />
+        {(downloadModalOpen || feedbackModalOpen) && (
+          <DeferredDialogs
+            downloadOpen={downloadModalOpen}
+            feedbackOpen={feedbackModalOpen}
+            onCloseDownload={handleCloseDownloadModal}
+            onCloseFeedback={handleCloseFeedbackModal}
+          />
+        )}
       </div>
     </MotionProvider>
   );

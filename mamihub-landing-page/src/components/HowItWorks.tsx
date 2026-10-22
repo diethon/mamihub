@@ -1,4 +1,4 @@
-import { motion, useScroll, useMotionValueEvent } from "motion/react";
+import { m, useScroll, useMotionValueEvent } from "motion/react";
 import { Reveal, RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
 import { revealViewport } from "../motion/revealTiming";
@@ -92,7 +92,7 @@ export function HowItWorks() {
         </div>
         <div ref={ref} className="steps-grid" aria-live="polite">
           <div className="journey-connector" aria-hidden="true">
-            <motion.span
+            <m.span
               initial={enabled ? { scaleX: 0 } : false}
               whileInView={{ scaleX: 1 }}
               animate={!enabled ? { scaleX: 1 } : undefined}
@@ -101,7 +101,7 @@ export function HowItWorks() {
             />
           </div>
           {journeys[journey].map((step, index) => (
-            <motion.article
+            <m.article
               key={step.title}
               className={`step-card ${activeStep === index ? "is-current" : ""}`}
               initial={enabled ? { y: 10 } : false}
@@ -120,7 +120,7 @@ export function HowItWorks() {
               <h3>{step.title}</h3>
               <p>{step.text}</p>
               {index < 2 && <ArrowRight className="step-arrow" size={20} />}
-            </motion.article>
+            </m.article>
           ))}
         </div>
         <Reveal>

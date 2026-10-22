@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Modal } from "./Modal";
+import { feedbackUrl } from "../config";
 import {
   X,
   MessageSquareHeart,
@@ -66,8 +67,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     };
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
-      const res = await fetch(`${apiUrl}/api/feedback`, {
+      const res = await fetch(feedbackUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -79,6 +79,11 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         // If backend returned error, read it, or handle fallback
         const data = await res.json().catch(() => null);
         throw new Error(data?.message || "Không thể gửi phản hồi lúc này");
+      }
+
+      // A missing /api proxy can return the SPA's HTML with HTTP 200.
+      if (!res.headers.get("content-type")?.includes("application/json")) {
+        throw new Error("Dịch vụ góp ý chưa sẵn sàng. Vui lòng thử lại sau.");
       }
 
       setSuccess(true);
@@ -121,14 +126,14 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       {success ? (
         /* Success State */
         <div className="py-8 text-center space-y-4">
-          <motion.div
+          <m.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring" }}
             className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto"
           >
             <CheckCircle className="w-9 h-9" />
-          </motion.div>
+          </m.div>
 
           <h3 className="font-display text-2xl font-bold text-[#172238]">
             Cảm ơn bạn đã đóng góp ý kiến!
@@ -259,10 +264,14 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             {/* Role & Category */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label
+                  htmlFor="feedback-role"
+                  className="block text-xs font-semibold text-gray-700 mb-1"
+                >
                   Bạn là:
                 </label>
                 <select
+                  id="feedback-role"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-[#E95483] transition-all"
@@ -276,10 +285,14 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label
+                  htmlFor="feedback-category"
+                  className="block text-xs font-semibold text-gray-700 mb-1"
+                >
                   Chủ đề phản hồi:
                 </label>
                 <select
+                  id="feedback-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm bg-white focus:outline-none focus:border-[#E95483] transition-all"
@@ -295,11 +308,15 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
             {/* Feedback content */}
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
+              <label
+                htmlFor="feedback-content"
+                className="block text-xs font-semibold text-gray-700 mb-1"
+              >
                 Nội dung chia sẻ / Góp ý:{" "}
                 <span className="text-red-500">*</span>
               </label>
               <textarea
+                id="feedback-content"
                 required
                 rows={4}
                 placeholder="Hãy chia sẻ cảm nhận, ý tưởng hoặc điều bạn mong muốn Mamihub cải thiện..."

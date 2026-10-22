@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import {
-  motion,
+  m,
   useScroll,
   useTransform,
   type MotionValue,
@@ -62,7 +62,7 @@ function ProductCard({
   const imageY = useTransform(progress, [0, 1], [6, -6]);
   const tiltX = useTransform(y, (value) => -value);
   return (
-    <motion.article
+    <m.article
       className={`category-card ${item.className}`}
       {...pointer}
       initial={enabled ? { y: rich ? 12 : 8 } : false}
@@ -81,8 +81,8 @@ function ProductCard({
       </div>
       <h3>{item.name}</h3>
       <p>{item.description}</p>
-      <motion.div className="product-visual" style={{ y: rich ? imageY : 0 }}>
-        <motion.img
+      <m.div className="product-visual" style={{ y: rich ? imageY : 0 }}>
+        <m.img
           src={`/assets/brand/3d/${item.image}.webp`}
           alt={item.category.toLocaleLowerCase("vi")}
           loading="lazy"
@@ -95,11 +95,11 @@ function ProductCard({
           }}
           transition={{ duration: 0.25 }}
         />
-      </motion.div>
+      </m.div>
       <a href={marketplaceUrl}>
         Khám phá trên website <ArrowUpRight size={18} />
       </a>
-    </motion.article>
+    </m.article>
   );
 }
 
@@ -257,7 +257,7 @@ export function ProductWorld() {
         </div>
         <div className="gallery-progress-row">
           <div className="gallery-progress" aria-hidden="true">
-            <motion.span style={{ scaleX: scrollXProgress }} />
+            <m.span style={{ scaleX: scrollXProgress }} />
           </div>
           <span
             className="gallery-position"
