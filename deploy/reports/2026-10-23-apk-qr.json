@@ -1,0 +1,148 @@
+{
+  "baselineCommit": "afd2f11",
+  "localDownloadQA": {
+    "base": "http://127.0.0.1:5176/",
+    "localDownloadIntercept": true,
+    "views": [
+      {
+        "width": 390,
+        "modalDownload": true,
+        "sectionDownload": true,
+        "filenameAndSha256": true,
+        "overflow": 0,
+        "errors": []
+      },
+      {
+        "width": 1440,
+        "modalDownload": true,
+        "sectionDownload": true,
+        "filenameAndSha256": true,
+        "overflow": 0,
+        "errors": []
+      }
+    ],
+    "release": {
+      "version": "1.0.0",
+      "channel": "preview",
+      "filename": "MamiHub-1.0.0-debug.apk",
+      "url": "https://mamihub.shop/downloads/MamiHub-1.0.0-debug.apk",
+      "minimumAndroid": "7.0",
+      "bytes": 18891737,
+      "sha256": "134206327d281fd8168d488a990802564aa7f56170443e006b5a169ce483a63c"
+    }
+  },
+  "qrDecodeQA": [
+    {
+      "variant": "160px",
+      "width": 160,
+      "height": 160,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "192px",
+      "width": 192,
+      "height": 192,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "256px",
+      "width": 256,
+      "height": 256,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "384px",
+      "width": 384,
+      "height": 384,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "512px",
+      "width": 512,
+      "height": 512,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "1200px",
+      "width": 1200,
+      "height": 1200,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "2400px",
+      "width": 2400,
+      "height": 2400,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "grayscale",
+      "width": 384,
+      "height": 384,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "rotation-15deg",
+      "width": 472,
+      "height": 472,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "rotation-45deg",
+      "width": 544,
+      "height": 544,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "blur-0.5px",
+      "width": 384,
+      "height": 384,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    },
+    {
+      "variant": "jpeg-quality60",
+      "width": 384,
+      "height": 384,
+      "decoded": true,
+      "contents": [
+        "https://mamihub.shop"
+      ]
+    }
+  ],
+  "productionViewports": 7,
+  "payloadFiles": 124,
+  "apkIsTestBuild": true,
+  "physicalScanVerified": false
+}

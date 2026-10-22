@@ -1,7 +1,10 @@
+import { androidRelease } from "./androidRelease";
+
 export const marketplaceUrl =
   import.meta.env.VITE_MARKETPLACE_URL?.trim() || "https://app.mamihub.shop";
 
-export const downloadUrl = import.meta.env.VITE_APP_DOWNLOAD_URL?.trim() || "";
+export const downloadUrl =
+  import.meta.env.VITE_APP_DOWNLOAD_URL?.trim() || androidRelease.url;
 
 // Production defaults to the site's reverse proxy, never the visitor's localhost.
 const apiOrigin =

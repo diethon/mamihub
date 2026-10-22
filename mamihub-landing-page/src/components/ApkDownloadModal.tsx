@@ -1,6 +1,7 @@
 import { Download, Smartphone, X } from "lucide-react";
 import { Modal } from "./Modal";
 import { downloadUrl } from "../config";
+import { androidRelease } from "../androidRelease";
 interface ApkDownloadModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -28,13 +29,20 @@ export function ApkDownloadModal({ isOpen, onClose }: ApkDownloadModalProps) {
       {downloadUrl ? (
         <>
           <p className="text-sm text-gray-600 leading-relaxed mb-6">
-            Tải tệp APK để cài ứng dụng MamiHub trên thiết bị Android của mẹ.
+            Bản cài thử MamiHub {androidRelease.version}, dành cho Android{" "}
+            {androidRelease.minimumAndroid} trở lên.
           </p>
-          <a className="button-primary w-full" href={downloadUrl}>
+          <a
+            className="button-primary w-full"
+            href={downloadUrl}
+            download={androidRelease.filename}
+            type="application/vnd.android.package-archive"
+          >
             <Download size={18} /> Tải ứng dụng Android
           </a>
           <p className="text-xs text-gray-500 mt-5 leading-relaxed">
-            Sau khi tải, mở tệp APK và làm theo hướng dẫn cài đặt trên thiết bị.
+            Sau khi tải, mở tệp APK. Nếu thiết bị yêu cầu, cho phép cài ứng dụng
+            từ trình duyệt đang sử dụng rồi làm theo hướng dẫn trên màn hình.
           </p>
         </>
       ) : (

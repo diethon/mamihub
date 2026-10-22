@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { androidRelease } from "./src/androidRelease";
 
 /** Public deployment settings fail at build time, before shipping broken CTAs. */
 function productionMetadata(
@@ -85,6 +86,18 @@ function productionMetadata(
       ];
     },
     generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "downloads/android-release.json",
+        source: JSON.stringify(
+          {
+            ...androidRelease,
+            url: env.VITE_APP_DOWNLOAD_URL?.trim() || androidRelease.url,
+          },
+          null,
+          2,
+        ),
+      });
       this.emitFile({
         type: "asset",
         fileName: "robots.txt",

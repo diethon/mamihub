@@ -4,6 +4,7 @@ import { revealViewport } from "../motion/revealTiming";
 import { RevealLine } from "../motion/Reveal";
 import { useMotionPreferences } from "../motion/preferences";
 import { downloadUrl } from "../config";
+import { androidRelease } from "../androidRelease";
 import {
   ArrowUpRight,
   Download,
@@ -34,7 +35,9 @@ export function AppDownloadSection({
             </span>
             <h2>
               <RevealLine>Tủ đồ nhỏ của bé.</RevealLine>
-              <RevealLine from="right" delay={0.06}>Cả một <span>cộng đồng</span></RevealLine>
+              <RevealLine from="right" delay={0.06}>
+                Cả một <span>cộng đồng</span>
+              </RevealLine>
               <RevealLine delay={0.1}>trong tay mẹ.</RevealLine>
             </h2>
             <p>
@@ -66,14 +69,11 @@ export function AppDownloadSection({
             </m.div>
             <small>
               {downloadUrl
-                ? "Tệp cài đặt APK dành cho Android."
+                ? `Bản cài thử ${androidRelease.version} · Android ${androidRelease.minimumAndroid} trở lên.`
                 : "Bản thử nghiệm · Xem thông tin cài đặt và tình trạng phát hành."}
             </small>
           </div>
-          <m.div
-            className="download-visual"
-            style={{ y: rich ? phoneY : 0 }}
-          >
+          <m.div className="download-visual" style={{ y: rich ? phoneY : 0 }}>
             <m.div
               className="phone-entrance"
               initial={

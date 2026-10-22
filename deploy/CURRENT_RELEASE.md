@@ -4,9 +4,10 @@ Live release: `20261022-local-ui` (prepared before midnight). Landing is at
 https://mamihub.shop; the current marketplace is at https://app.mamihub.shop.
 Public build evidence: https://app.mamihub.shop/release-info.json.
 
-Landing motion additionally uses the `20261023-wow-motion` static overlay; the
-marketplace/backend remain on `20261022-local-ui`. See its
-[QA and landing-only rollback instructions](reports/2026-10-23-wow-motion.md).
+Landing uses the `20261023-apk-qr` overlay after `20261023-wow-motion`; the
+marketplace/backend remain on `20261022-local-ui`. See
+[APK/QR QA and rollback](reports/2026-10-23-apk-qr.md), and the earlier
+[motion QA](reports/2026-10-23-wow-motion.md).
 
 The prior release backported branding/feedback onto the server's October 13
 marketplace source. That intentionally limited deployment also omitted newer

@@ -14,6 +14,7 @@
     "lint": "node ../mamihub_front-end/node_modules/eslint/bin/eslint.js --config ../mamihub_front-end/eslint.config.js src vite.config.ts",
     "qa:performance": "node scripts/qa-performance.cjs",
     "test:production": "node scripts/verify-production.cjs",
+    "test:downloads": "node scripts/verify-downloads.cjs",
     "test:config": "node scripts/verify-build-config.mjs"
   },
   "dependencies": {
