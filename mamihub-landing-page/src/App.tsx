@@ -10,7 +10,9 @@ import { CommunityFooter } from "./components/CommunityFooter";
 import { ApkDownloadModal } from "./components/ApkDownloadModal";
 import { FeedbackModal } from "./components/FeedbackModal";
 import { MessageSquareHeart } from "lucide-react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
+import { MotionProvider } from "./motion/MotionProvider";
+import { MotionControl } from "./motion/MotionControl";
 
 export function App() {
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
@@ -33,7 +35,7 @@ export function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionProvider blocked={downloadModalOpen || feedbackModalOpen}>
       <div className="landing-page min-h-screen bg-[#FFF9F6] text-[#172238] font-ui antialiased selection:bg-[#E95483]/20 selection:text-[#E95483] relative">
         <a className="skip-link" href="#main-content">
           Đến nội dung chính
@@ -64,12 +66,10 @@ export function App() {
           <AppDownloadSection onOpenDownloadModal={handleOpenDownloadModal} />
 
           {/* SECTION 7: Community & Footer */}
-          <CommunityFooter
-            onOpenDownloadModal={handleOpenDownloadModal}
-            onOpenFeedbackModal={handleOpenFeedbackModal}
-          />
+          <CommunityFooter onOpenFeedbackModal={handleOpenFeedbackModal} />
         </main>
 
+        <MotionControl />
         {/* Floating Feedback Trigger Pill */}
         <motion.button
           onClick={handleOpenFeedbackModal}
@@ -98,7 +98,7 @@ export function App() {
           onClose={handleCloseFeedbackModal}
         />
       </div>
-    </MotionConfig>
+    </MotionProvider>
   );
 }
 

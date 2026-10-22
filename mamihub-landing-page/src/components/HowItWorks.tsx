@@ -1,4 +1,7 @@
-﻿import { useState } from "react";
+import { motion, useScroll, useMotionValueEvent } from "motion/react";
+import { Reveal, RevealLine } from "../motion/Reveal";
+import { useMotionPreferences } from "../motion/preferences";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -45,6 +48,16 @@ const journeys = {
   ],
 };
 export function HowItWorks() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { enabled } = useMotionPreferences();
+  const [activeStep, setActiveStep] = useState(0);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start .8", "end .35"],
+  });
+  useMotionValueEvent(scrollYProgress, "change", (value) =>
+    setActiveStep(Math.min(2, Math.floor(value * 3))),
+  );
   const [journey, setJourney] = useState<"buy" | "sell">("buy");
   return (
     <section id="how-it-works" className="section-space how-section">
@@ -52,9 +65,10 @@ export function HowItWorks() {
         <div className="center-heading">
           <span className="eyebrow">DỄ BẮT ĐẦU, DỄ KẾT NỐI</span>
           <h2>
-            Chỉ vài bước nhỏ.
-            <br />
-            <span>Thêm một hành trình vui.</span>
+            <RevealLine>Chỉ vài bước nhỏ.</RevealLine>
+            <RevealLine delay={0.1}>
+              <span>Thêm một hành trình vui.</span>
+            </RevealLine>
           </h2>
         </div>
         <div
@@ -75,9 +89,23 @@ export function HowItWorks() {
             <Store size={17} /> Mình muốn bán
           </button>
         </div>
-        <div className="steps-grid" aria-live="polite">
+        <div ref={ref} className="steps-grid" aria-live="polite">
+          <div className="journey-connector" aria-hidden="true">
+            <motion.span style={{ scaleX: enabled ? scrollYProgress : 1 }} />
+          </div>
           {journeys[journey].map((step, index) => (
-            <article key={step.title} className="step-card">
+            <motion.article
+              key={step.title}
+              className={`step-card ${activeStep === index ? "is-current" : ""}`}
+              initial={enabled ? { opacity: 0, y: 18 } : false}
+              whileInView={{ opacity: 1, y: 0 }}
+              animate={!enabled ? { opacity: 1, y: 0 } : undefined}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{
+                duration: enabled ? 0.6 : 0,
+                delay: enabled ? index * 0.09 : 0,
+              }}
+            >
               <div className="step-top">
                 <span>0{index + 1}</span>
                 <step.icon size={25} />
@@ -85,15 +113,17 @@ export function HowItWorks() {
               <h3>{step.title}</h3>
               <p>{step.text}</p>
               {index < 2 && <ArrowRight className="step-arrow" size={20} />}
-            </article>
+            </motion.article>
           ))}
         </div>
-        <p className="journey-note">
-          Một tài khoản để mua và đăng bán.{" "}
-          <a href="#download">
-            Bắt đầu cùng Mamihub <ArrowRight size={15} />
-          </a>
-        </p>
+        <Reveal>
+          <p className="journey-note">
+            Một tài khoản để mua và đăng bán.{" "}
+            <a href="#download">
+              Bắt đầu cùng Mamihub <ArrowRight size={15} />
+            </a>
+          </p>
+        </Reveal>
       </div>
     </section>
   );

@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { motion } from "motion/react";
+import { Reveal, RevealLine } from "../motion/Reveal";
+import { useMotionPreferences } from "../motion/preferences";
 import { BrandLogo } from "./BrandLogo";
 import { marketplaceUrl } from "../config";
 import { ArrowRight, Heart, Plus } from "lucide-react";
@@ -23,46 +27,86 @@ const faqs = [
       "Sử dụng chức năng báo cáo tin đăng hoặc người dùng trên nền tảng để quản trị viên xem xét. Tránh cung cấp thông tin nhạy cảm hay thanh toán khi chưa làm rõ thông tin sản phẩm.",
   },
 ];
+function FaqItem({
+  question,
+  answer,
+  defaultOpen,
+}: {
+  question: string;
+  answer: string;
+  defaultOpen: boolean;
+}) {
+  const { enabled } = useMotionPreferences();
+  const [expanded, setExpanded] = useState(defaultOpen);
+  const [present, setPresent] = useState(defaultOpen);
+  return (
+    <details open={expanded || present}>
+      <summary
+        aria-expanded={expanded}
+        onClick={(event) => {
+          event.preventDefault();
+          if (!expanded) setPresent(true);
+          setExpanded(!expanded);
+        }}
+      >
+        {question}
+        <Plus size={19} aria-hidden="true" />
+      </summary>
+      <motion.div
+        className="faq-answer"
+        inert={!expanded}
+        aria-hidden={!expanded}
+        initial={false}
+        animate={{ height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0 }}
+        transition={{
+          height: { duration: enabled ? 0.34 : 0 },
+          opacity: { duration: enabled ? 0.22 : 0 },
+        }}
+        onAnimationComplete={() => {
+          if (!expanded) setPresent(false);
+        }}
+      >
+        <p>{answer}</p>
+      </motion.div>
+    </details>
+  );
+}
 interface CommunityFooterProps {
-  onOpenDownloadModal?: () => void;
   onOpenFeedbackModal?: () => void;
 }
-export function CommunityFooter({
-  onOpenDownloadModal,
-  onOpenFeedbackModal,
-}: CommunityFooterProps) {
+export function CommunityFooter({ onOpenFeedbackModal }: CommunityFooterProps) {
   return (
     <>
-      <section className="section-space faq-section">
+      <section id="faq" className="section-space faq-section">
         <div className="landing-container faq-grid">
-          <div>
+          <Reveal>
             <span className="eyebrow">MẸ HỎI, MAMIHUB ĐÁP</span>
             <h2>
-              Một chút giải đáp,
-              <br />
-              <span>thêm phần an tâm.</span>
+              <RevealLine>Một chút giải đáp,</RevealLine>
+              <RevealLine delay={0.1}>
+                <span>thêm phần an tâm.</span>
+              </RevealLine>
             </h2>
             <p>Còn điều gì mẹ muốn chia sẻ?</p>
             <button className="text-link" onClick={onOpenFeedbackModal}>
               Góp ý cùng tụi mình <ArrowRight size={17} />
             </button>
-          </div>
-          <div className="faq-list">
+          </Reveal>
+          <Reveal className="faq-list" delay={0.1}>
             {faqs.map((faq, index) => (
-              <details key={faq.question} open={index === 0 ? true : undefined}>
-                <summary>
-                  {faq.question}
-                  <Plus size={19} />
-                </summary>
-                <p>{faq.answer}</p>
-              </details>
+              <FaqItem
+                key={faq.question}
+                question={faq.question}
+                answer={faq.answer}
+                defaultOpen={index === 0}
+              />
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
-      <footer className="site-footer">
+      <footer id="footer" className="site-footer">
         <div className="landing-container">
-          <div className="footer-top">
+          <Reveal className="footer-top">
             <div>
               <span className="eyebrow">CÙNG NHAU VIẾT TIẾP</span>
               <h2>
@@ -75,8 +119,8 @@ export function CommunityFooter({
             <a className="button-primary" href={marketplaceUrl}>
               Vào chợ Mamihub <ArrowRight size={18} />
             </a>
-          </div>
-          <div className="footer-bottom">
+          </Reveal>
+          <Reveal className="footer-bottom" delay={0.1}>
             <a href="#main-content" className="footer-brand">
               <BrandLogo />
               <span>Mua bán tử tế. Tiếp nối yêu thương.</span>
@@ -87,7 +131,7 @@ export function CommunityFooter({
               <button onClick={onOpenFeedbackModal}>Gửi góp ý</button>
             </nav>
             <small>© {new Date().getFullYear()} Mamihub</small>
-          </div>
+          </Reveal>
         </div>
       </footer>
     </>

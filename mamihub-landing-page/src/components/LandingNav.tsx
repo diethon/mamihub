@@ -1,3 +1,4 @@
+import { useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "./BrandLogo";
 import { marketplaceUrl } from "../config";
@@ -16,6 +17,38 @@ export function LandingNav({
   onOpenFeedbackModal,
 }: LandingNavProps) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(window.scrollY > 20);
+  const [active, setActive] = useState("");
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (value) => setScrolled(value > 20));
+  useEffect(() => {
+    const ids = [
+      "home",
+      "story",
+      "showroom",
+      "how-it-works",
+      "why",
+      "download",
+      "faq",
+      "footer",
+    ];
+    const visible = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) =>
+          visible.set(entry.target.id, entry.isIntersecting),
+        );
+        const current = ids.find((id) => visible.get(id));
+        if (current) setActive(current);
+      },
+      { rootMargin: "-18% 0px -55% 0px" },
+    );
+    ids.forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, []);
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -47,7 +80,10 @@ export function LandingNav({
     };
   }, [open]);
   return (
-    <header ref={headerRef} className="landing-header">
+    <header
+      ref={headerRef}
+      className={`landing-header ${scrolled || open ? "is-scrolled" : ""}`}
+    >
       <div className="landing-container nav-bar">
         <a
           href="#main-content"
@@ -58,7 +94,13 @@ export function LandingNav({
         </a>
         <nav aria-label="Điều hướng chính" className="desktop-nav">
           {links.map((link) => (
-            <a key={link.href} href={link.href}>
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={
+                active === link.href.slice(1) ? "location" : undefined
+              }
+            >
               {link.label}
             </a>
           ))}
@@ -87,12 +129,20 @@ export function LandingNav({
       </div>
       {open && (
         <nav
+          data-lenis-prevent
           id="mobile-nav"
           aria-label="Điều hướng trên điện thoại"
           className="mobile-nav"
         >
           {links.map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={
+                active === link.href.slice(1) ? "location" : undefined
+              }
+              onClick={() => setOpen(false)}
+            >
               {link.label}
               <ArrowUpRight size={16} />
             </a>

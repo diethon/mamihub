@@ -31,3 +31,38 @@ Bản mới giữ font và hình ảnh thương hiệu, tạo điểm nhấn rõ
 ## Mốc trước khi thiết kế lại
 
 Commit `43b07bf` lưu landing nguyên trạng trước lần chỉnh sửa này. Không chứa các thay đổi backend đang làm riêng.
+
+## Smooth scroll và motion
+
+- Mốc trước nâng cấp motion: `e0e8822`. Giữ bố cục, font, palette và các luồng API/feedback/APK hiện có.
+- `src/motion/MotionProvider.tsx` quản lý Lenis và thiết lập motion. Chỉ bật Lenis/parallax đầy đủ trên màn hình từ 1080px có chuột và tài nguyên thiết bị phù hợp. Touch/mobile/tablet giữ native scrolling, reveal nhẹ hơn.
+- Lenis dùng `useAnimationFrame` của Motion, không tạo RAF riêng và không thêm GSAP. Anchor cùng trang giữ fragment history, đồng bộ vị trí cuộn thực và trả focus đến section; không chặn link đến web mua bán hoặc route khác.
+- Modal dừng cuộn nền, giữ cuộn nội dung native. Gallery xử lý cuộn ngang native riêng và có progress từ vị trí cuộn thật.
+- Reveal dùng transform/opacity; parallax, entrance, floating và hover nằm ở các lớp riêng. Chiều cao chỉ được animate khi mở/đóng FAQ để nội dung phía dưới dịch chuyển liên tục.
+- Reduced motion cập nhật ngay khi đổi thiết lập hệ điều hành. Nút dừng chuyển động lưu lựa chọn cục bộ, tắt parallax/floating và trở về native scroll.
+
+### Kiểm tra trình duyệt
+
+Sau khi build, chạy preview trên một terminal:
+
+```sh
+npm run preview -- --host 127.0.0.1 --port 5176
+```
+
+Terminal khác:
+
+```sh
+npm run test:motion
+```
+
+Bài kiểm tra tái sử dụng Playwright từ `mamihub_front-end/node_modules`, không thêm bản Playwright thứ hai. Cần cài dependencies và Chromium của frontend trước. Có thể đổi máy chủ bằng `LANDING_TEST_URL`.
+
+Kiểm tra cuộn chuột và cuộn nhanh, anchor/Back/focus, active nav, gallery/progress, mua/bán, FAQ, pause/re-enable, cuộn modal, lỗi feedback, APK, live reduced motion, 320–1440px và touch dọc/ngang trên mobile giả lập. Ảnh kiểm tra lưu tại `.tmp/landing-review/` ở gốc repository.
+
+Landing chưa có cấu hình ESLint riêng; dùng cấu hình hiện có của frontend từ gốc repository:
+
+```sh
+node mamihub_front-end/node_modules/eslint/bin/eslint.js --config mamihub_front-end/eslint.config.js mamihub-landing-page/src
+```
+
+Chỉ số RAF in bởi bài kiểm tra là chẩn đoán Chromium headless trong môi trường chạy, không chứng minh 60 FPS trên thiết bị thực. Vẫn cần kiểm tra cảm giác trackpad, Safari và điện thoại thật trước khi đánh giá hiệu năng phát hành.

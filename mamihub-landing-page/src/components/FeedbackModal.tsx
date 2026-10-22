@@ -7,7 +7,6 @@ import {
   Send,
   Star,
   CheckCircle,
-  Sparkles,
   AlertCircle,
   Loader2,
 } from "lucide-react";

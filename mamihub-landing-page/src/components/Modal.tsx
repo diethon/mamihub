@@ -20,6 +20,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
       <Dialog.Portal>
         <Dialog.Overlay className="modal-backdrop" />
         <Dialog.Content
+          data-lenis-prevent
           className="landing-modal font-ui"
           aria-describedby={undefined}
           onOpenAutoFocus={() => {

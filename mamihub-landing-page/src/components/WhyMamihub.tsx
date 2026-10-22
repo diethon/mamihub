@@ -1,19 +1,26 @@
+import { motion } from "motion/react";
+import { Divider, Reveal, RevealLine } from "../motion/Reveal";
+import { useMotionPreferences } from "../motion/preferences";
 import { HeartHandshake, ShieldCheck, UserRound } from "lucide-react";
 export function WhyMamihub() {
+  const { enabled } = useMotionPreferences();
   return (
-    <section className="section-space why-section">
+    <section id="why" className="section-space why-section">
       <div className="landing-container why-grid">
         <div>
           <span className="eyebrow">AN TÂM TỪ NHỮNG ĐIỀU NHỎ</span>
           <h2>
-            Mẹ cần tiện lợi.
-            <br />
-            <span>Mamihub chọn tử tế.</span>
+            <RevealLine>Mẹ cần tiện lợi.</RevealLine>
+            <RevealLine delay={0.1}>
+              <span>Mamihub chọn tử tế.</span>
+            </RevealLine>
           </h2>
-          <p>
-            Một không gian mua bán lại đồ mẹ và bé được xây dựng dành cho các
-            gia đình có con nhỏ.
-          </p>
+          <Reveal delay={0.15}>
+            <p>
+              Một không gian mua bán lại đồ mẹ và bé được xây dựng dành cho các
+              gia đình có con nhỏ.
+            </p>
+          </Reveal>
         </div>
         <div className="why-list">
           {[
@@ -32,15 +39,26 @@ export function WhyMamihub() {
               title: "Đồ còn tốt, dùng thêm lâu",
               text: "Món đồ không còn vừa với bé có thể tiếp tục đồng hành cùng một gia đình khác, thay vì nằm quên trong tủ.",
             },
-          ].map((item) => (
+          ].map((item, index) => (
             <article key={item.title}>
-              <span className="why-icon">
+              <motion.span
+                className="why-icon"
+                initial={enabled ? { opacity: 0, scale: 0.85 } : false}
+                whileInView={{ opacity: 1, scale: 1 }}
+                animate={!enabled ? { opacity: 1, scale: 1 } : undefined}
+                viewport={{ once: true }}
+                transition={{
+                  duration: enabled ? 0.6 : 0,
+                  delay: enabled ? index * 0.08 : 0,
+                }}
+              >
                 <item.icon size={23} />
-              </span>
-              <div>
+              </motion.span>
+              <Reveal delay={index * 0.08}>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
-              </div>
+              </Reveal>
+              <Divider />
             </article>
           ))}
         </div>
