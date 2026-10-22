@@ -6,6 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:android": "node scripts/build-android.mjs",
+    "android:sync": "npm run build:android && cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "node scripts/package-android.mjs",
+    "qa:android": "node scripts/qa-android.cjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b",
@@ -14,6 +19,10 @@
     "test:orders": "npm run build && playwright test --config playwright.orders.config.ts"
   },
   "dependencies": {
+    "@capacitor/android": "8.5.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.5.3",
+    "@capgo/capacitor-social-login": "8.7.5",
     "@hookform/resolvers": "^5.9.1",
     "@react-oauth/google": "^0.13.5",
     "@tailwindcss/vite": "^4.3.3",
@@ -34,6 +43,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.5.3",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.13.3",

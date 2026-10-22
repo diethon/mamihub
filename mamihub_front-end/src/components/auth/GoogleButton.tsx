@@ -2,20 +2,39 @@ import { useDemo } from "../../context/DemoContext";
 import { Button } from "../ui/button";
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { toast } from 'sonner';
+import { useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { LoaderCircle } from 'lucide-react';
+import { nativeGoogleCredential } from '../../lib/nativeGoogle';
 
 export function GoogleButton() {
   const { loginGoogle } = useDemo();
+  const [pending, setPending] = useState(false);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  if (clientId) return <GoogleOAuthProvider clientId={clientId}><div className="flex justify-center"><GoogleLogin onSuccess={response => { if (response.credential) void loginGoogle(response.credential); }} onError={() => { toast.error('Không thể đăng nhập Google.'); }} text="continue_with" shape="pill" size="large" /></div></GoogleOAuthProvider>;
+  const native = Capacitor.isNativePlatform();
+  async function signInNative() {
+    if (!clientId || pending) return;
+    setPending(true);
+    try { await loginGoogle(await nativeGoogleCredential(clientId)); }
+    catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+      if (!['USER_CANCELLED', 'CANCELED', 'CANCELLED'].includes(String(code))) {
+        toast.error('Không thể đăng nhập Google. Vui lòng thử lại hoặc đăng nhập bằng email.');
+      }
+    } finally { setPending(false); }
+  }
+  if (clientId && !native) return <GoogleOAuthProvider clientId={clientId}><div className="flex justify-center"><GoogleLogin onSuccess={response => { if (response.credential) void loginGoogle(response.credential); }} onError={() => { toast.error('Không thể đăng nhập Google.'); }} text="continue_with" shape="pill" size="large" /></div></GoogleOAuthProvider>;
   return (
     <Button
       variant="outline"
       type="button"
       className="h-12 w-full gap-3 rounded-xl border-border text-sm text-on-surface hover:bg-surface-container-low"
-      disabled
-      title="Chưa cấu hình Google Client ID"
+      disabled={!clientId || pending}
+      aria-busy={pending}
+      onClick={() => { void signInNative(); }}
+      title={!clientId ? 'Chưa cấu hình Google Client ID' : undefined}
     >
-      <svg
+      {pending ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <svg
         className="size-5"
         viewBox="0 0 24 24"
         aria-hidden="true"
@@ -37,7 +56,7 @@ export function GoogleButton() {
           d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
           fill="#EA4335"
         />
-      </svg>
+      </svg>}
       Tiếp tục với Google
     </Button>
   );
