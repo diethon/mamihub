@@ -10,7 +10,7 @@ export function InspectionSummary({ data }: { data: InspectionSummaryData }) {
         <div className="flex items-center gap-2 mb-4">
           <Icon name="shield_with_heart" className="text-primary text-[24px]" />
           <h3 className="font-headline-md text-headline-md text-on-surface font-bold">
-            {"Ví Mamihub Escrow bảo vệ mẹ"}
+            {"Ví MamiHub Escrow bảo vệ mẹ"}
           </h3>
         </div>
         <div className="stitch-space-y-4 relative pl-6 before:content-[&#x27;&#x27;] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-secondary-container">
@@ -36,7 +36,7 @@ export function InspectionSummary({ data }: { data: InspectionSummaryData }) {
                 {"2. Khử trùng UV & Vận chuyển"}
               </h5>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                {"Mamihub Express lấy hàng và niêm phong"}
+                {"MamiHub Express lấy hàng và niêm phong"}
               </p>
             </div>
           </div>
@@ -95,7 +95,7 @@ export function InspectionSummary({ data }: { data: InspectionSummaryData }) {
             </span>
           </div>
           <div className="flex justify-between items-center text-primary font-medium">
-            <span>{"Mamihub trợ giá Freeship:"}</span>
+            <span>{"MamiHub trợ giá Freeship:"}</span>
             <span>{"-" + formatCurrency(data.shippingDiscount, "đ") + ""}</span>
           </div>
           <div className="flex justify-between items-center text-on-surface-variant">
@@ -294,14 +294,7 @@ export function InspectionSummary({ data }: { data: InspectionSummaryData }) {
             {" Hotline Mẹ Bỉm: "}
             <strong>{"sản phẩm (Phím 1)"}</strong>
           </a>
-          <button
-            className="inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-secondary-container text-on-secondary-container font-label-md text-label-md hover:bg-secondary-fixed transition-colors"
-            type="button"
-            data-demo-action="chat"
-          >
-            <Icon name="forum" className="text-[18px]" />
-            {" Chat trực tiếp với Ban Quản Trị "}
-          </button>
+
         </div>
       </div>
     </div>

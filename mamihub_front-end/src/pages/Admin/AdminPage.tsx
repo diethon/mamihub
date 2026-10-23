@@ -1,60 +1,31 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router';
-import { toast } from 'sonner';
-import { useDemo } from '../../context/DemoContext';
-import { management } from '../../api/management.api';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../components/ui/dialog';
-import type { ApiProduct } from '../../api/marketplace.api';
-import { ListingImage } from '../../components/common/ListingImage';
-import { ListingReviewDialog } from './ListingReviewDialog';
+import { Routes, Route, Navigate } from 'react-router';
+import { AdminLayout } from './AdminLayout';
+import { AdminDashboard } from './AdminDashboard';
+import { AdminListings, AdminListingDetail } from './AdminListings';
+import { AdminUsers, AdminUserDetail } from './AdminUsers';
+import { AdminReports, AdminCategories, AdminOrders, AdminOrderDetail, AdminSettings } from './AdminOperations';
+import { AdminEmptyState } from './components/AdminUi';
+import { AdminAuditLogs } from './AdminAuditLogs';
+import { AdminReportDetail } from './AdminReportDetail';
+import { AdminFeedback } from './AdminFeedback';
 
-const categorySchema = z.object({ name: z.string().trim().min(2).max(100), slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100) });
-const rejectSchema = z.object({ reason: z.string().trim().min(1, 'Nhập lý do từ chối.').max(1000) });
-type Section = 'products' | 'users' | 'reports' | 'categories';
 export function AdminPage() {
-  const { user } = useDemo();
-  const enabled = user?.role === 'ADMIN';
-  const [section, setSection] = useState<Section>('products');
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('PENDING');
-  const [rejectId, setRejectId] = useState<string | null>(null);
-  const [reviewProduct, setReviewProduct] = useState<ApiProduct>();
-  const [categoryId, setCategoryId] = useState<string | undefined>();
-  const client = useQueryClient();
-  const stats = useQuery({ queryKey: ['admin', 'stats'], queryFn: management.stats, enabled });
-  const listings = useQuery({ queryKey: ['admin', 'products', page, status], queryFn: () => management.listings(page, status), enabled: enabled && section === 'products' });
-  const users = useQuery({ queryKey: ['admin', 'users', page, search], queryFn: () => management.users(page, search), enabled: enabled && section === 'users' });
-  const reports = useQuery({ queryKey: ['admin', 'reports', page], queryFn: () => management.reports(page), enabled: enabled && section === 'reports' });
-  const categories = useQuery({ queryKey: ['admin', 'categories'], queryFn: management.categories, enabled: enabled && section === 'categories' });
-  const categoryForm = useForm<z.infer<typeof categorySchema>>({ resolver: zodResolver(categorySchema), defaultValues: { name: '', slug: '' } });
-  const rejectForm = useForm<z.infer<typeof rejectSchema>>({ resolver: zodResolver(rejectSchema), defaultValues: { reason: '' } });
-  const mutation = useMutation({ mutationFn: (operation: () => Promise<unknown>) => operation(), onSuccess: async () => { await Promise.all(['admin', 'categories', 'products', 'own-products'].map(key => client.invalidateQueries({ queryKey: [key] }))); toast.success('Đã cập nhật dữ liệu.'); }, onError: error => { toast.error(error.message); } });
-  const current = section === 'products' ? listings : section === 'users' ? users : section === 'reports' ? reports : categories;
-  const total = section === 'products' ? listings.data?.total : section === 'users' ? users.data?.total : reports.data?.total;
-  if (!enabled) return <main className="pt-28 px-4 md:px-6 pb-16"><h1 className="font-display text-3xl font-bold">Khu vực quản trị</h1><p>Tài khoản ADMIN mới có quyền truy cập.</p><Link to="/login" className="text-primary underline">Đăng nhập</Link></main>;
-  return <main className="pt-28 px-4 md:px-6 pb-16"><div className="max-w-[1320px] mx-auto space-y-6 py-6 md:py-8">
-    <header className="space-y-2"><h1 className="font-display text-3xl md:text-4xl font-bold">Quản trị Mamihub</h1><p className="text-sm text-secondary">Quản lý tin đăng, tài khoản và hoạt động cộng đồng.</p></header>
-    {stats.isError && <div role="alert"><p>Không thể tải thống kê: {stats.error.message}</p><Button variant="outline" onClick={() => { void stats.refetch(); }}>Tải lại thống kê</Button></div>}
-    <ListingReviewDialog product={reviewProduct} onClose={() => setReviewProduct(undefined)} />
-    {stats.data && <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">{[['Tài khoản', stats.data.users], ['Tin đăng', stats.data.listings], ['Chờ duyệt', stats.data.pendingListings], ['Đơn hàng', stats.data.orders], ['Báo cáo mới', stats.data.pendingReports]].map(([label, count]) => <div key={label} className="rounded-2xl border border-border bg-white p-5"><p className="text-sm text-secondary">{label}</p><p className="font-display text-3xl font-bold">{count}</p></div>)}</div>}
-    <nav aria-label="Quản lý" className="flex gap-2 overflow-x-auto rounded-2xl border border-border bg-white p-2">{(['products', 'users', 'reports', 'categories'] as const).map(key => <Button key={key} variant='ghost' className={section === key ? 'shrink-0 bg-secondary-container text-primary' : 'shrink-0'} onClick={() => { setSection(key); setPage(1); }}>{({ products: 'Tin đăng', users: 'Tài khoản', reports: 'Báo cáo', categories: 'Danh mục' })[key]}</Button>)}</nav>
-    {section === 'products' && <label className="flex gap-3 items-center">Trạng thái<select value={status} className="bg-surface-container-lowest rounded-xl p-3" onChange={event => { setStatus(event.target.value); setPage(1); }}><option value="">Tất cả</option>{['PENDING', 'ACTIVE', 'REJECTED', 'HIDDEN', 'SOLD', 'DRAFT'].map(value => <option key={value} value={value}>{({ PENDING: 'Chờ duyệt', ACTIVE: 'Đang hiển thị', REJECTED: 'Bị từ chối', HIDDEN: 'Đã ẩn', SOLD: 'Đã bán', DRAFT: 'Bản nháp' } as Record<string, string>)[value]}</option>)}</select></label>}
-    {current.isPending ? <p role="status">Đang tải dữ liệu...</p> : current.isError ? <div role="alert"><p>{current.error.message}</p><Button onClick={() => { void current.refetch(); }}>Thử lại</Button></div> : <>
-      {section === 'products' && <div className="space-y-4">{!listings.data?.items.length && <p role="status">Chưa có tin trong nhóm này.</p>}{listings.data?.items.map(product => <article key={product.id} className="bg-white border border-border rounded-2xl p-5 md:p-6 flex flex-col md:flex-row gap-4"><ListingImage src={product.images[0]} alt={product.imageAlt} className="h-24 w-24 object-cover rounded-xl" /><div className="min-w-0 flex-1 space-y-2"><h2 className="text-lg font-semibold">{product.name}</h2><p>{product.status} · {product.listingType} · {product.location}</p><p className="text-sm">{product.description}</p><div className="flex flex-wrap gap-3"><Button variant="outline" onClick={() => setReviewProduct(product)}>Xem tin</Button>{product.status === 'PENDING' && <><Button disabled={mutation.isPending} onClick={() => mutation.mutate(() => management.moderate(product.id, 'ACTIVE'))}>Duyệt</Button><Button variant="outline" disabled={mutation.isPending} onClick={() => { rejectForm.reset(); setRejectId(product.id); }}>Từ chối</Button></>}<Button variant="outline" disabled={mutation.isPending || product.status === 'HIDDEN'} onClick={() => mutation.mutate(() => management.moderate(product.id, 'HIDDEN'))}>Ẩn tin</Button></div></div></article>)}</div>}
-    {section === 'users' && <Label className="grid max-w-md gap-2">Tìm tài khoản theo tên/email<Input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} /></Label>}
-    {section === 'users' && <div className="overflow-x-auto border border-border bg-white rounded-2xl"><table className="w-full min-w-[700px] text-left text-sm"><thead><tr><th className="p-4">Tài khoản</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{!users.data?.items.length && <tr><td colSpan={5} className="p-4" role="status">Chưa có tài khoản.</td></tr>}{users.data?.items.map(person => <tr key={person.id} className="border-t border-outline-variant"><td className="p-4">{person.name}</td><td>{person.email}</td><td>{person.role}</td><td>{person.suspended ? 'Đã khóa' : 'Hoạt động'}</td><td><Button variant="outline" disabled={mutation.isPending || person.role === 'ADMIN'} onClick={() => mutation.mutate(() => management.suspend(person.id, !person.suspended))}>{person.suspended ? 'Mở khóa' : 'Khóa'}</Button></td></tr>)}</tbody></table></div>}
-      {section === 'reports' && <div className="space-y-4">{!reports.data?.items.length && <p role="status">Chưa có báo cáo.</p>}{reports.data?.items.map(report => <article key={report.id} className="bg-white border border-border rounded-2xl p-5 space-y-3"><p className="font-semibold">{report.reason} · {report.status}</p><p>{report.description}</p><p className="text-sm">{report.productId ?? report.userId}</p><div className="flex flex-wrap gap-3"><Button disabled={mutation.isPending || report.status !== 'PENDING'} onClick={() => mutation.mutate(() => management.review(report.id, 'REVIEWED'))}>Đã xem xét</Button><Button variant="outline" disabled={mutation.isPending || report.status !== 'PENDING'} onClick={() => mutation.mutate(() => management.review(report.id, 'IGNORED'))}>Bỏ qua</Button>{report.productId && <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate(() => management.moderate(report.productId ?? '', 'HIDDEN'))}>Ẩn tin bị báo cáo</Button>}</div></article>)}</div>}
-      {section === 'categories' && <div className="space-y-6"><form className="bg-white border border-border rounded-2xl p-5 grid md:grid-cols-3 gap-4 items-end" onSubmit={categoryForm.handleSubmit(async values => { try { await mutation.mutateAsync(() => management.saveCategory(values, categoryId)); categoryForm.reset({ name: '', slug: '' }); setCategoryId(undefined); } catch { /* onError displays the backend error. */ } })}><div className="space-y-2"><Label htmlFor="category-name">Tên danh mục</Label><Input id="category-name" {...categoryForm.register('name')} /><p className="text-sm text-danger">{categoryForm.formState.errors.name?.message}</p></div><div className="space-y-2"><Label htmlFor="category-slug">Slug</Label><Input id="category-slug" {...categoryForm.register('slug')} /><p className="text-sm text-danger">{categoryForm.formState.errors.slug?.message}</p></div><div className="flex gap-3"><Button disabled={mutation.isPending} type="submit">{categoryId ? 'Lưu danh mục' : 'Thêm danh mục'}</Button>{categoryId && <Button variant="outline" type="button" onClick={() => { setCategoryId(undefined); categoryForm.reset({ name: '', slug: '' }); }}>Hủy</Button>}</div></form>{!categories.data?.length && <p role="status">Chưa có danh mục.</p>}{categories.data?.map(category => <article key={category.id} className="bg-white border border-border rounded-2xl p-5 flex flex-wrap gap-3 justify-between items-center"><div><p className="font-semibold">{category.name}</p><p className="text-sm">{category.slug} · {category.hidden ? 'Đã ẩn' : 'Hiển thị'}</p></div><div className="flex gap-3"><Button variant="outline" onClick={() => { setCategoryId(category.id); categoryForm.reset({ name: category.name, slug: category.slug }); }}>Sửa</Button><Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate(() => management.hideCategory(category.id, !category.hidden))}>{category.hidden ? 'Hiện' : 'Ẩn'}</Button></div></article>)}</div>}
-    </>}
-    {section !== 'categories' && <nav aria-label="Phân trang quản trị" className="flex gap-4 items-center"><Button variant="outline" disabled={page === 1} onClick={() => setPage(value => value - 1)}>Trang trước</Button><span>Trang {page}</span><Button variant="outline" disabled={page * 20 >= (total ?? 0)} onClick={() => setPage(value => value + 1)}>Trang sau</Button></nav>}
-    <Dialog open={Boolean(rejectId)} onOpenChange={open => { if (!open) setRejectId(null); }}><DialogContent><DialogHeader><DialogTitle>Từ chối tin đăng</DialogTitle><DialogDescription>Ghi rõ lý do để chủ tin có thể sửa và gửi duyệt lại.</DialogDescription></DialogHeader><form className="space-y-4" onSubmit={rejectForm.handleSubmit(async values => { try { await mutation.mutateAsync(() => management.moderate(rejectId ?? '', 'REJECTED', values.reason)); setRejectId(null); } catch { /* onError displays the backend error. */ } })}><Label htmlFor="reject-reason">Lý do</Label><Input id="reject-reason" {...rejectForm.register('reason')} /><p role="alert" className="text-sm text-danger">{rejectForm.formState.errors.reason?.message}</p><Button disabled={mutation.isPending} type="submit">Từ chối tin</Button></form></DialogContent></Dialog>
-  </div></main>;
+  return <Routes><Route element={<AdminLayout />}>
+    <Route index element={<Navigate to="dashboard" replace />} />
+    <Route path="dashboard" element={<AdminDashboard />} />
+    <Route path="listings" element={<AdminListings />} />
+    <Route path="listings/pending" element={<AdminListings />} />
+    <Route path="listings/:id" element={<AdminListingDetail />} />
+    <Route path="users" element={<AdminUsers />} />
+    <Route path="users/:id" element={<AdminUserDetail />} />
+    <Route path="orders" element={<AdminOrders />} />
+    <Route path="orders/:id" element={<AdminOrderDetail />} />
+    <Route path="reports" element={<AdminReports />} />
+    <Route path="reports/:id" element={<AdminReportDetail />} />
+    <Route path="categories" element={<AdminCategories />} />
+    <Route path="settings" element={<AdminSettings />} />
+    <Route path="audit-logs" element={<AdminAuditLogs />} />
+    <Route path="feedback" element={<AdminFeedback />} />
+    <Route path="*" element={<AdminEmptyState title="Không tìm thấy trang quản trị" description="Chọn một mục trên thanh điều hướng để tiếp tục." />} />
+  </Route></Routes>;
 }

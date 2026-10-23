@@ -26,7 +26,7 @@ interface ActionDialog {
   id: string;
 }
 const informationalContent: Record<string, string> = {
-  "Quy chế Mamihub":
+  "Quy chế MamiHub":
     "Bản demo cho phép xem và thử luồng đặt hàng, đồng kiểm. Chưa có thanh toán, vận chuyển hay kiểm định thật. Khi có backend, đơn hàng và chính sách sẽ được xác nhận bởi nền tảng.",
   "Thông báo":
     "Bạn đang dùng dữ liệu demo. Chưa có thông báo từ hệ thống thật.",
@@ -37,19 +37,6 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [dialog, setDialog] = useState<ActionDialog | null>(null);
   const [copied, setCopied] = useState(false);
-  const requestedConversation = new URLSearchParams(location.search).get(
-    "conversation",
-  );
-  const conversationId =
-    demo.state.conversations.find(
-      (item) =>
-        item.id === requestedConversation &&
-        item.participantIds.includes(demo.user?.id ?? ""),
-    )?.id ??
-    demo.state.conversations.find((item) =>
-      item.participantIds.includes(demo.user?.id ?? ""),
-    )?.id ??
-    "";
   const orderId = location.pathname.split("/")[2] ?? "";
   async function share(url = window.location.href) {
     setDialog({ action: "share", title: "Chia sẻ liên kết", id: url });
@@ -77,11 +64,6 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
     }
     if (action === "add-cart" || action === "buy") {
       demo.addCart(id, action === "buy");
-      return;
-    }
-    if (action === "chat") {
-      if (id) demo.openConversation(id);
-      else navigate("/messages");
       return;
     }
     if (action === "share") {
@@ -140,35 +122,6 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
       );
       return;
     }
-    if (action === "mute") {
-      demo.toggleMuted(conversationId);
-      toast.info(
-        demo.state.muted.includes(conversationId)
-          ? "Đã bật thông báo demo."
-          : "Đã tắt thông báo demo.",
-      );
-      return;
-    }
-    if (action === "mark-read") {
-      demo.markRead();
-      return;
-    }
-    if (action === "offer-reject" || action === "offer-accept") {
-      demo.sendMessage(
-        conversationId,
-        action === "offer-accept"
-          ? "Mình đồng ý mức giá đề nghị này."
-          : "Mình chưa đồng ý mức giá này.",
-      );
-      toast.info(
-        "Đã phản hồi đề nghị trong đoạn chat demo; giá tin đăng không thay đổi.",
-      );
-      return;
-    }
-    if (action === "quick-reply") {
-      demo.sendMessage(conversationId, title);
-      return;
-    }
     if (action === "invoice") {
       const order = demo.state.orders.find(
         (item) => item.id === orderId && item.userId === demo.user?.id,
@@ -191,8 +144,6 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
     if (
       action === "edit-profile" ||
       action === "edit-address" ||
-      action === "offer" ||
-      action === "report" ||
       action?.startsWith("inspection")
     ) {
       if (!demo.requireSession()) return;
@@ -228,12 +179,7 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
         const reader = new FileReader();
         reader.onload = () => {
           if (typeof reader.result !== "string") return;
-          if (location.pathname === "/messages")
-            demo.sendMessage(conversationId, "Tệp đính kèm demo", [
-              { image: reader.result, alt: file.name },
-            ]);
-          else
-            setDialog({ action: "media", title: file.name, id: reader.result });
+          setDialog({ action: "media", title: file.name, id: reader.result });
         };
         reader.readAsDataURL(file);
       };
@@ -257,25 +203,12 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
       });
       if (saved === false) return;
     }
-    if (dialog.action === "offer")
-      demo.sendMessage(
-        conversationId,
-        `Mình đề nghị ${formatCurrency(Number(text("price")))}.`,
-        undefined,
-        Number(text("price")),
-      );
-    if (dialog.action === "report") {
-      demo.block(conversationId);
-      toast.info(
-        "Đã thay đổi trạng thái chặn trong demo. Không gửi báo cáo cho quản trị thật.",
-      );
-    }
     if (
       dialog.action === "inspection-accept" ||
       dialog.action === "inspection-reject"
     )
       demo.inspect(dialog.id, dialog.action === "inspection-accept");
-    if (demo.mode !== 'api' && ["edit-profile", "edit-address", "offer"].includes(dialog.action))
+    if (demo.mode !== 'api' && ["edit-profile", "edit-address"].includes(dialog.action))
       toast.success("Đã cập nhật dữ liệu demo.");
     setDialog(null);
   }
@@ -313,16 +246,7 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
               value: demo.state.address.instructions,
             },
           ]
-        : dialog?.action === "offer"
-          ? [
-              {
-                label: "Giá đề nghị (VNĐ)",
-                name: "price",
-                value: "",
-                type: "number",
-              },
-            ]
-          : [];
+        : [];
   return (
     <div className="contents" onClick={handleClick}>
       {children}
@@ -370,7 +294,7 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
           ) : dialog?.action === "info" ? (
             <p className="text-sm leading-6">
               {informationalContent[dialog.title] ??
-                "Nội dung này là hướng dẫn trong bản demo: mẹ có thể xem sản phẩm, nhắn tin, lưu yêu thích và thử đặt đơn. Việc kiểm định, hỗ trợ, giao nhận và hoàn tiền chưa kết nối dịch vụ thật."}
+                "Nội dung này là hướng dẫn trong bản demo: mẹ có thể xem sản phẩm, lưu yêu thích và thử đặt đơn. Việc kiểm định, hỗ trợ, giao nhận và hoàn tiền chưa kết nối dịch vụ thật."}
             </p>
           ) : dialog?.action === "edit-profile" && demo.mode === "api" ? <ProfileEditForm onSaved={() => setDialog(null)} /> : dialog?.action === "edit-address" && demo.mode === "api" ? <SavedAddresses /> : (
             <DemoActionForm

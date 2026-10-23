@@ -28,7 +28,7 @@ export function ForgotPasswordSection() {
   return (
     <AuthCard
       title="Quên mật khẩu?"
-      description="Nhập email đã đăng ký để đặt lại mật khẩu."
+      description="Nhập email đã đăng ký để đặt lại mật khẩu. Tài khoản Google cũng có thể dùng cách này để tạo mật khẩu MamiHub."
       mode="recovery"
     >
       <form
@@ -63,7 +63,7 @@ export function ForgotPasswordSection() {
             className={`min-h-10 text-sm leading-5 ${errors.email ? "text-destructive" : "text-on-surface-variant"}`}
           >
             {errors.email?.message ??
-              "Dùng email bạn đã đăng ký với Mamihub."}
+              "Dùng email bạn đã đăng ký với MamiHub."}
           </p>
         </div>
         <Button

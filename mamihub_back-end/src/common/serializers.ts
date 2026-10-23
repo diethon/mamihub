@@ -1,16 +1,23 @@
 import type { User, Listing, ListingImage, Address, Order, OrderItem } from '../generated/prisma/client.js';
+import { buyerAddressSnapshot, financialOrderView } from './order-privacy.js';
 
 export function userView(user: User, privateView = false) {
   return { id: user.id, name: user.name, role: user.role,
     avatar: user.avatar ?? undefined, location: user.location ?? undefined,
     provinceCode: user.provinceCode, provinceName: user.provinceName, wardCode: user.wardCode, wardName: user.wardName,
     joinedAt: user.joinedAt.toISOString(),
-    ...(privateView ? { email: user.email, emailVerified: Boolean(user.emailVerifiedAt) } : {}),
+    ...(privateView ? { email: user.email, emailVerified: Boolean(user.emailVerifiedAt), hasPassword: Boolean(user.passwordHash) } : {}),
   };
 }
 export function productView(product: Listing & { images: ListingImage[]; seller?: User }) {
   return { id: product.id, slug: product.slug, name: product.name, description: product.description,
     price: product.price, originalPrice: product.originalPrice, stock: product.stock,
+    brand: product.brand, model: product.model, usageDuration: product.usageDuration,
+    hasDefects: product.hasDefects, defectDescription: product.defectDescription,
+    accessories: product.accessories, accessoriesOther: product.accessoriesOther,
+    warrantyStatus: product.warrantyStatus, warrantyExpiresAt: product.warrantyExpiresAt?.toISOString().slice(0, 10) ?? null,
+    negotiable: product.negotiable, clothingSize: product.clothingSize, material: product.material,
+    expiresAt: product.expiresAt?.toISOString().slice(0, 10) ?? null, isSealed: product.isSealed, quantityLabel: product.quantityLabel,
     imageAlt: product.imageAlt, categoryId: product.categoryId, sellerId: product.sellerId,
     condition: product.condition, conditionDescription: product.conditionDescription,
     listingType: product.listingType, status: product.status, rejectionReason: product.rejectionReason, location: product.location,
@@ -28,11 +35,5 @@ export function addressView(address: Address) {
   return { ...fields, quietHours: { startHour: quietStart, endHour: quietEnd } };
 }
 export function orderView(order: Order & { items: OrderItem[] }) {
-  return { id: order.id, userId: order.userId, addressId: order.addressId, createdAt: order.createdAt.toISOString(),
-    status: order.status, paymentMethod: order.paymentMethod, address: order.addressSnapshot,
-    items: order.items.map(item => ({ productId: item.productId, quantity: item.quantity, unitPrice: item.unitPrice,
-      productName: item.productName, image: item.image, sellerId: item.sellerId })),
-    totals: { subtotal: order.subtotal, shipping: order.shipping, shippingDiscount: 0, voucherDiscount: 0, total: order.total, savings: 0 },
-    shipmentIds: [], inspection: order.inspection,
-  };
+  return { ...financialOrderView(order), addressId: order.addressId, address: buyerAddressSnapshot(order.addressSnapshot) };
 }

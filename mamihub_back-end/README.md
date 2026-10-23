@@ -71,6 +71,8 @@ these are operating services.
 
 ## Verification
 
+VPS production deployment: [Compose, HTTPS, migrations and rollback](../deploy/README.md).
+
 ```sh
 npm run lint
 npm test

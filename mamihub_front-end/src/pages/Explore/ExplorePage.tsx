@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { formatCurrency } from "../../utils/formatCurrency";
 import {
   mockExplorePageData,
@@ -29,7 +30,7 @@ import { Gift } from 'lucide-react';
 import { MarketplaceFilters } from './sections/MarketplaceFilters';
 import { MAX_LISTING_PRICE, listingFilterPrice } from '../../lib/listingPrice';
 export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
-  const giveaway = preset === 'giveaway';
+  const giveaway = FREE_EXCHANGE_ENABLED && preset === 'giveaway';
   const { state, account, categories: apiCategories, catalog, catalogLoading, mode } = useDemo();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -73,7 +74,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
     mockListingCapabilities,
   )).filter(
     (product) =>
-      (giveaway ? product.listingType === 'FREE_EXCHANGE' : mode === 'api' || !params.get('listingType') || product.listingType === params.get('listingType')) && (!favoritesView || account.favorites.includes(product.id)),
+      (FREE_EXCHANGE_ENABLED || product.listingType === 'SALE') && (giveaway ? product.listingType === 'FREE_EXCHANGE' : mode === 'api' || !params.get('listingType') || product.listingType === params.get('listingType')) && (!favoritesView || account.favorites.includes(product.id)),
   );
   const total = mode === 'api' && !favoritesView ? catalog?.total ?? 0 : matched.length;
   const pageCount = Math.max(1, Math.ceil(total / 9));
@@ -138,7 +139,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
     ...(filters.categories.length ? [{ label: data.selectedCategoryLabel, clear: () => update({ ...filters, categories: [] }), name: 'danh mục' }] : []),
     ...(filters.conditions.length ? [{ label: filters.conditions.map(value => conditionLabels[value]).join(', '), clear: () => update({ ...filters, conditions: [] }), name: 'tình trạng' }] : []),
     ...(!giveaway && (filters.min > 0 || filters.max !== (mode === 'api' ? MAX_LISTING_PRICE : emptyFilters.max)) ? [{ label: `${formatCurrency(filters.min, 'đ')} – ${filters.max === MAX_LISTING_PRICE ? 'Không giới hạn' : formatCurrency(filters.max, 'đ')}`, clear: () => update({ ...filters, min: 0, max: mode === 'api' ? MAX_LISTING_PRICE : 2500000 }), name: 'giá' }] : []),
-    ...(!giveaway && params.get('listingType') ? [{ label: params.get('listingType') === 'FREE_EXCHANGE' ? 'Cho tặng 0đ' : 'Đang bán', clear: () => clearParam('listingType'), name: 'loại tin' }] : []),
+    ...(FREE_EXCHANGE_ENABLED && !giveaway && params.get('listingType') ? [{ label: params.get('listingType') === 'FREE_EXCHANGE' ? 'Cho tặng 0đ' : 'Đang bán', clear: () => clearParam('listingType'), name: 'loại tin' }] : []),
     ...(params.get('provinceCode') ? [{ label: selectedProvince?.name ?? 'Tỉnh / Thành phố đã chọn', clear: () => clearParam('provinceCode'), name: 'tỉnh / thành phố' }] : []),
     ...(filters.location ? [{ label: filters.location, clear: () => update({ ...filters, location: '' }), name: 'khu vực' }] : []),
   ];
@@ -153,7 +154,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
             <div className="max-w-2xl">
               <h1 className="flex items-center gap-2 text-sm font-semibold text-action-hover"><Gift size={18} aria-hidden="true" />Cho tặng 0đ</h1>
               <p className="mt-2 font-display text-[28px] font-semibold leading-tight text-on-surface md:text-[34px]">Đồ còn tốt, mình trao lại nhau.</p>
-              <p className="mt-3 text-sm leading-6 text-secondary">Những món đồ được cộng đồng Mamihub chia sẻ lại hoàn toàn miễn phí.</p>
+              <p className="mt-3 text-sm leading-6 text-secondary">Những món đồ được cộng đồng MamiHub chia sẻ lại hoàn toàn miễn phí.</p>
               <p className="mt-1 text-[13px] leading-6 text-secondary">Món đồ cũ của mẹ có thể hữu ích cho một gia đình khác.</p>
             </div>
             <Button asChild variant="outline" className="h-11 rounded-xl border-secondary-container bg-surface text-primary shadow-none hover:bg-secondary-container/40"><Link to="/listings/new?listingType=FREE_EXCHANGE"><Gift size={16} aria-hidden="true" />Đăng món đồ cho tặng</Link></Button>
@@ -216,7 +217,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
               }
             >
               <Icon name="local_shipping" className="text-[16px]" />
-              <span>{"Freeship Mamihub"}</span>
+              <span>{"Freeship MamiHub"}</span>
             </button>
             <button
               className="filter-chip-toggle inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-label-md text-label-md bg-secondary-container text-primary shadow-xs hover:opacity-90 transition-all"
@@ -264,7 +265,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
         <div className="explore-layout">
           {mode === 'api' ? <FilterSidebar giveaway={giveaway} data={mockFilterSidebarData} filters={filters} onChange={update} onReset={reset} onApply={() => { update(filters); document.getElementById('search-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} /> : <div className="explore-sidebar"><FilterSidebar giveaway={giveaway} data={mockFilterSidebarData} filters={filters} onChange={update} onReset={reset} onApply={() => { update(filters); document.getElementById('search-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} /></div>}
           <section className="min-w-0" aria-label="Kết quả sản phẩm">
-            {!giveaway && <div role="group" aria-label="Loại tin đăng nhanh" className="mb-4 flex gap-2 overflow-x-auto pb-1">
+            {FREE_EXCHANGE_ENABLED && !giveaway && <div role="group" aria-label="Loại tin đăng nhanh" className="mb-4 flex gap-2 overflow-x-auto pb-1">
               {([{ value: '', label: 'Tất cả' }, { value: 'SALE', label: 'Đang bán' }, { value: 'FREE_EXCHANGE', label: 'Cho tặng 0đ' }] as const).map(({ value, label }) => <button key={value} type="button" aria-pressed={(params.get('listingType') ?? '') === value} onClick={() => { const next = new URLSearchParams(params); if (value) next.set('listingType', value); else next.delete('listingType'); next.set('page', '1'); setParams(next); }} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${(params.get('listingType') ?? '') === value ? 'border-secondary-container bg-surface-container-low text-action-hover' : 'border-border/70 bg-surface text-secondary hover:border-secondary-container hover:text-primary'}`}>{value === 'FREE_EXCHANGE' && <Gift size={15} aria-hidden="true" />}{label}</button>)}
             </div>}
             <div className="mb-5 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-surface px-3 py-3 md:px-4">
@@ -297,7 +298,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
               </div>}
             </div>
             <div id="search-results" className="scroll-mt-36" aria-busy={mode === 'api' && catalogLoading}>
-              {mode === 'api' && catalogLoading ? <><p role="status" className="sr-only">Đang tải kết quả...</p><ExploreSkeleton /></> : searchProducts.length ? <SearchResults searchProducts={searchProducts} variant="explore" /> : <div role="status" className="flex min-h-80 flex-col items-center justify-center rounded-2xl bg-surface-container-low/50 px-5 py-10 text-center">
+              {mode === 'api' && catalogLoading ? <ExploreSkeleton /> : searchProducts.length ? <SearchResults searchProducts={searchProducts} variant="explore" /> : <div role="status" className="flex min-h-80 flex-col items-center justify-center rounded-2xl bg-surface-container-low/50 px-5 py-10 text-center">
                 <span className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-secondary-container/50 text-primary">{giveaway ? <Gift size={24} aria-hidden="true" /> : <Icon name="search" className="text-[24px]" />}</span>
                 <h2 className="text-lg font-semibold">{giveaway ? 'Chưa có món đồ phù hợp' : 'Không tìm thấy sản phẩm phù hợp'}</h2><p className="mt-2 text-sm leading-6 text-secondary">{giveaway ? 'Thử thay đổi danh mục hoặc khu vực để xem thêm đồ được cộng đồng chia sẻ.' : 'Hãy thử thay đổi bộ lọc hoặc khoảng giá.'}</p><Button variant="outline" className="mt-5 rounded-xl border-secondary-container text-primary shadow-none" onClick={reset}>Xóa bộ lọc</Button>
               </div>}
@@ -305,7 +306,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-container-low px-4 py-4 md:px-5">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <Icon name="verified_user" className="shrink-0 text-[24px] text-primary-container" />
-                <div><h2 className="text-sm font-semibold">{giveaway ? 'Cho tặng vẫn được kiểm duyệt' : mode === 'api' ? 'Mua bán có kiểm duyệt' : 'Bảo chứng Mamihub 48 Giờ'}</h2><p className="mt-1 text-xs leading-5 text-secondary">{giveaway ? 'Tin đăng cho tặng cũng được Mamihub kiểm duyệt trước khi công khai.' : mode === 'api' ? 'Tin đăng được admin duyệt trước khi công khai.' : '100% người bán đã xác thực căn cước & sổ khám mẹ bé. Đổi trả an tâm nếu sản phẩm không đúng độ mới mô tả.'}</p></div>
+                <div><h2 className="text-sm font-semibold">{giveaway ? 'Cho tặng vẫn được kiểm duyệt' : mode === 'api' ? 'Mua bán có kiểm duyệt' : 'Bảo chứng MamiHub 48 Giờ'}</h2><p className="mt-1 text-xs leading-5 text-secondary">{giveaway ? 'Tin đăng cho tặng cũng được MamiHub kiểm duyệt trước khi công khai.' : mode === 'api' ? 'Tin đăng được admin duyệt trước khi công khai.' : '100% người bán đã xác thực căn cước & sổ khám mẹ bé. Đổi trả an tâm nếu sản phẩm không đúng độ mới mô tả.'}</p></div>
               </div>
               <Link to={giveaway ? '/help#free' : '/help#buy'} className="inline-flex min-h-9 shrink-0 items-center rounded-lg px-2 text-xs font-medium text-primary transition-colors hover:bg-secondary-container/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Tìm hiểu thêm</Link>
             </div>

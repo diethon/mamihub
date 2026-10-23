@@ -3,7 +3,6 @@ import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
-import { io, type Socket } from 'socket.io-client';
 import * as argon2 from 'argon2';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
@@ -12,6 +11,8 @@ import { MailService } from '../src/modules/mail/mail.service.js';
 import { AuthService } from '../src/modules/auth/auth.service.js';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { completeOpenApi } from '../src/common/openapi.js';
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
+import { verifyTestDatabase } from './test-safety.mjs';
 
 interface Tokens { accessToken: string; refreshToken: string; user: { id: string } }
 describe('Mamihub HTTP/database flows', () => {
@@ -27,7 +28,7 @@ describe('Mamihub HTTP/database flows', () => {
   const prefix = `e2e-${randomUUID()}`;
   const password = 'Mamihub-test-password-123';
   const createdUsers: string[] = [];
-  const mail = { sendVerification: vi.fn(async (_email: string, _code: string) => {}), sendReset: vi.fn(async (_email: string, _token: string) => {}) };
+  const mail = { sendVerification: vi.fn(async (_email: string, _code: string) => {}), sendReset: vi.fn(async (_email: string, _token: string) => {}), sendOrderConfirmation: vi.fn().mockResolvedValue(undefined), sendSellerOrderNotification: vi.fn().mockResolvedValue(undefined) };
   const http = () => request(app.getHttpServer());
   const auth = (tokens: Tokens) => `Bearer ${tokens.accessToken}`;
   async function renewFixtureSessions() {
@@ -38,6 +39,7 @@ describe('Mamihub HTTP/database flows', () => {
     outsider = await service.login({ email: `${prefix}-outsider@example.com`, password });
   }
   beforeAll(async () => {
+    await verifyTestDatabase();
     const fixture = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(MailService).useValue(mail).overrideProvider(VietnamLocationsService).useValue({ provinces: async () => [{code:'01',name:'Hanoi'}], wards: async () => [{code:'00004',name:'Ba Dinh',provinceCode:'01'}], validate: async (p: string, w: string) => { if(p !== '01' || w !== '00004') throw new Error('Invalid fixture code'); return {provinceCode:p,provinceName:'Hanoi',wardCode:w,wardName:'Ba Dinh'}; } }).compile();
     app = fixture.createNestApplication({ logger: false });
     configureApp(app);
@@ -59,7 +61,12 @@ describe('Mamihub HTTP/database flows', () => {
     const address = await http().post('/api/addresses').set('Authorization', auth(buyer)).send({ recipientName: 'Buyer', phone: '0901234567', provinceCode: '01', wardCode: '00004', addressLine: '12 Test Street' }).expect(201);
     addressId = (address.body as { id: string }).id;
   });
+  beforeEach(() => {
+    // Each test represents a new request window; keep real guards/limits active.
+    app.get<ThrottlerStorageService>(ThrottlerStorage).onApplicationShutdown();
+  });
   afterAll(async () => {
+    await verifyTestDatabase();
     // Cleanup only records created by this suite; no reset/truncate.
     if (db && createdUsers.length) {
       const listingIds = (await db.listing.findMany({ where: { sellerId: { in: createdUsers } }, select: { id: true } })).map(row => row.id);
@@ -88,6 +95,27 @@ describe('Mamihub HTTP/database flows', () => {
     expect(profile.body).not.toHaveProperty('passwordHash');
     await http().patch('/api/users/me').set('Authorization', auth(buyer)).send({ role: 'ADMIN' }).expect(400);
     await http().patch(`/api/addresses/${addressId}`).set('Authorization', auth(outsider)).send({ recipientName: 'Intruder', phone: '0901234567', provinceCode: '01', wardCode: '00004', addressLine: '12 Test Street' }).expect(404);
+  });
+  it('rejects coupon fields on actual transaction routes and does not publish coupon management', async () => {
+    const initialOrders = await db.order.count({ where: { userId: buyer.user.id } });
+    for (const couponCode of ['MAMI50', '', null]) {
+      await http().post('/api/orders').set('Authorization', auth(buyer)).send({ addressId, productIds: ['not-selected'], paymentMethod: 'COD', couponCode }).expect(400);
+      await http().post('/api/cart/quote').set('Authorization', auth(buyer)).send({ productIds: ['not-selected'], couponCode }).expect(400);
+      await http().post('/api/exchanges').set('Authorization', auth(buyer)).send({ productId: 'not-selected', couponCode }).expect(400);
+    }
+    await http().post('/api/orders?couponCode=MAMI50').set('Authorization', auth(buyer)).send({ addressId, productIds: ['not-selected'], paymentMethod: 'COD' }).expect(400);
+    await http().post('/api/cart/quote?couponCode=').set('Authorization', auth(buyer)).send({ productIds: ['not-selected'] }).expect(400);
+    await http().get('/api/admin/coupons').set('Authorization', auth(admin)).expect(404);
+    await http().post('/api/admin/coupons').set('Authorization', auth(admin)).send({}).expect(404);
+    await http().patch('/api/admin/coupons/legacy').set('Authorization', auth(admin)).send({ status: 'DISABLED' }).expect(404);
+    expect(await db.order.count({ where: { userId: buyer.user.id } })).toBe(initialOrders);
+    expect(await db.couponRedemption.count({ where: { userId: buyer.user.id } })).toBe(0);
+  });
+  it('rate limits repeated login attempts without revealing account verification', async () => {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await http().post('/api/auth/login').send({ email: `${prefix}-buyer@example.com`, password: 'wrong-password' }).expect(401);
+    }
+    await http().post('/api/auth/login').send({ email: `${prefix}-buyer@example.com`, password: 'wrong-password' }).expect(429);
   });
   it('publishes the runtime request/response contract and enables table RLS', async () => {
     const response = await http().get('/api/docs-json').expect(200);
@@ -142,13 +170,13 @@ describe('Mamihub HTTP/database flows', () => {
     expect(result.items[0].unitPrice).toBe(100000);
     const product = await db.listing.findUniqueOrThrow({ where: { id: listingId } });
     expect(product.stock).toBe(0);
-    expect(product.status).toBe('SOLD');
+    expect(product.status).toBe('RESERVED');
     expect(await db.cartItem.count({ where: { userId: result.userId, productId: listingId } })).toBe(0);
     await http().get(`/api/orders/${result.id}`).set('Authorization', auth(result.userId === buyer.user.id ? outsider : buyer)).expect(404);
   });
   it('keeps free listings outside checkout and enforces a single accepted exchange', async () => {
-    const upload = await db.upload.findFirstOrThrow({ where: { ownerId: seller.user.id } });
-    const listing = await http().post('/api/products').set('Authorization', auth(seller)).send({ name: `${prefix} free`, description: '', categoryId, price: 0, condition: 'GOOD', listingType: 'FREE_EXCHANGE', location: 'Hà Nội', uploadIds: [upload.id] }).expect(201);
+    const upload = await db.upload.create({ data: { ownerId: seller.user.id, url: 'https://example.com/free-e2e.png', publicId: `${prefix}/free` } });
+    const listing = await http().post('/api/products').set('Authorization', auth(seller)).send({ name: `${prefix} free`, description: 'Đồ dùng còn tốt, trao tặng cho mẹ và bé.', categoryId, price: 0, condition: 'GOOD', listingType: 'FREE_EXCHANGE', location: 'Hà Nội', uploadIds: [upload.id] }).expect(201);
     const freeId = (listing.body as { id: string }).id;
     await http().patch(`/api/admin/products/${freeId}`).set('Authorization', auth(admin)).send({ status: 'ACTIVE' }).expect(200);
     await http().put(`/api/cart/items/${freeId}`).set('Authorization', auth(buyer)).send({ quantity: 1 }).expect(409);
@@ -165,13 +193,54 @@ describe('Mamihub HTTP/database flows', () => {
     await http().patch(`/api/exchanges/${acceptedId}`).set('Authorization', auth(seller)).send({ status: 'COMPLETED' }).expect(200);
     await http().post('/api/exchanges').set('Authorization', auth(buyer)).send({ productId: freeId }).expect(404);
   });
+  it('protects free type, retry reconciliation, private projection and accepted-unavailable state over HTTP', async () => {
+    const makeFree = async () => {
+      const key = randomUUID();
+      return db.listing.create({ data: { name: `${prefix} exchange invariant`, slug: key, description: 'Free exchange test fixture', price: 0, stock: 2, listingType: 'FREE_EXCHANGE', status: 'ACTIVE', sellerId: seller.user.id, categoryId, condition: 'GOOD', imageAlt: 'Fixture', conditionDescription: 'Good', location: 'Fixture' } });
+    };
+    for (const state of ['PENDING', 'ACCEPTED'] as const) {
+      const product = await makeFree();
+      const row = await db.exchangeRequest.create({ data: { productId: product.id, requesterId: buyer.user.id, status: state } });
+      // Test a malformed historical row; the authorized PR-2A edit cannot produce this.
+      await db.listing.update({ where: { id: product.id }, data: { listingType: 'SALE', price: 100000 } });
+      const before = await db.listing.findUniqueOrThrow({ where: { id: product.id } });
+      const endpoint = `/api/exchanges/${row.id}`; const body = { status: state === 'PENDING' ? 'ACCEPTED' : 'COMPLETED' };
+      await http().patch(endpoint).send(body).expect(401);
+      await http().patch(endpoint).set('Authorization', auth(outsider)).send(body).expect(403);
+      const response = await http().patch(endpoint).set('Authorization', auth(seller)).send(body).expect(409);
+      expect(JSON.stringify(response.body)).not.toMatch(/Prisma|P20\d\d|SELECT|passwordHash|tokenHash/);
+      expect(await db.listing.findUniqueOrThrow({ where: { id: product.id } })).toEqual(before);
+      expect((await db.exchangeRequest.findUniqueOrThrow({ where: { id: row.id } })).status).toBe(state);
+    }
+    const product = await makeFree();
+    const response = await http().post('/api/exchanges').set('Authorization', auth(buyer)).send({ productId: product.id }).expect(201);
+    const id = (response.body as { id: string }).id;
+    const duplicate = await http().post('/api/exchanges').set('Authorization', auth(buyer)).send({ productId: product.id }).expect(409);
+    expect(JSON.stringify(duplicate.body)).not.toMatch(/Prisma|P20\d\d|SELECT/);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(seller)).send({ status: 'ACCEPTED' }).expect(200);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(seller)).send({ status: 'ACCEPTED' }).expect(409);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(outsider)).send({ status: 'CANCELLED' }).expect(403);
+    await http().patch(`/api/admin/products/${product.id}`).set('Authorization', auth(admin)).send({ status: 'HIDDEN' }).expect(200);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(seller)).send({ status: 'COMPLETED' }).expect(409);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(buyer)).send({ status: 'CANCELLED' }).expect(200);
+    await http().patch(`/api/exchanges/${id}`).set('Authorization', auth(buyer)).send({ status: 'CANCELLED' }).expect(409);
+    expect((await db.exchangeRequest.findUniqueOrThrow({ where: { id } })).status).toBe('CANCELLED');
+    expect(await db.listing.findUniqueOrThrow({ where: { id: product.id } })).toMatchObject({ status: 'HIDDEN', stock: 2 });
+    const own = await http().get('/api/exchanges').set('Authorization', auth(buyer)).expect(200);
+    const items = (own.body as { items: { id: string; requester: Record<string, unknown>; product: Record<string, unknown> }[] }).items;
+    const reconciled = items.find(item => item.id === id); expect(reconciled).toBeDefined();
+    expect(Object.keys(reconciled!.requester).sort()).toEqual(['id', 'name']); expect(Object.keys(reconciled!.product).sort()).toEqual(['name', 'sellerId']);
+    const foreign = await http().get('/api/exchanges').set('Authorization', auth(outsider)).expect(200);
+    expect((foreign.body as { items: { id: string }[] }).items.some(item => item.id === id)).toBe(false);
+    expect(await db.orderItem.count({ where: { productId: product.id } })).toBe(0); expect(await db.cartItem.count({ where: { productId: product.id } })).toBe(0);
+  });
   it('persists reports and enforces admin-only reversible moderation', async () => {
     const response = await http().post('/api/reports').set('Authorization', auth(buyer)).send({ userId: seller.user.id, reason: 'OTHER', description: 'Test moderation' }).expect(201);
     const reportId = (response.body as { id: string }).id;
     await http().post('/api/reports').set('Authorization', auth(buyer)).send({ userId: seller.user.id, productId: listingId, reason: 'OTHER' }).expect(400);
     await http().patch(`/api/admin/reports/${reportId}`).set('Authorization', auth(buyer)).send({ status: 'REVIEWED' }).expect(403);
     await http().patch(`/api/admin/reports/${reportId}`).set('Authorization', auth(admin)).send({ status: 'REVIEWED' }).expect(200);
-    await http().patch(`/api/admin/users/${seller.user.id}`).set('Authorization', auth(admin)).send({ suspended: true }).expect(200);
+    await http().patch(`/api/admin/users/${seller.user.id}`).set('Authorization', auth(admin)).send({ suspended: true, reason: 'Kiểm thử khóa tài khoản' }).expect(200);
     await http().get('/api/users/me').set('Authorization', auth(seller)).expect(401);
     await http().patch(`/api/admin/users/${seller.user.id}`).set('Authorization', auth(admin)).send({ suspended: false }).expect(200);
     await http().get('/api/users/me').set('Authorization', auth(seller)).expect(401);
@@ -192,7 +261,8 @@ describe('Mamihub HTTP/database flows', () => {
     createdUsers.push((registered.body as { user: { id: string } }).user.id);
     const code = mail.sendVerification.mock.calls.at(-1)?.[1];
     expect(code).toMatch(/^\d{6}$/);
-    await expect(app.get(AuthService).login({ email, password })).rejects.toThrow('Invalid credentials');
+    const unverified = await http().post('/api/auth/login').send({ email, password }).expect(401);
+    expect(unverified.body.code).toBe('EMAIL_NOT_VERIFIED');
     await http().post('/api/auth/resend-verification').send({ email }).expect(429);
     await http().post('/api/auth/verify-email').send({ email, code }).expect(200);
     await http().post('/api/auth/verify-email').send({ email, code }).expect(400);
@@ -235,62 +305,101 @@ describe('Mamihub HTTP/database flows', () => {
     const publicUser = await http().get(`/api/users/${buyer.user.id}`).expect(200);
     expect(publicUser.body).not.toHaveProperty('addresses'); expect(publicUser.body).not.toHaveProperty('phone');
   });
-  it('persists private chat, rejects impersonation, handles unread/read and latest sorting', async () => {
-    await http().post('/api/chat/conversations').set('Authorization', auth(buyer)).send({ participantId: buyer.user.id }).expect(400);
-    const create = () => http().post('/api/chat/conversations').set('Authorization', auth(buyer)).send({ participantId: seller.user.id, productId: listingId }).expect(201);
-    const concurrent = await Promise.all([create(), create()]);
-    expect(concurrent[0].body.id).toBe(concurrent[1].body.id);
-    const first = concurrent[0]; const id = (first.body as { id: string }).id;
-    expect((await create()).body.id).toBe(id);
-    await http().get(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(outsider)).expect(404);
-    await http().post(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(outsider)).send({ type: 'TEXT', content: 'intruder', clientId: randomUUID() }).expect(404);
-    await http().patch(`/api/chat/conversations/${id}/read`).set('Authorization', auth(outsider)).send({}).expect(404);
-    await http().post(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(buyer)).send({ type: 'TEXT', content: 'forged', senderId: seller.user.id, clientId: randomUUID() }).expect(400);
-    await http().post(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(buyer)).send({ type: 'TEXT', content: '  ', clientId: randomUUID() }).expect(400);
-    await http().post('/api/chat/conversations').set('Authorization', auth(buyer)).send({ participantId: outsider.user.id }).expect(201);
-    const requestBody = { type: 'TEXT', content: '  Hello <script>alert(1)</script>  ', clientId: randomUUID() };
-    const sent = await http().post(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(buyer)).send(requestBody).expect(201);
-    expect((await http().post(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(buyer)).send(requestBody).expect(201)).body.id).toBe(sent.body.id);
-    expect(await db.chatMessage.count({ where: { conversationId: id } })).toBe(1);
-    const list = await http().get('/api/chat/conversations').set('Authorization', auth(seller)).expect(200);
-    expect(list.body.items[0]).toMatchObject({ id, unreadCount: 1 });
-    expect(list.body.items[0].participants[0].user).not.toHaveProperty('email');
-    await http().patch(`/api/chat/conversations/${id}/read`).set('Authorization', auth(seller)).send({ messageId: sent.body.id }).expect(200);
-    expect((await http().get('/api/chat/unread').set('Authorization', auth(seller)).expect(200)).body.unreadCount).toBe(0);
-    const upload = await db.upload.create({ data: { ownerId: buyer.user.id, publicId: `${prefix}/chat`, url: 'https://example.com/chat.webp' } });
+  it('Privacy-L1 enforces real session, participant, state and admin response boundaries', async () => {
+    await renewFixtureSessions();
+    const product = await db.listing.create({ data: { name: 'Privacy fixture', slug: randomUUID(), sellerId: seller.user.id,
+      categoryId, price: 100000, stock: 1, condition: 'GOOD', status: 'ACTIVE', imageAlt: 'Fixture', conditionDescription: 'Good', location: 'Fixture' } });
+    const privateAddress = { recipientName: 'Private HTTP Recipient', phone: '0900000013', address: 'Private HTTP street',
+      instructions: 'Private HTTP note', latitude: 21, longitude: 105, id: addressId, userId: buyer.user.id, isDefault: true };
+    const order = await db.order.create({ data: { userId: buyer.user.id, addressId, addressSnapshot: privateAddress,
+      subtotal: 100000, shipping: 30000, total: 130000, items: { create: { productId: product.id, sellerId: seller.user.id,
+        productName: product.name, image: '', quantity: 1, unitPrice: 100000 } } } });
+    const path = `/api/seller/orders/${order.id}`;
+    for (const token of [undefined, 'Bearer invalid']) {
+      const req = http().get(path); if (token) req.set('Authorization', token);
+      const res = await req.expect(401); expect(res.headers['cache-control']).toBe('no-store'); expect(JSON.stringify(res.body)).not.toContain(privateAddress.phone);
+    }
+    for (const person of [buyer, outsider, admin]) await http().get(path).set('Authorization', auth(person)).expect(404);
+    await http().get(`/api/orders/${order.id}`).set('Authorization', auth(outsider)).expect(404);
+    const own = await http().get(`/api/orders/${order.id}`).set('Authorization', auth(buyer)).expect(200);
+    expect(own.body.address).toMatchObject({ phone: privateAddress.phone, address: privateAddress.address });
+    for (const status of ['PROCESSING', 'PREPARING', 'SHIPPING', 'RETURN_REQUESTED', 'CANCELLED', 'DELIVERED'] as const) {
+      await db.orderItem.updateMany({ where: { orderId: order.id }, data: { status } });
+      await db.order.update({ where: { id: order.id }, data: { status } });
+      const before = await db.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
+      const summary = await http().get('/api/seller/orders?limit=100').set('Authorization', auth(seller)).expect(200);
+      expect(JSON.stringify(summary.body)).not.toContain(privateAddress.phone); expect(JSON.stringify(summary.body)).not.toContain(privateAddress.address);
+      const detail = await http().get(path).set('Authorization', auth(seller)).expect(200);
+      expect(detail.headers['cache-control']).toBe('no-store');
+      expect(detail.body.delivery.available).toBe(status === 'PREPARING' || status === 'SHIPPING');
+      if (detail.body.delivery.available) expect(Object.keys(detail.body.delivery.address).sort()).toEqual(['address', 'instructions', 'phone', 'recipientName']);
+      else expect(JSON.stringify(detail.body)).not.toContain(privateAddress.phone);
+      for (const endpoint of ['/api/admin/orders?limit=100', `/api/admin/orders/${order.id}`]) {
+        const result = await http().get(endpoint).set('Authorization', auth(admin)).expect(200);
+        expect(JSON.stringify(result.body)).not.toContain(privateAddress.phone); expect(JSON.stringify(result.body)).not.toContain(privateAddress.address);
+        const views = endpoint === '/api/admin/orders?limit=100' ? result.body.items : [result.body];
+        for (const view of views) { expect(view).not.toHaveProperty('address'); expect(view).not.toHaveProperty('addressId'); expect(view.buyer).not.toHaveProperty('email'); }
+      }
+      expect(await db.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } })).toEqual(before);
+    }
+    await http().get(`/api/admin/orders/${order.id}`).set('Authorization', auth(seller)).expect(403);
+    await db.session.updateMany({ where: { userId: seller.user.id }, data: { revokedAt: new Date() } });
+    await http().get(path).set('Authorization', auth(seller)).expect(401);
+  });
+  it('no longer exposes messaging endpoints', async () => {
+    await http().get('/api/chat/unread').set('Authorization', auth(buyer)).expect(404);
+    await http().get('/api/chat/conversations').set('Authorization', auth(buyer)).expect(404);
+    await http().post('/api/chat/conversations').set('Authorization', auth(buyer)).send({ participantId: seller.user.id }).expect(404);
+  });
+  it('PR-2A enforces stock baseline/type/ownership over real authenticated HTTP', async () => {
+    await renewFixtureSessions();
+    await db.category.update({ where: { id: categoryId }, data: { hidden: false } });
+    const upload = await db.upload.create({ data: { ownerId: seller.user.id, publicId: `${prefix}/inventory`, url: 'https://example.com/fixture.webp' } });
+    const created = await http().post('/api/products').set('Authorization', auth(seller)).send({ name: `${prefix} inventory`, description: 'Inventory fixture description', categoryId, price: 100000, stock: 3, condition: 'GOOD', listingType: 'SALE', location: 'Fixture', uploadIds: [upload.id] }).expect(201);
+    const id = (created.body as { id: string }).id;
+    await http().patch(`/api/admin/products/${id}`).set('Authorization', auth(admin)).send({ status: 'ACTIVE' }).expect(200);
+    const address = await db.address.create({ data: { userId: buyer.user.id, recipientName: 'Fixture buyer', phone: '0900000000', address: 'Fixture address' } });
+    await http().put(`/api/cart/items/${id}`).set('Authorization', auth(buyer)).send({ quantity: 1 }).expect(200);
+    const order = await http().post('/api/orders').set('Authorization', auth(buyer)).send({ addressId: address.id, productIds: [id], paymentMethod: 'COD' }).expect(201);
+    await http().patch(`/api/products/${id}`).send({ stock: 2, expectedStock: 2 }).expect(401);
+    await http().patch(`/api/products/${id}`).set('Authorization', auth(outsider)).send({ stock: 2, expectedStock: 2 }).expect(404);
+    await http().patch(`/api/products/${id}`).set('Authorization', auth(seller)).send({ stock: -1, expectedStock: 2 }).expect(400);
+    const stale = await http().patch(`/api/products/${id}`).set('Authorization', auth(seller)).send({ stock: 3, expectedStock: 3 }).expect(409);
+    expect(JSON.stringify(stale.body)).not.toMatch(/Prisma|P20\d\d|SELECT|database/i);
+    await http().patch(`/api/products/${id}`).set('Authorization', auth(seller)).send({ stock: 3 }).expect(409);
+    await http().patch(`/api/products/${id}`).set('Authorization', auth(seller)).send({ listingType: 'FREE_EXCHANGE', price: 0 }).expect(409);
+    await http().patch(`/api/products/${id}`).set('Authorization', auth(seller)).send({ stock: 0, expectedStock: 2 }).expect(400);
+    await http().patch(`/api/products/${id}`).set('Authorization', auth(seller)).send({ stock: 1, expectedStock: 2 }).expect(200);
+    expect((await http().get(`/api/orders/${(order.body as { id: string }).id}`).set('Authorization', auth(buyer)).expect(200)).body.items[0]).toMatchObject({ quantity: 1, unitPrice: 100000 });
+  });
+  it('validates owned avatar uploads and canonical public seller location', async () => {
+    const upload = await db.upload.create({ data: { ownerId: buyer.user.id, publicId: `${prefix}/avatar`, url: 'https://example.com/avatar.webp' } });
     await http().patch('/api/users/me').set('Authorization', auth(seller)).send({ avatarUploadId: upload.id }).expect(400);
     await http().patch('/api/users/me').set('Authorization', auth(buyer)).send({ avatarUploadId: upload.id }).expect(200);
     const profile = await http().patch('/api/users/me').set('Authorization', auth(buyer)).send({ provinceCode: '01', wardCode: '00004' }).expect(200);
     expect(profile.body).toMatchObject({ provinceCode: '01', wardCode: '00004', location: 'Ba Dinh, Hanoi' });
     await http().delete(`/api/uploads/images/${upload.id}`).set('Authorization', auth(buyer)).expect(409);
-    await http().post(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(seller)).send({ type: 'IMAGE', uploadId: upload.id, clientId: randomUUID() }).expect(400);
-    await http().post(`/api/chat/conversations/${id}/messages`).set('Authorization', auth(buyer)).send({ type: 'IMAGE', uploadId: upload.id, clientId: randomUUID() }).expect(201);
-    const history = await http().get(`/api/chat/conversations/${id}/messages?limit=1`).set('Authorization', auth(seller)).expect(200);
-    expect(history.body.items[0].type).toBe('IMAGE'); expect(history.body.nextCursor).toBeTruthy();
-    const older = await http().get(`/api/chat/conversations/${id}/messages?limit=1&cursor=${history.body.nextCursor}`).set('Authorization', auth(seller)).expect(200);
-    expect(older.body.items[0].id).toBe(sent.body.id);
-    expect((await http().get('/api/chat/conversations').set('Authorization', auth(buyer)).expect(200)).body.items[0].id).toBe(id);
   });
-  it('authenticates sockets, delivers only committed messages and disconnects locked users', async () => {
+  it('admin recovers a suspended seller order via live HTTP guards and the buyer reports its hidden listing', async () => {
     await renewFixtureSessions();
-    const sockets: Socket[] = [];
-    const url = `${await app.getUrl()}/chat`;
-    const connect = (accessToken?: string) => { const socket = io(url, { transports: ['websocket'], auth: { token: accessToken }, reconnection: false, autoConnect: false }); sockets.push(socket); return socket; };
-    try {
-      const anonymous = connect();
-      const denied = new Promise<void>((resolve, reject) => { anonymous.once('connect_error', () => resolve()); anonymous.once('connect', () => reject(new Error('Anonymous connected'))); }); anonymous.connect(); await denied;
-      const receiver = connect(seller.accessToken);
-      const connected = new Promise<void>(resolve => receiver.once('connect', () => resolve())); receiver.connect(); await connected;
-      const row = await app.get(AuthService).login({ email: `${prefix}-buyer@example.com`, password });
-      const convo = await http().post('/api/chat/conversations').set('Authorization', `Bearer ${row.accessToken}`).send({ participantId: seller.user.id }).expect(201);
-      const received = new Promise<{ id: string }>(resolve => receiver.once('message.new', resolve));
-      const sent = await http().post(`/api/chat/conversations/${convo.body.id}/messages`).set('Authorization', `Bearer ${row.accessToken}`).send({ type: 'TEXT', content: 'Realtime persisted', clientId: randomUUID() }).expect(201);
-      const event = await received; expect(event.id).toBe(sent.body.id); expect(await db.chatMessage.findUnique({ where: { id: event.id } })).toBeTruthy();
-      const disconnected = new Promise<void>(resolve => receiver.once('disconnect', () => resolve()));
-      await db.user.update({ where: { id: seller.user.id }, data: { suspendedAt: new Date() } });
-      receiver.emit('typing', { conversationId: convo.body.id, active: true }); await disconnected;
-      await http().get('/api/chat/conversations').set('Authorization', auth(seller)).expect(401);
-    } finally { sockets.forEach(socket => socket.disconnect()); await db.user.update({ where: { id: seller.user.id }, data: { suspendedAt: null } }); }
+    const product = await db.listing.create({ data: { name: `${prefix} recovery`, slug: randomUUID(), sellerId: seller.user.id, categoryId, price: 100000, stock: 1, status: 'ACTIVE', listingType: 'SALE', condition: 'GOOD', imageAlt: 'Fixture', conditionDescription: 'Good', location: 'Fixture' } });
+    await http().put(`/api/cart/items/${product.id}`).set('Authorization', auth(buyer)).send({ quantity: 1 }).expect(200);
+    const created = await http().post('/api/orders').set('Authorization', auth(buyer)).send({ addressId, productIds: [product.id], paymentMethod: 'COD' }).expect(201);
+    const id = (created.body as { id: string }).id;
+    await http().post(`/api/seller/orders/${id}/action`).set('Authorization', auth(seller)).send({ action: 'ACCEPT' }).expect(201);
+    await http().patch(`/api/admin/users/${seller.user.id}`).set('Authorization', auth(admin)).send({ suspended: true, reason: 'Investigation' }).expect(200);
+    await http().post(`/api/seller/orders/${id}/action`).set('Authorization', auth(seller)).send({ action: 'REJECT' }).expect(401);
+    const path = `/api/admin/orders/${id}/sellers/${seller.user.id}/cancel`;
+    await http().post(path).set('Authorization', auth(buyer)).send({ reason: 'Resolve issue' }).expect(403);
+    const response = await http().post(path).set('Authorization', auth(admin)).send({ reason: 'Seller suspended' }).expect(201);
+    expect(Object.keys(response.body)).toEqual(['message']);
+    await http().post(path).set('Authorization', auth(admin)).send({ reason: 'Retry' }).expect(409);
+    expect(await db.listing.findUniqueOrThrow({ where: { id: product.id } })).toMatchObject({ stock: 1 });
+    await http().post('/api/reports').set('Authorization', auth(buyer)).send({ productId: product.id, reason: 'SCAM' }).expect(201);
+    await http().post('/api/reports').set('Authorization', auth(outsider)).send({ productId: product.id, reason: 'SCAM' }).expect(404);
+    const history = await http().get(`/api/admin/audit-logs?targetType=ORDER&targetId=${id}&action=CANCEL_ORDER_GROUP`).set('Authorization', auth(admin)).expect(200);
+    expect(history.body.total).toBe(1);
+    await renewFixtureSessions();
   });
   it('searches admin users and changes password with session revocation', async () => {
     const users = await http().get(`/api/admin/users?search=${prefix}-buyer&limit=1`).set('Authorization', auth(admin)).expect(200);

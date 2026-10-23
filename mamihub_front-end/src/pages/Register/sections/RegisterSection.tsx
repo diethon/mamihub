@@ -29,7 +29,7 @@ export function RegisterSection() {
   return (
     <AuthCard
       title="Tạo tài khoản"
-      description="Bắt đầu hành trình cùng Mamihub."
+      description="Bắt đầu hành trình cùng MamiHub."
       mode="register"
     >
       <GoogleButton />

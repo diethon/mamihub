@@ -19,7 +19,7 @@ import { Button } from '../../components/ui/button';
 import { ShoppingBag } from 'lucide-react';
 import './CartPage.css';
 export function CartPage() {
-  const { state, account, mode, catalog } = useDemo();
+  const { state, account, mode, catalog, unavailableCartItems = [], removeCart, pending } = useDemo();
   const cardContext = (id: string) =>
     getMockCardContext(id, state.products, state.users, account.favorites);
   const { totals } = useDemo();
@@ -100,7 +100,7 @@ export function CartPage() {
               />
               <div className="flex flex-col">
                 <span className="font-label-sm text-label-sm text-primary font-bold">
-                  {"Đơn hàng qua Mamihub"}
+                  {"Đơn hàng qua MamiHub"}
                 </span>
                 <span className="font-body-sm text-body-sm text-secondary">
                   {"Giá và tồn kho được kiểm tra khi đặt đơn"}
@@ -108,12 +108,17 @@ export function CartPage() {
               </div>
             </div>
           </div>
+          {unavailableCartItems.length > 0 && <section aria-label="Sản phẩm không còn khả dụng" className="rounded-xl border border-border bg-white p-5 space-y-3">
+            <h2 className="text-lg font-semibold text-on-surface">Sản phẩm không còn khả dụng</h2>
+            <p className="text-sm text-secondary">Có {unavailableCartItems.length} món đã bán, bị ẩn hoặc ngừng bán. Xóa các món này để giải phóng chỗ trong giỏ hàng.</p>
+            <Button variant="outline" disabled={pending} onClick={() => removeCart(unavailableCartItems.map(item => item.productId))}>Xóa các món không khả dụng</Button>
+          </section>}
           {items.length ? <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             <CartLeftColumn items={items} />
             <CartRightColumn data={rightColumn} />
           </div> : <EmptyState icon={ShoppingBag} title="Giỏ hàng của mẹ đang trống" description="Khám phá những món đồ phù hợp cho mẹ và bé."><Button asChild className="rounded-xl"><Link to="/products">Khám phá sản phẩm</Link></Button></EmptyState>}
           <CartCrossSellRecommendationSection
-            data={{ ...mockCartCrossSellRecommendationSectionData, nearbyAreaDescription: 'Những món đồ đang bán trên Mamihub' }}
+            data={{ ...mockCartCrossSellRecommendationSectionData, nearbyAreaDescription: 'Những món đồ đang bán trên MamiHub' }}
             cartRecommendations={cartRecommendations}
           />
         </div>

@@ -108,7 +108,7 @@ export function GuestExploreEditorialHeroSection({
                 </span>
                 <div>
                   <p className="font-label-md text-label-md text-on-surface font-semibold">
-                    {"Bảo chứng Mamihub"}
+                    {"Bảo chứng MamiHub"}
                   </p>
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
                     {"Giữ tiền an toàn tới khi Mẹ hài lòng"}

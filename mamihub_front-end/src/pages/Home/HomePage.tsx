@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { useDemo } from "../../context/DemoContext";
 import { mockCategories } from "../../data/mock/categories";
 import { mockTestimonialReviewIds } from "../../data/mock/reviews";
@@ -41,7 +42,7 @@ export function HomePage() {
   });
   const activeIds = catalog?.productIds ?? state.products.filter(product => product.status === 'ACTIVE').map(product => product.id);
   const latestHeroListings = state.products
-    .filter(product => activeIds.includes(product.id) && product.status === 'ACTIVE')
+    .filter(product => activeIds.includes(product.id) && product.status === 'ACTIVE' && (FREE_EXCHANGE_ENABLED || product.listingType === 'SALE'))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const heroSaleListings = latestHeroListings.filter(product => product.listingType === 'SALE').slice(0, 2);
   const heroExchangeListing = latestHeroListings.find(product => product.listingType === 'FREE_EXCHANGE');
@@ -74,7 +75,7 @@ export function HomePage() {
             data={mockHomeFlashDealsData}
             flashDeals={flashDeals}
           />
-          <HomeGiveawayPreview products={giveawayPreview} />
+          {FREE_EXCHANGE_ENABLED && <HomeGiveawayPreview products={giveawayPreview} />}
           <HomeProductFeed
             data={mockHomeProductFeedData}
             homeProducts={homeProducts}

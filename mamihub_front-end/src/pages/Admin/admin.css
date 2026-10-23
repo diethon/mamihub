@@ -1,0 +1,12 @@
+.admin-portal { --admin-background: #f8fafc; --admin-border: #e8edf3; font-family: var(--font-ui); background: var(--admin-background); color: var(--palette-text-primary); }
+.admin-card { border: 1px solid var(--admin-border); border-radius: 14px; background: white; }
+.admin-portal [data-variant="outline"] { border-color: var(--admin-border); color: var(--palette-text-secondary); box-shadow: none; }
+.admin-portal [data-variant="outline"]:hover { background: var(--admin-background); }
+.admin-portal [data-variant="outline"].text-error { color: var(--palette-danger); }
+.admin-table { width: 100%; font-size: 14px; text-align: left; border-collapse: collapse; }
+.admin-table th { padding: 12px 16px; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--palette-text-secondary); background: var(--admin-background); border-bottom: 1px solid var(--admin-border); }
+.admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--admin-border); }
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover { background: #f8fafc; }
+.admin-filter { height: 40px; border: 1px solid var(--admin-border); border-radius: 8px; background: white; padding: 0 12px; font-size: 14px; min-width: 0; }
+.admin-filter:focus-visible { outline: 2px solid var(--palette-brand); outline-offset: 2px; }

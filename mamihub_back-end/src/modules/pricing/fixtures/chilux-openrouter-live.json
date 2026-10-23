@@ -1,0 +1,144 @@
+{
+  "provenance": {
+    "kind": "live-openrouter-source-annotations",
+    "capturedAt": "2026-10-08T11:03:22.471Z",
+    "model": "qwen/qwen3.6-35b-a3b",
+    "engine": "exa",
+    "query": "chilux peace natural nôi cũi giá việt nam",
+    "requestedMaxResults": 8,
+    "searchRequests": 1,
+    "latencyMs": 8704,
+    "messageFields": [
+      "role",
+      "content",
+      "refusal",
+      "reasoning",
+      "annotations"
+    ],
+    "citationFields": [
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ],
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ],
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ],
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ],
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ],
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ],
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ],
+      [
+        "url",
+        "title",
+        "start_index",
+        "end_index",
+        "content"
+      ]
+    ],
+    "note": "Only redacted source annotations are retained. Assistant content and raw envelope are discarded."
+  },
+  "annotations": [
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "Nôi Cũi Đa Năng 6 Chế Độ Chilux - Nôi Cũi Việt Nam, Chất Lượng Quốc Tế | Chilux®",
+        "url": "https://chilux.vn/san-pham/noi-cui-da-nang-6-che-do-chilux-peace-natural/",
+        "content": "# NÔI CŨI ĐA NĂNG 6 CHẾ ĐỘ CHILUX PEACE – Natural ... 2.590.000 ₫ – ... 4.740.000 ₫ ... Hãng: Chilux Bảo hành: 3 năm Chính sách: 1 đổi 1 trong 100 ngày nếu có lỗi sản xuất Chất liệu: 100% gỗ thông New Zealand [đã ẩn thông tin liên hệ]"
+      }
+    },
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "NÔI GỖ CHO BÉ 6 CHẾ ĐỘ CHILUX PEACE",
+        "url": "https://www.chilux.vn/noi",
+        "content": "Bộ mùng che trị giá 150.000 ₫ Thanh nhựa bọc cũi trị giá 90.000 ₫ Sticker xinh xắn trang trí cũi Miễn phí vận chuyển toàn quốc Voucher giảm 100k áp dụng khi mua kèm phụ kiện cho bé ( TREO NÔI, GỐI BẢO VỆ, KHĂN QUẤN, GỐI CHĂN,...) Tặng thêm ga trải nệm khi mua combo có nệm xơ dừa. ... ### 6.750.000đ ... ### 2.290.000đ ... Chọn combo muốn đặt hàngCombo 1: Cũi (2.290.000đ)Combo 2: Cũi + Nệm Xơ Dừa (3.090.000đ)Combo 3: Cũi + Quây Đệm Cotton (3.090.000đ)Combo 4: Cũi + Quây Đệm Hoàng Gia (3.290.000đ)Combo 5: Trọn Bộ (QUÂY ĐỆM COTTON) (3.690.000đ)Combo 6: Trọn Bộ (QUÂY ĐỆM HOÀNG GIA) (3.840.000đ)"
+      }
+    },
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "Nôi cũi cho bé Chilux Peace Natural - đa năng 6 chế độ - Kèm bộ quà tặng 5 món xinh xắn - Nôi, Giường cũi, Võng | BiBiOne.vn",
+        "url": "https://bibione.vn/noi-cui-cho-be-chilux-peace-natural-da-nang-6-che-do-kem-bo-qua-tang-5-mon-xinh-xan-l1707431352.html",
+        "content": "2.290.000 ₫ 4.150.000 ₫ ... : 3 năm - Chính sách: 1 đổi 1 trong 100 ngày - Chất liệu: 100% gỗ thông New Zealand - Kích thước nôi : 120x67x102cm - Kích thước lọt lòng: 114x62cm - Kích thước giường lớn: 163x67x98cm -"
+      }
+    },
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "Nôi gỗ cho bé 6 chế độ Chilux Peace – Natural + nệm xơ dừa chính hãng Befoyo",
+        "url": "https://befoyo.vn/noi-go-cho-be-6-che-do-chilux-peace",
+        "content": ": 3 năm - Chính sách: 1 đổi 1 trong 100 ngày nếu có lỗi sản xuất - Chất liệu: 100% gỗ thông New Zealand và xơ dừa - Xuất xứ: Sản xuất tại Việt Nam - Phí vận chuyển theo chi phí thực tế - Quà tặng:"
+      }
+    },
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "Nôi cũi cho bé Chilux Peace Natural - đa năng 6 chế độ, có thể lắp thành giường lớn, bàn học cho bé | Lazada.vn",
+        "url": "https://www.lazada.vn/products/noi-cui-cho-be-chilux-peace-natural-da-nang-6-che-do-co-the-lap-thanh-giuong-lon-ban-hoc-cho-be-i1707427078.html",
+        "content": "Nôi cũi cho bé Chilux Peace Natural - đa năng 6 chế độ, có thể lắp thành giường lớn, bàn học cho bé | Lazada.vn # Nôi cũi cho bé Chilux Peace Natural - đa năng 6 chế độ, có thể lắp thành giường lớn, bàn"
+      }
+    },
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "Nôi cũi cho bé Chilux Peace Natural - Đa năng 6 chế độ tiện lợi cho mẹ và bé - Bảo hành 3năm - baby68.com.vn",
+        "url": "https://baby68.com.vn/san-pham/noi-cui-giuong-thong-minh-chilux-nc1-1-co-6-che-do-da-nang/",
+        "content": "Chilux Peace ... Khoảng giá: từ 2,590,000₫ đến 4,440,000₫ ... – Thương hiệu: Chilux – Bảo hành: 3 năm – Chính sách: 1 đổi 1 trong 100 ngày – Chất liệu: 100% gỗ thông New Zealand"
+      }
+    },
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "NÔI CŨI ĐA NĂNG CHILUX",
+        "url": "https://www.chilux.vn/khuyenmaidacbiet",
+        "content": "### 4.150.000đ ... Nôi cũi đa năng Chilux có thể điều chỉnh linh hoạt 6 chế độ tùy theo nhu cầu và độ tuổi của bé, được sản xuất 100% gỗ thông tự nhiên nhập khẩu từ New Zealand mang đến sự an toàn"
+      }
+    },
+    {
+      "type": "url_citation",
+      "url_citation": {
+        "title": "Review NÔI CŨI ĐA NĂNG 6 CHẾ ĐỘ CHILUX PEACE – Natural",
+        "url": "https://chomienphi.vn/product/noi-cui-da-nang-6-che-do-chilux-peace-natural-p79316193",
+        "content": "Review NÔI CŨI ĐA NĂNG 6 CHẾ ĐỘ CHILUX PEACE – Natural ... # NÔI CŨI ĐA NĂNG 6 CHẾ ĐỘ CHILUX PEACE – Natural ... 4,380,000đ ... 4,375,000đ ... ### Tới nơi bán Shopee ... 4,370,000đ ... ### Tới nơi bán Tiki ... 4,380,000đ"
+      }
+    }
+  ]
+}

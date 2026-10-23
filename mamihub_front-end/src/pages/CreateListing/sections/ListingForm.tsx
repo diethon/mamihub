@@ -1,5 +1,10 @@
+import { LoadingMark } from '../../../components/common/LoadingIndicator';
+import { FREE_EXCHANGE_ENABLED } from '../../../lib/features';
 import { useRef } from "react";
+
 import { Button } from "../../../components/ui/button";
+import { Input } from '../../../components/ui/input';
+import { Label } from '../../../components/ui/label';
 import { LocationSelect } from "../../../components/address/LocationSelect";
 import type { UseFormReturn } from "react-hook-form";
 import type { ListingInput, ListingValues } from "../listingSchema";
@@ -7,6 +12,12 @@ import type { ProductStatus, Category } from "../../../types";
 import type { ListingFormData } from "../../../types/screens";
 import { Icon } from "../../../components/common/Icon";
 import { useDemo } from '../../../context/DemoContext';
+import { ListingIdentityFields, ListingConditionFields, ListingAdditionalFields } from './ListingMetadataFields';
+import { ListingPriceInput } from './ListingPriceInput';
+import { ListingDescription } from './ListingDescription';
+import { PricingSuggestionCard } from './PricingSuggestionCard';
+import { ListingChoiceFields } from './ListingChoiceFields';
+import { priceDigits, savingPercent } from '../listingPrice';
 export function ListingForm({
   data,
   form,
@@ -16,6 +27,7 @@ export function ListingForm({
   onVideo,
   onRemovePhoto,
   pending,
+  uploading = false,
 }: {
   data: ListingFormData;
   form: UseFormReturn<ListingInput, unknown, ListingValues>;
@@ -25,6 +37,7 @@ export function ListingForm({
   onVideo: (files: FileList | null) => void;
   onRemovePhoto: (index: number) => void;
   pending?: boolean;
+  uploading?: boolean;
 }) {
   const { mode } = useDemo();
   const photoInput = useRef<HTMLInputElement>(null);
@@ -32,9 +45,12 @@ export function ListingForm({
     register,
     handleSubmit,
     setValue,
-    getValues,
     formState: { errors, isSubmitting },
   } = form;
+  const salePrice = Number(priceDigits(form.watch('price')));
+  const originalPrice = Number(priceDigits(form.watch('originalPrice')));
+  const isSale = form.watch('listingType') === 'SALE';
+  const savings = isSale ? savingPercent(salePrice, originalPrice) : null;
   return (
     <section className="lg:col-span-7 stitch-space-y-space-lg">
       <div className="stitch-space-y-1">
@@ -52,8 +68,8 @@ export function ListingForm({
         noValidate
         onSubmit={handleSubmit((values) => onSave(values, "PENDING"))}
       >
-        <label className="block space-y-2">Loại tin đăng<select aria-label="Loại tin đăng" className="w-full h-12 px-4 rounded-xl bg-surface-container-low" {...register('listingType', { onChange: event => { if (event.target.value === 'FREE_EXCHANGE') setValue('price', '0', { shouldValidate: true }); } })}><option value="SALE">Bán sản phẩm</option><option value="FREE_EXCHANGE">Cho tặng 0đ</option></select></label>
-        <div className="bg-surface-container-lowest p-5 md:p-6 rounded-2xl border border-border stitch-space-y-space-md">
+        <label className="block space-y-2">Loại tin đăng<select aria-label="Loại tin đăng" className="w-full h-12 px-4 rounded-xl bg-surface-container-low" {...register('listingType', { onChange: event => { if (event.target.value === 'FREE_EXCHANGE') { setValue('price', '0', { shouldValidate: true }); setValue('stock', 1, { shouldValidate: true }); setValue('negotiable', false); } } })}><option value="SALE">Bán sản phẩm</option>{FREE_EXCHANGE_ENABLED && <option value="FREE_EXCHANGE">Cho tặng 0đ</option>}</select></label>
+        <div role="region" aria-label="Hình ảnh sản phẩm" aria-busy={uploading} className="bg-surface-container-lowest p-5 md:p-6 rounded-2xl border border-border stitch-space-y-space-md">
           <div className="flex items-center justify-between">
             <div>
               <label className="font-label-lg text-label-lg text-on-surface flex items-center gap-1.5">
@@ -84,7 +100,8 @@ export function ListingForm({
               type="file"
               accept="image/*"
               multiple
-              onChange={(event) => onUpload(event.target.files)}
+              disabled={pending || uploading || data.product.images.length >= 8}
+              onChange={(event) => { onUpload(event.target.files); event.target.value = ''; }}
             />
             {data.product.images.map((url, index) => <div key={url + index} className="relative group aspect-square rounded-xl overflow-hidden bg-surface-container shadow-xs">
               <img
@@ -100,20 +117,21 @@ export function ListingForm({
                 className="absolute top-1.5 right-1.5 bg-surface-container-lowest/90 text-on-surface-variant hover:text-error w-6 h-6 rounded-full flex items-center justify-center transition-colors shadow-xs"
                 title="Xóa ảnh"
                 type="button"
+                disabled={pending || uploading}
                 onClick={() => onRemovePhoto(index)}
               >
                 <Icon name="close" className="text-[16px]" />
               </button>
             </div>)}
-            <button type="button" onClick={() => photoInput.current?.click()}
-              className="aspect-square rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center p-space-xs cursor-pointer hover:bg-secondary-container/40 transition-colors border border-dashed border-secondary-container"
+            <button type="button" onClick={() => photoInput.current?.click()} disabled={pending || uploading || data.product.images.length >= 8}
+              className="aspect-square rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center p-space-xs cursor-pointer hover:bg-secondary-container/40 transition-colors border border-dashed border-secondary-container disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
-              <Icon
+              {uploading ? <LoadingMark className="size-8 mb-1   text-action" aria-hidden="true" /> : <Icon
                 name="add_a_photo"
                 className="text-[32px] text-primary mb-1"
-              />
+              />}
               <span className="font-label-md text-label-md text-on-surface font-semibold">
-                {"Thêm ảnh"}
+                {uploading ? 'Đang tải ảnh...' : 'Thêm ảnh'}
               </span>
               <span className="font-label-sm text-[10px] text-on-surface-variant">
                 {"Tối đa " + String(data.maximumPhotoSize) + "MB"}
@@ -139,6 +157,12 @@ export function ListingForm({
               </span>
             </div>
           </div>
+          {uploading && <div role="status" className="space-y-2 rounded-xl bg-secondary-container/30 px-3 py-2.5 text-sm text-on-surface">
+            <p>Đang tải ảnh lên, vui lòng chờ...</p>
+            <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-secondary-container">
+              <div className="h-full w-full rounded-full bg-action animate-pulse motion-reduce:animate-none" />
+            </div>
+          </div>}
           {data.product.video && (
             <video
               controls
@@ -205,92 +229,13 @@ export function ListingForm({
               />
             </div>
           </div>
-          <div>
-            <label className="font-label-lg text-label-lg text-on-surface flex items-center gap-1 mb-2">
-              <span>{"Tình trạng thực tế"}</span>
-              <span className="text-primary">{"*"}</span>
-            </label>
-            <div
-              className="grid grid-cols-2 sm:grid-cols-4 gap-space-xs"
-              id="condition-group"
-            >
-              <button
-                className="condition-btn py-2.5 px-3 rounded-full font-label-md text-label-md text-center transition-all bg-surface-container-low text-secondary hover:bg-secondary-container"
-                data-condition="Mới nguyên tem"
-                type="button"
-                aria-pressed={getValues("condition") === "NEW"}
-                onClick={() =>
-                  setValue("condition", "NEW", { shouldDirty: true })
-                }
-              >
-                {data.newConditionLabel}
-              </button>
-              <button
-                className="condition-btn py-2.5 px-3 rounded-full font-label-md text-label-md text-center transition-all bg-secondary-container text-primary font-bold shadow-xs flex items-center justify-center gap-1"
-                data-condition="Như mới (95-99%)"
-                type="button"
-                aria-pressed={getValues("condition") === "LIKE_NEW"}
-                onClick={() =>
-                  setValue("condition", "LIKE_NEW", { shouldDirty: true })
-                }
-              >
-                <Icon name="check" className="text-[16px]" />
-                <span>{data.likeNewConditionLabel}</span>
-              </button>
-              <button
-                className="condition-btn py-2.5 px-3 rounded-full font-label-md text-label-md text-center transition-all bg-surface-container-low text-secondary hover:bg-secondary-container"
-                data-condition="Tốt (80-90%)"
-                type="button"
-                aria-pressed={getValues("condition") === "GOOD"}
-                onClick={() =>
-                  setValue("condition", "GOOD", { shouldDirty: true })
-                }
-              >
-                {data.goodConditionLabel}
-              </button>
-              <button
-                className="condition-btn py-2.5 px-3 rounded-full font-label-md text-label-md text-center transition-all bg-surface-container-low text-secondary hover:bg-secondary-container"
-                data-condition="Đã dùng nhiều"
-                type="button"
-                aria-pressed={getValues("condition") === "USED"}
-                onClick={() =>
-                  setValue("condition", "USED", { shouldDirty: true })
-                }
-              >
-                {data.usedConditionLabel}
-              </button>
-            </div>
-            <div className="mt-3 pt-3 flex flex-wrap items-center gap-2">
-              <span className="font-label-sm text-label-sm text-tertiary">
-                {"Độ tuổi gợi ý:"}
-              </span>
-              <button
-                type="button"
-                className="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm"
-                aria-pressed={getValues("ageRange") === "INFANT"}
-                onClick={() => setValue("ageRange", "INFANT")}
-              >
-                {data.selectedAgeLabel}
-              </button>
-              <button
-                type="button"
-                className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm hover:bg-secondary-container"
-                aria-pressed={getValues("ageRange") === "NEWBORN"}
-                onClick={() => setValue("ageRange", "NEWBORN")}
-              >
-                {data.newbornAgeLabel}
-              </button>
-              <button
-                type="button"
-                className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm hover:bg-secondary-container"
-                aria-pressed={getValues("ageRange") === "OLDER"}
-                onClick={() => setValue("ageRange", "OLDER")}
-              >
-                {data.olderAgeLabel}
-              </button>
-            </div>
-          </div>
+          <ListingIdentityFields form={form} />
         </div>
+        <div className="bg-white p-5 md:p-6 rounded-2xl border border-border">
+          <ListingChoiceFields form={form} />
+          <ListingConditionFields form={form} />
+        </div>
+        <ListingAdditionalFields form={form} category={categories.find(category => category.id === form.watch('categoryId'))} />
         <div className="bg-surface-container-lowest p-5 md:p-6 rounded-2xl border border-border stitch-space-y-space-md">
           <div>
             <span className="font-label-lg text-label-lg text-on-surface block mb-1">
@@ -308,22 +253,10 @@ export function ListingForm({
                 className="font-label-md text-label-md text-on-surface flex items-center gap-1 mb-1"
                 htmlFor="price-input"
               >
-                <span>{"Giá bán thanh lý"}</span>
-                <span className="text-primary">{"*"}</span>
+                <span>{form.watch('listingType') === 'FREE_EXCHANGE' ? 'Giá cho tặng' : 'Giá bán mỗi sản phẩm'}</span>
+                {form.watch('listingType') === 'SALE' && <span className="text-primary">{"*"}</span>}
               </label>
-              <div className="relative flex items-center">
-                <input
-                  className="w-full h-12 pl-4 pr-16 bg-surface-container-low rounded-xl font-headline-md text-headline-md text-primary font-bold focus:bg-surface-container-lowest focus:outline-primary transition-all shadow-xs"
-                  id="price-input"
-                  readOnly={getValues('listingType') === 'FREE_EXCHANGE'}
-                  type="text"
-                  {...register("price")}
-                  aria-invalid={Boolean(errors.price)}
-                />
-                <span className="absolute right-4 font-label-md text-label-md text-primary font-bold">
-                  {"VNĐ"}
-                </span>
-              </div>
+              <ListingPriceInput form={form} name="price" id="price-input" readOnly={!isSale} />
             </div>
             <div>
               <label
@@ -335,23 +268,20 @@ export function ListingForm({
                   {"(Tùy chọn)"}
                 </span>
               </label>
-              <div className="relative flex items-center">
-                <input
-                  className="w-full h-12 pl-4 pr-16 bg-surface-container-low rounded-xl font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-primary transition-all shadow-xs"
-                  id="original-price"
-                  placeholder="0"
-                  type="text"
-                  {...register("originalPrice")}
-                  aria-invalid={Boolean(errors.originalPrice)}
-                />
-                <span className="absolute right-4 font-label-md text-label-md text-secondary">
-                  {"VNĐ"}
-                </span>
-              </div>
+              <ListingPriceInput form={form} name="originalPrice" id="original-price" />
             </div>
+            {isSale && <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="listing-stock">Số lượng có sẵn <span className="text-primary">*</span></Label>
+              <Input id="listing-stock" type="number" inputMode="numeric" min={1} max={999} step={1}
+                className="h-12 rounded-xl bg-surface-container-low sm:max-w-xs"
+                aria-invalid={Boolean(errors.stock)} aria-describedby={`listing-stock-help${errors.stock ? ' listing-stock-error' : ''}`}
+                {...register('stock', { valueAsNumber: true, onChange: () => { void form.trigger('stock'); } })} />
+              <p id="listing-stock-help" className="text-sm text-secondary">Nhập số sản phẩm bạn có thể bán. Nếu chỉ có một món, để số lượng là 1. Giá bán áp dụng cho mỗi sản phẩm.</p>
+              {errors.stock && <p id="listing-stock-error" role="alert" className="text-sm text-error">{errors.stock.message}</p>}
+            </div>}
           </div>
-          <div
-            className="bg-surface-container-low p-space-sm rounded-xl flex items-center justify-between text-on-surface"
+          {savings !== null && <div
+            className="bg-surface-container-low p-space-sm rounded-xl flex flex-wrap items-center justify-between gap-2 text-on-surface"
             id="savings-badge"
           >
             <div className="flex items-center gap-2">
@@ -364,97 +294,13 @@ export function ListingForm({
               className="font-label-lg text-label-lg text-primary font-bold bg-secondary-container px-3 py-0.5 rounded-full"
               id="savings-percent"
             >
-              {data.discountLabel}
+              {`Ti\u1ebft ki\u1ec7m ${savings}%`}
             </span>
-          </div>
+          </div>}
+          {isSale && Number.isFinite(salePrice) && Number.isFinite(originalPrice) && originalPrice > 0 && salePrice > originalPrice && <p role="status" className="text-sm text-secondary">{'Gi\u00e1 hi\u1ec7n t\u1ea1i cao h\u01a1n gi\u00e1 mua m\u1edbi ban \u0111\u1ea7u'}</p>}
+          {isSale && <PricingSuggestionCard form={form} />}
         </div>
-        <div className="bg-surface-container-lowest p-5 md:p-6 rounded-2xl border border-border stitch-space-y-space-md">
-          <div>
-            <label
-              className="font-label-lg text-label-lg text-on-surface flex items-center gap-1 mb-1"
-              htmlFor="product-desc"
-            >
-              <span>{"Mô tả chi tiết sản phẩm"}</span>
-              <span className="text-primary">{"*"}</span>
-            </label>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              {
-                "Chia sẻ tình trạng giặt sấy, bé mặc mấy lần, chất liệu cotton hay thun để các mẹ yên tâm chốt đơn."
-              }
-            </p>
-          </div>
-          <textarea
-            className="w-full p-4 bg-surface-container-low rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-primary transition-all shadow-xs leading-relaxed"
-            id="product-desc"
-            placeholder="Ví dụ: Bé nhà mình trộm vía tăng cân nhanh nên chỉ mặc đúng 2 lần đi tiêm phòng. Chất vải cotton organic 100% mềm mịn, thấm hút tốt, không bai dão. Đã giặt bằng nước giặt chuyên dụng Dnee thơm tho sạch sẽ..."
-            rows={5}
-            {...register("description")}
-            aria-invalid={Boolean(errors.description)}
-          ></textarea>
-          <div className="stitch-space-y-1">
-            <span className="font-label-sm text-label-sm text-on-surface-variant">
-              {"Thêm nhanh đặc tính sản phẩm:"}
-            </span>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                className="quick-tag px-3 py-1 bg-surface-container rounded-full font-label-sm text-label-sm text-secondary hover:bg-secondary-container transition-colors"
-                type="button"
-                onClick={() =>
-                  setValue(
-                    "description",
-                    getValues("description") +
-                      "\n" +
-                      data.sanitizationAttribute,
-                    { shouldDirty: true },
-                  )
-                }
-              >
-                {data.sanitizationAttribute}
-              </button>
-              <button
-                className="quick-tag px-3 py-1 bg-surface-container rounded-full font-label-sm text-label-sm text-secondary hover:bg-secondary-container transition-colors"
-                type="button"
-                onClick={() =>
-                  setValue(
-                    "description",
-                    getValues("description") + "\n" + data.boxAttribute,
-                    { shouldDirty: true },
-                  )
-                }
-              >
-                {data.boxAttribute}
-              </button>
-              <button
-                className="quick-tag px-3 py-1 bg-secondary-container text-primary rounded-full font-label-sm text-label-sm font-semibold transition-colors"
-                type="button"
-                onClick={() =>
-                  setValue(
-                    "description",
-                    getValues("description") + "\n" + data.cleaningAttribute,
-                    { shouldDirty: true },
-                  )
-                }
-              >
-                {data.cleaningAttribute}
-              </button>
-              <button
-                className="quick-tag px-3 py-1 bg-surface-container rounded-full font-label-sm text-label-sm text-secondary hover:bg-secondary-container transition-colors"
-                type="button"
-                onClick={() =>
-                  setValue(
-                    "description",
-                    getValues("description") +
-                      "\n" +
-                      data.authenticityAttribute,
-                    { shouldDirty: true },
-                  )
-                }
-              >
-                {data.authenticityAttribute}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ListingDescription form={form} category={categories.find(category => category.id === form.watch('categoryId'))} />
         <div className="bg-surface-container-lowest p-5 md:p-6 rounded-2xl border border-border stitch-space-y-space-md">
           <div>
             <span className="font-label-lg text-label-lg text-on-surface block mb-1">
@@ -466,9 +312,16 @@ export function ListingForm({
               }
             </p>
           </div>
-          <LocationSelect provinceCode={form.watch('provinceCode')} wardCode={form.watch('wardCode')} onChange={(provinceCode, wardCode) => { setValue('provinceCode', provinceCode, { shouldValidate: true }); setValue('wardCode', wardCode, { shouldValidate: true }); }} />
+          <LocationSelect provinceCode={form.watch('provinceCode')} wardCode={form.watch('wardCode')} onChange={(provinceCode, wardCode) => { setValue('provinceCode', provinceCode, { shouldValidate: true, shouldDirty: true }); setValue('wardCode', wardCode, { shouldValidate: true, shouldDirty: true }); }} />
+          <p className="text-sm text-on-surface-variant">Địa chỉ được nhớ cho lần đăng tin tiếp theo trên trình duyệt này. Bạn có thể đổi khi cần.</p>
           {errors.provinceCode && <p role="alert">{errors.provinceCode.message}</p>}
           {errors.wardCode && <p role="alert">{errors.wardCode.message}</p>}
+          <div className="space-y-2">
+            <label htmlFor="listing-address-line" className="block text-sm font-medium text-on-surface">Địa chỉ cụ thể <span className="font-normal text-secondary">(Tùy chọn)</span></label>
+            <input id="listing-address-line" type="text" autoComplete="address-line1" maxLength={300} placeholder="Ví dụ: Số 12, ngõ 34, đường Nguyễn Trãi, tòa nhà A…" className="min-h-12 w-full rounded-xl border border-border bg-surface-container-low px-4 text-sm text-on-surface focus-visible:outline-2 focus-visible:outline-primary" {...register('addressLine')} aria-invalid={Boolean(errors.addressLine)} aria-describedby="listing-address-help" />
+            <p id="listing-address-help" className="text-xs leading-5 text-secondary">Nhập số nhà, tên đường hoặc tòa nhà. Địa chỉ cụ thể không hiển thị công khai trên tin đăng.</p>
+            {errors.addressLine && <p role="alert" className="text-sm text-error">{errors.addressLine.message}</p>}
+          </div>
           <div className="pt-2 stitch-space-y-2.5">
             <label className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low cursor-pointer hover:bg-secondary-container/40 transition-colors">
               <input

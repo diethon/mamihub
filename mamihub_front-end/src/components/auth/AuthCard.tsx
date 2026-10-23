@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { authLink } from '../../lib/authRedirect';
-import { Heart, KeyRound } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AuthStory } from "./AuthStory";
+import { BrandLogo } from "../common/BrandLogo";
 
 export function AuthCard({
   title,
@@ -48,6 +49,9 @@ export function AuthCard({
           )}
         >
           {mode && mode !== "recovery" && (
+            <BrandLogo stacked className="mx-auto mb-4 h-auto w-[80px] lg:hidden" />
+          )}
+          {mode && mode !== "recovery" && (
             <nav
               aria-label="Tài khoản"
               className="mb-5 grid grid-cols-2 border-b border-border text-sm font-semibold"
@@ -88,18 +92,9 @@ export function AuthCard({
             </div>
           )}
           <div className="relative mb-6">
-            {mode && mode !== "recovery" && (
-              <div
-                className="absolute -right-1 -top-1 flex size-9 items-center justify-center rounded-xl bg-surface-container-low text-primary lg:hidden"
-                aria-hidden="true"
-              >
-                <Heart className="size-5" strokeWidth={1.8} />
-              </div>
-            )}
             <h1
               className={cn(
                 "font-display text-3xl leading-tight font-bold tracking-tight text-on-surface sm:text-4xl",
-                mode && mode !== "recovery" && "pr-9 lg:pr-0",
               )}
             >
               {title}

@@ -1,0 +1,60 @@
+{$APP_DOMAIN} {
+    encode zstd gzip
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options SAMEORIGIN
+    }
+
+    @private path /api/docs /api/docs/* /api/docs-json /api/docs-yaml /__test__ /__test__/*
+    handle @private {
+        respond 404
+    }
+
+    @api path /api /api/*
+    handle @api {
+        request_body {
+            max_size 45MB
+        }
+        reverse_proxy backend:3000 {
+            flush_interval -1
+        }
+    }
+
+    handle /assets/* {
+        root * /srv
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+
+    handle {
+        root * /srv
+        header Cache-Control "no-cache"
+        try_files {path} /index.html
+        file_server
+    }
+}
+
+{$API_DOMAIN} {
+    encode zstd gzip
+    header -Server
+
+    @private path /api/docs /api/docs/* /api/docs-json /api/docs-yaml /__test__ /__test__/* /api/__test__ /api/__test__/*
+    handle @private {
+        respond 404
+    }
+
+    handle {
+        request_body {
+            max_size 45MB
+        }
+        reverse_proxy backend:3000 {
+            flush_interval -1
+        }
+    }
+}
+
+www.{$APP_DOMAIN} {
+    redir https://{$APP_DOMAIN}{uri} permanent
+}

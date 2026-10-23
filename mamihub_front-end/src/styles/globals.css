@@ -2,6 +2,39 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@keyframes mamihub-loading {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+.mamihub-loading-mark {
+  animation: mamihub-loading 2.4s ease-in-out infinite;
+}
+
+.mamihub-loader-scene { position: relative; display: grid; place-items: center; width: 9rem; height: 9rem; }
+.mamihub-loader-halo { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, var(--palette-brand-light), transparent 72%); animation: mamihub-halo 3s ease-in-out infinite; }
+.mamihub-loader-orbit { position: absolute; border-radius: 50%; border: 1px solid var(--palette-brand-light); }
+.mamihub-loader-orbit::after { content: ''; position: absolute; top: 50%; left: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--palette-brand-strong); box-shadow: 0 0 0 4px var(--palette-soft); }
+.mamihub-loader-orbit-outer { inset: 0; border-style: dashed; animation: mamihub-orbit 10s linear infinite; }
+.mamihub-loader-orbit-inner { inset: 9%; border-color: transparent var(--palette-secondary-pink) var(--palette-secondary-pink) transparent; animation: mamihub-orbit 5s linear infinite reverse; }
+.mamihub-loader-orbit-inner::after { width: 4px; height: 4px; left: -2px; background: var(--palette-secondary-pink); }
+.mamihub-loader-logo { position: relative; filter: drop-shadow(0 5px 9px rgb(199 68 107 / 0.12)); animation: mamihub-float 3s ease-in-out infinite; }
+.mamihub-loader-spark { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--palette-secondary-pink); animation: mamihub-loading 2s ease-in-out infinite; }
+.mamihub-loader-spark-one { left: 2%; top: 20%; }
+.mamihub-loader-spark-two { right: 1%; bottom: 18%; width: 3px; height: 3px; animation-delay: -1s; }
+.mamihub-loading-ellipsis { display: inline-flex; }
+.mamihub-loading-ellipsis > span { animation: mamihub-dot 1.5s ease-in-out infinite; }
+.mamihub-loading-ellipsis > span:nth-child(2) { animation-delay: 0.15s; }
+.mamihub-loading-ellipsis > span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes mamihub-orbit { to { transform: rotate(360deg); } }
+@keyframes mamihub-float { 0%, 100% { transform: translateY(2px) scale(0.97); } 50% { transform: translateY(-3px) scale(1); } }
+@keyframes mamihub-halo { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 0.85; transform: scale(1.08); } }
+@keyframes mamihub-dot { 0%, 70%, 100% { opacity: 0.4; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mamihub-loading-mark, .mamihub-loader-scene *, .mamihub-loading-ellipsis > span { animation: none; }
+}
+
 :root {
   --palette-brand: #f17899;
   --palette-brand-strong: #c7446b;

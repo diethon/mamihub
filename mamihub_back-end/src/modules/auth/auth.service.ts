@@ -9,6 +9,7 @@ import { MailService } from '../mail/mail.service.js';
 import { userView } from '../../common/serializers.js';
 import type { User } from '../../generated/prisma/client.js';
 import type { LoginDto, RegisterDto } from './auth.dto.js';
+import { writeAdminAudit } from '../admin/admin-audit.js';
 
 export function durationSeconds(value: string): number {
   const match = /^([1-9]\d*)(s|m|h|d)$/.exec(value);
@@ -35,7 +36,8 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.db.user.findUnique({ where: { email: dto.email } });
     const valid = await argon2.verify(user?.passwordHash ?? await this.dummyHash, dto.password);
-    if (!user || !valid || user.suspendedAt || !user.emailVerifiedAt) throw new UnauthorizedException('Invalid credentials or account not verified');
+    if (!user || !valid || user.suspendedAt) throw new UnauthorizedException('Invalid credentials');
+    if (!user.emailVerifiedAt) throw new UnauthorizedException({ statusCode: 401, code: 'EMAIL_NOT_VERIFIED', message: 'Vui lòng xác minh email để đăng nhập.' });
     return this.createSession(user);
   }
   private async tokens(user: User, sessionId: string) {
@@ -50,7 +52,11 @@ export class AuthService {
   private async createSession(user: User) {
     const sessionId = randomUUID();
     const result = await this.tokens(user, sessionId);
-    await this.db.session.create({ data: { id: sessionId, userId: user.id, tokenHash: hashToken(result.refreshToken), expiresAt: result.expiresAt } });
+    if (user.role === 'ADMIN') await this.db.$transaction(async tx => {
+      await tx.session.create({ data: { id: sessionId, userId: user.id, tokenHash: hashToken(result.refreshToken), expiresAt: result.expiresAt } });
+      await writeAdminAudit(tx, user.id, 'LOGIN_ADMIN', 'AUTH', user.id, user.name);
+    });
+    else await this.db.session.create({ data: { id: sessionId, userId: user.id, tokenHash: hashToken(result.refreshToken), expiresAt: result.expiresAt } });
     return { accessToken: result.accessToken, refreshToken: result.refreshToken, user: result.user };
   }
   private async refreshPayload(token: string): Promise<{ sub: string; sid: string }> {
@@ -114,7 +120,7 @@ export class AuthService {
   }
   async forgotPassword(email: string) {
     const user = await this.db.user.findUnique({ where: { email } });
-    if (user?.passwordHash && !user.suspendedAt) {
+    if (user && !user.suspendedAt && (user.passwordHash || (user.googleId && user.emailVerifiedAt))) {
       const token = randomBytes(32).toString('hex');
       await this.db.$transaction(async tx => {
         await tx.passwordReset.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } });

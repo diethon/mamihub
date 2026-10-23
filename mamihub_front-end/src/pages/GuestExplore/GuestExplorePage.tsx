@@ -40,7 +40,7 @@ export function GuestExplorePage() {
               </span>
               <p className="font-body-md text-body-md text-on-surface">
                 <strong className="font-headline-md text-headline-md text-primary font-semibold">
-                  {"Chào mừng Mẹ đến với Mamihub!"}
+                  {"Chào mừng Mẹ đến với MamiHub!"}
                 </strong>
                 <span className="text-on-surface-variant ml-1">
                   {
@@ -90,7 +90,7 @@ export function GuestExplorePage() {
               </p>
               <p className="font-body-sm text-body-sm opacity-90">
                 {
-                  "Nhận ngay voucher 50.000₫ cho đơn đầu tiên + Tặng cẩm nang nuôi dạy con theo Easy"
+                  "Khám phá sản phẩm, lưu yêu thích và quản lý tin đăng của bạn"
                 }
               </p>
             </div>

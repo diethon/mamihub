@@ -6,7 +6,7 @@ Ngày đối chiếu: 03/10/2026. Phạm vi: yêu cầu 1–64 trong brief audit
 
 Ứng dụng chạy qua `App.tsx → MarketplaceProvider → NestJS REST → Prisma 7 → PostgreSQL`. `DemoProvider` không được gắn vào ứng dụng. Chỉ có role `USER` và `ADMIN`; mua/bán là khả năng của cùng một USER.
 
-Nguồn hiện tại: `src/routes/AppRoutes.tsx`, các page/section đang được route sử dụng, `src/components/common`, các product card, `src/api`, `src/types`, `src/context/MarketplaceProvider.tsx`; phía backend là `prisma/schema.prisma`, controller/DTO/service trong `src/modules`, `common/auth.ts`, serializer và `docs/API.md`. Mock data được đối chiếu để phân biệt nội dung trình bày với dữ liệu nghiệp vụ. Test journey nằm trong `tests/api-integration.spec.ts` và `mevebe_back-end/test/app.e2e-spec.ts`.
+Nguồn hiện tại: `src/routes/AppRoutes.tsx`, các page/section đang được route sử dụng, `src/components/common`, các product card, `src/api`, `src/types`, `src/context/MarketplaceProvider.tsx`; phía backend là `prisma/schema.prisma`, controller/DTO/service trong `src/modules`, `common/auth.ts`, serializer và `docs/API.md`. Mock data được đối chiếu để phân biệt nội dung trình bày với dữ liệu nghiệp vụ. Test journey nằm trong `tests/api-integration.spec.ts` và `mamihub_back-end/test/app.e2e-spec.ts`.
 
 Contract thật có `SALE` và `FREE_EXCHANGE`. `FREE_EXCHANGE` là yêu cầu nhận đồ 0đ; không có contract đổi sản phẩm lấy sản phẩm. Không dựng thêm barter, payment gateway, chat, notification hay review.
 

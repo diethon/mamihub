@@ -28,7 +28,7 @@ export function OrderTrackingSuccessHeaderCard({
             {" • " + formatTime(data.order.createdAt) + " · " + new Date(data.order.createdAt).toLocaleDateString('vi-VN')}
           </div>
           <h1 className="font-headline-xl text-headline-xl text-primary font-bold tracking-tight font-display">
-            {" Đặt hàng thành công! Cảm ơn mẹ đã tin chọn Mamihub "}
+            {" Đặt hàng thành công! Cảm ơn mẹ đã tin chọn MamiHub "}
           </h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
             {data.sellerAcknowledgement}

@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Grid2X2, ChevronDown, Plus, Gift, Menu, X, ArrowRight } from 'lucide-react';
@@ -6,18 +7,19 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerClose } from '../ui/drawer';
 
 export function Navbar() {
-  const { categories = [] } = useDemo();
+  const { categories = [], user } = useDemo();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const category = new URLSearchParams(location.search).get('category');
   const categoryActive = location.pathname === '/products' && Boolean(category);
-  const navigation = [{ label: 'Trang chủ', to: '/' }, { label: 'Khám phá', to: '/products' }, { label: 'Cho tặng 0đ', to: '/giveaway' }];
+  const navigation = [{ label: 'Trang chủ', to: '/' }, { label: 'Khám phá', to: '/products' }, ...(FREE_EXCHANGE_ENABLED ? [{ label: 'Cho tặng 0đ', to: '/giveaway' }] : []),
+    ...(user?.role === 'ADMIN' ? [{ label: 'Quản trị', to: '/admin' }] : [])];
   const isActive = (to: string) => location.pathname === to && !(to === '/products' && categoryActive);
   const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
   const linkClass = (active: boolean) => `inline-flex h-11 shrink-0 items-center gap-1.5 rounded-sm border-b-2 transition-colors duration-200 motion-reduce:transition-none ${focusClass} ${active ? 'border-primary-container text-action font-semibold' : 'border-transparent text-secondary hover:text-action'}`;
   const categoryUrl = (id: string) => `/products?category=${encodeURIComponent(id)}`;
   return (
-    <nav aria-label="Khám phá Mamihub" className="border-t border-border text-sm">
+    <nav aria-label="Khám phá MamiHub" className="border-t border-border text-sm">
       <div className="hidden h-11 items-center gap-6 md:flex lg:gap-7">
       {navigation.map(item => {
         const active = isActive(item.to);
@@ -42,7 +44,7 @@ export function Navbar() {
           <DrawerTrigger asChild><button type="button" aria-label="Mở menu điều hướng" className={`inline-flex h-10 items-center gap-2 rounded-lg text-secondary ${focusClass}`}><Menu size={18} aria-hidden="true" />Menu</button></DrawerTrigger>
           <DrawerContent className="rounded-t-2xl">
             <DrawerHeader className="relative text-left">
-              <DrawerTitle>Khám phá Mamihub</DrawerTitle>
+              <DrawerTitle>Khám phá MamiHub</DrawerTitle>
               <DrawerDescription className="sr-only">Navigation chính và danh mục sản phẩm</DrawerDescription>
               <DrawerClose asChild><button type="button" aria-label="Đóng menu điều hướng" className={`absolute right-4 top-3 rounded-lg p-2 text-secondary ${focusClass}`}><X size={18} aria-hidden="true" /></button></DrawerClose>
             </DrawerHeader>
@@ -60,7 +62,7 @@ export function Navbar() {
             </nav>
           </DrawerContent>
         </Drawer>
-        <Link to="/giveaway" aria-current={isActive('/giveaway') ? 'page' : undefined} className={linkClass(isActive('/giveaway'))}><Gift size={16} aria-hidden="true" />Cho tặng 0đ</Link>
+        {FREE_EXCHANGE_ENABLED && <Link to="/giveaway" aria-current={isActive('/giveaway') ? 'page' : undefined} className={linkClass(isActive('/giveaway'))}><Gift size={16} aria-hidden="true" />Cho tặng 0đ</Link>}
         <Link to="/listings/new" className={`inline-flex items-center gap-1 font-semibold text-action ${focusClass}`}><Plus size={16} aria-hidden="true" />Đăng bán</Link>
       </div>
     </nav>

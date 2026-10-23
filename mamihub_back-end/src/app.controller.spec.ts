@@ -15,8 +15,8 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('identifies the Mamihub API', () => {
-      expect(appController.getHello()).toBe('Mamihub API');
+    it('identifies the MamiHub API', () => {
+      expect(appController.getHello()).toBe('MamiHub API');
     });
   });
 });

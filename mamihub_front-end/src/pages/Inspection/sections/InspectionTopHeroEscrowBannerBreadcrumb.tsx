@@ -51,7 +51,7 @@ export function InspectionTopHeroEscrowBannerBreadcrumb({
                 <p className="font-body-md text-body-md text-on-surface-variant max-w-2xl">
                   {" Tiền của mẹ được "}
                   <strong className="text-on-surface font-semibold">
-                    {"Mamihub Escrow giữ an toàn 100%"}
+                    {"MamiHub Escrow giữ an toàn 100%"}
                   </strong>
                   {
                     ". Shipper sẵn sàng chờ mẹ mở hộp kiểm tra tình trạng xe đẩy trước khi bấm xác nhận. "

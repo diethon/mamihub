@@ -44,7 +44,7 @@ export function OrderTrackingBreadcrumbsEscrowBanner() {
         </div>
         <div className="flex-1">
           <div className="font-label-lg text-label-lg text-on-secondary-fixed font-bold flex items-center gap-1.5">
-            {" Mamihub Escrow Guarantee "}
+            {" MamiHub Escrow Guarantee "}
             <span className="bg-primary text-on-primary text-[10px] font-label-sm font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
               {"Bảo vệ 48h"}
             </span>

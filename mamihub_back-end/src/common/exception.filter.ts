@@ -33,8 +33,21 @@ export class ApiExceptionFilter implements ExceptionFilter {
         return;
       }
     }
-    // Do not log exception messages, bodies or URLs: they may contain credentials.
-    this.logger.error('Unhandled API error');
+    // Only fixed categories and validated Prisma codes are safe to log. Messages,
+    // stack traces, query metadata, bodies and URLs may contain credentials/PII.
+    let diagnostic = 'UNKNOWN';
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      diagnostic = /^P\d{4}$/.test(error.code) ? error.code : 'PRISMA_KNOWN';
+    } else if (error instanceof Prisma.PrismaClientInitializationError) {
+      diagnostic = error.errorCode && /^P\d{4}$/.test(error.errorCode) ? error.errorCode : 'PRISMA_INITIALIZATION';
+    } else if (error instanceof Prisma.PrismaClientValidationError) {
+      diagnostic = 'PRISMA_VALIDATION';
+    } else if (error instanceof Prisma.PrismaClientUnknownRequestError) {
+      diagnostic = 'PRISMA_UNKNOWN';
+    } else if (error instanceof Prisma.PrismaClientRustPanicError) {
+      diagnostic = 'PRISMA_ENGINE';
+    }
+    this.logger.error(`Unhandled API error [${diagnostic}]`);
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ statusCode: 500, message: 'Internal server error', error: 'Internal Server Error' });
   }
 }

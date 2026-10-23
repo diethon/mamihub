@@ -18,6 +18,7 @@ export interface DemoContextValue {
   catalogLoading?: boolean;
   pending?: boolean;
   quoteError?: string;
+  unavailableCartItems?: { productId: string; quantity: number }[];
   loading?: boolean;
   loadError?: string;
   authError?: string;
@@ -55,7 +56,8 @@ export interface DemoContextValue {
   markRead: (conversationId?: string) => void;
   toggleMuted: (conversationId: string) => void;
   block: (conversationId: string) => void;
-  inspect: (orderId: string, accepted: boolean) => void;
+  inspect: (orderId: string, accepted: boolean, sellerId?: string) => void;
+  cancelOrder?: (orderId: string, sellerId?: string) => void;
   requireSession: () => boolean;
   preference: (key: string, value: string) => void;
 }

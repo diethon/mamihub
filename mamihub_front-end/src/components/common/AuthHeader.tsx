@@ -12,7 +12,7 @@ export function AuthHeader() {
             to="/"
           >
             <img
-              alt='A warm, loving, minimalist modern vector logo for a mother and baby marketplace named "Mamihub". Features a gentle continuous-line or soft geometric silhouette of a mother holding a swaddled infant with a soft heart accent in warm pastel pink #F17899 and soft peach #F6CFB8. Clean, modern, trustworthy, premium aesthetic on a transparent background with legible typographic wordmark &#x27;Mamihub&#x27;.. Design context: - Primary color: #f17899
+              alt='A warm, loving, minimalist modern vector logo for a mother and baby marketplace named "MamiHub". Features a gentle continuous-line or soft geometric silhouette of a mother holding a swaddled infant with a soft heart accent in warm pastel pink #F17899 and soft peach #F6CFB8. Clean, modern, trustworthy, premium aesthetic on a transparent background with legible typographic wordmark &#x27;MamiHub&#x27;.. Design context: - Primary color: #f17899
 - Font: plusJakartaSans
 - Mode: light
 - Roundness: rounded-md
@@ -21,7 +21,7 @@ export function AuthHeader() {
               src="/assets/images/42ffde0883eb0af4.jpg"
             />
             <span className="font-headline-md text-headline-md text-primary tracking-tight">
-              {"Mamihub"}
+              {"MamiHub"}
             </span>
           </Link>
           <nav
@@ -56,10 +56,10 @@ export function AuthHeader() {
           <div className="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-secondary-container/60 text-on-secondary-container text-label-sm font-label-sm shadow-[0_2px_8px_rgba(241,120,153,0.08)]">
             <Icon name="verified_user" className="text-primary text-[16px]" />
             <span className="hidden md:inline font-label-sm text-label-sm">
-              {"Cổng bảo mật Mamihub 256-bit"}
+              {"Cổng bảo mật MamiHub 256-bit"}
             </span>
             <span className="md:hidden font-label-sm text-label-sm">
-              {"Mamihub Safe"}
+              {"MamiHub Safe"}
             </span>
           </div>
           <img

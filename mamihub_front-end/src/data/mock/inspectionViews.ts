@@ -27,15 +27,15 @@ export const mockInspectionPageData: InspectionPageData = {
   inspectionStatus: " ĐÃ GIAO TẬN NƠI · ĐANG ĐỒNG KIỂM ",
   parcelLabel: "Kiện 1/2",
 
-  courierService: "Mamihub Express",
+  courierService: "MamiHub Express",
 
   deliveryCompliance:
     " Tài xế đã gõ cửa nhẹ nhàng theo lời dặn, tránh bấm chuông làm gián đoạn giấc ngủ trưa của em bé (12h - 14h). ",
   sealPhotoDescription:
-    "Close up photograph of intact silver tamper-evident security seal on cardboard package for mother and baby essentials with clear Mamihub stamp",
+    "Close up photograph of intact silver tamper-evident security seal on cardboard package for mother and baby essentials with clear MamiHub stamp",
   sealPhoto: "/assets/images/c18ac3281be97149.jpg",
   sealPhotoAlt:
-    "Close up photograph of intact silver tamper-evident security seal on cardboard package for mother and baby essentials with clear Mamihub stamp",
+    "Close up photograph of intact silver tamper-evident security seal on cardboard package for mother and baby essentials with clear MamiHub stamp",
   exteriorPhotoAlt: "Xe đẩy Aprica Karoon Air hồng pastel đồng kiểm",
   exteriorPhoto: "/assets/images/868f73b225b5dddd.jpg",
   foldPhotoDescription:

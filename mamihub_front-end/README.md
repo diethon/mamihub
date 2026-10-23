@@ -1,5 +1,7 @@
 # Mamihub frontend
 
+VPS deployment: [Docker Compose, HTTPS and production configuration](../deploy/README.md).
+
 React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, Lucide, Sonner, TanStack
 Query, React Hook Form and Zod. Existing Stitch typography, palette and page
 components are retained. The default application reads server state from the
@@ -30,7 +32,7 @@ listing forms share current Province Open API v2 province/ward selectors through
 the backend. Free Photon/OpenStreetMap supplies detailed address suggestions;
 manual entry works when suggestions are unavailable. No Maps API key is needed.
 Optional reviews/recommendations, barter, escrow/card/QR/vouchers/courier services
-are unavailable. See [extended API contract](../mevebe_back-end/docs/API.md).
+are unavailable. See [extended API contract](../mamihub_back-end/docs/API.md).
 
 The existing `DemoContext` interface is a compatibility adapter for presentation
 components. `MarketplaceProvider` projects API responses into that interface;
@@ -54,6 +56,6 @@ test harness. Reports/traces are ignored in Git. Historical demo/Stitch tests
 are retained as reference; the real integration suite uses
 `playwright.api.config.ts` and `tests/api-integration.spec.ts`.
 
-See [API contract](../mevebe_back-end/docs/API.md),
-[implementation map](../mevebe_back-end/docs/IMPLEMENTATION.md),
+See [API contract](../mamihub_back-end/docs/API.md),
+[implementation map](../mamihub_back-end/docs/IMPLEMENTATION.md),
 [UI stack](docs/UI_STACK.md) and [Stitch conversion](docs/STITCH_CONVERSION.md).

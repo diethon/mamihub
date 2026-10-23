@@ -1,27 +1,43 @@
-import { api, jsonBody } from './client';
+import { api, assertSessionGeneration, jsonBody, sessionGeneration } from './client';
 import type { Category, User, Product, Order, OrderItem, ShippingAddress, CartItem, OrderTotals } from '../types';
+import type { ListingMetadata } from '../types/listingMetadata';
+import type { SellerOrderAction } from '../types/order';
+import type { PricingInput, PricingSuggestion, PricingStage } from '../types/pricing';
+import { readPricingResponse } from './pricing-stream';
 export interface Page<T> { items: T[]; total: number; page: number; limit: number }
 export interface ApiProduct extends Product { seller?: User; stock: number; uploads: { id: string | null; url: string }[] }
 export interface Upload { id: string; url: string }
 export interface AuthResult { accessToken: string; refreshToken: string; user: User }
-export interface SellerOrder { id: string; status: Order['status']; createdAt: string; address: ShippingAddress; items: OrderItem[] }
+export interface SellerOrder { id: string; status: Order['status']; inspection?: 'ACCEPTED' | 'REJECTED' | null; total?: number; subtotal: number; shipping: number; discountAmount: number; createdAt: string; items: OrderItem[] }
+export interface SellerOrderDetail extends SellerOrder {
+  delivery: { available: true; address: { recipientName: string; phone: string; address: string; instructions?: string } }
+    | { available: false; reason: 'NOT_IN_DELIVERY_STATE' | 'LINKED_ORDER_UNSUPPORTED' | 'INVALID_SNAPSHOT' | 'AMBIGUOUS_GROUP' };
+}
 async function allPages<T>(path: string): Promise<Page<T>> {
+  const expected = sessionGeneration();
   const first = await api<Page<T>>(`${path}?limit=100`);
+  assertSessionGeneration(expected);
   const items = [...first.items];
   for (let page = 2; (page - 1) * first.limit < first.total; page++) {
     const next = await api<Page<T>>(`${path}?limit=100&page=${page}`);
+    assertSessionGeneration(expected);
     items.push(...next.items);
   }
   return { ...first, items };
 }
-export interface ListingInput {
+export interface ListingInput extends ListingMetadata {
   name: string; description: string; categoryId: string; price: number; originalPrice: number;
+  stock?: number;
+  expectedStock?: number;
   condition: Product['condition']; listingType: Product['listingType']; location: string;
   provinceCode?: string; wardCode?: string;
+  addressLine?: string | null;
   allowCod: boolean; allowInspection: boolean; ageMin: number; ageMax: number;
   uploadIds?: string[]; status: 'DRAFT' | 'PENDING';
 }
 export const marketplace = {
+  pricingSuggestion: (input: PricingInput, onStage?: (stage: PricingStage) => void, refreshMarket = false) => api<PricingSuggestion>('/products/pricing-suggestion',
+    { ...jsonBody({ ...input, ...(refreshMarket ? { refreshMarket: true } : {}) }), headers: { Accept: 'application/x-ndjson' } }, true, response => readPricingResponse(response, onStage)),
   me: () => api<User>('/users/me'),
   user: (id: string) => api<User>(`/users/${encodeURIComponent(id)}`),
   updateAvatar: (avatarUploadId: string) => api<User>('/users/me', jsonBody({avatarUploadId}, 'PATCH')),
@@ -33,14 +49,17 @@ export const marketplace = {
   deleteProduct: (id: string) => api(`/products/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   setProductState: (id: string, status: 'SOLD' | 'HIDDEN') => api(`/products/${encodeURIComponent(id)}/state`, jsonBody({ status }, 'PATCH')),
   sellerOrders: (page: number) => api<Page<SellerOrder>>(`/seller/orders?page=${page}&limit=12`),
+  sellerOrder: (id: string) => api<SellerOrderDetail>(`/seller/orders/${encodeURIComponent(id)}`),
   createOrder: (addressId: string, productIds: string[]) => api<Order>('/orders', jsonBody({ addressId, productIds, paymentMethod: 'COD' })),
-  inspectOrder: (id: string, accepted: boolean) => api<Order>(`/orders/${encodeURIComponent(id)}/inspection`, jsonBody({ accepted })),
+  inspectOrder: (id: string, accepted: boolean, sellerId?: string) => api<Order>(sellerId ? `/orders/${encodeURIComponent(id)}/sellers/${encodeURIComponent(sellerId)}/inspection` : `/orders/${encodeURIComponent(id)}/inspection`, jsonBody({ accepted })),
+  cancelOrder: (id: string, sellerId?: string) => api<Order>(sellerId ? `/orders/${encodeURIComponent(id)}/sellers/${encodeURIComponent(sellerId)}/cancel` : `/orders/${encodeURIComponent(id)}/cancel`, jsonBody({})),
+  sellerOrderAction: (id: string, action: SellerOrderAction) => api<{ message: string }>(`/seller/orders/${encodeURIComponent(id)}/action`, jsonBody({ action })),
   categories: () => api<Category[]>('/categories'),
   products: (query = '') => api<Page<ApiProduct>>(`/products?${query}`),
   product: (id: string) => api<ApiProduct>(`/products/${encodeURIComponent(id)}`),
   ownProducts: () => allPages<ApiProduct>('/users/me/products'),
   favorites: () => api<ApiProduct[]>('/favorites'),
-  cart: () => api<{ items: (CartItem & { product: ApiProduct })[]; totals: OrderTotals }>('/cart'),
+  cart: () => api<{ items: (CartItem & { product: ApiProduct })[]; unavailableItems?: CartItem[]; totals: OrderTotals }>('/cart'),
   addresses: () => api<ShippingAddress[]>('/addresses'),
   orders: () => allPages<Order>('/orders'),
   order: (id: string) => api<Order>(`/orders/${encodeURIComponent(id)}`),

@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { authApi } from '../../api/auth.api';
 import { setSession } from '../../api/client';
@@ -15,10 +14,14 @@ export function ChangePassword() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string>();
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
-  const queryClient = useQueryClient(); const navigate = useNavigate();
+  const queryClient = useQueryClient();
   return <section>
     <Button variant="outline" onClick={() => setOpen(v => !v)} aria-expanded={open}>Đổi mật khẩu</Button>
-    {open && <form className="space-y-4 mt-4 max-w-md" onSubmit={form.handleSubmit(async values => { setError(undefined); try { await authApi.changePassword(values.currentPassword, values.newPassword); form.reset(); setSession(null); queryClient.clear(); toast.success('Đã đổi mật khẩu. Vui lòng đăng nhập lại.'); navigate('/login'); } catch (e) { setError(e instanceof Error ? e.message : 'Không thể đổi mật khẩu.'); } })}>
+    {open && <form className="space-y-4 mt-4 max-w-md" onSubmit={form.handleSubmit(async values => { setError(undefined); try { await authApi.changePassword(values.currentPassword, values.newPassword); form.reset();
+      setSession(null); queryClient.clear(); toast.success('Đã đổi mật khẩu. Vui lòng đăng nhập lại.');
+      // A security boundary gets a fresh document: old router effects cannot override the sign-in destination.
+      window.location.replace('/login');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Không thể đổi mật khẩu.'); } })}>
       <Label className="grid gap-2">Mật khẩu hiện tại<Input type="password" autoComplete="current-password" {...form.register('currentPassword')} /></Label>
       <Label className="grid gap-2">Mật khẩu mới<Input type="password" autoComplete="new-password" {...form.register('newPassword')} /></Label>
       <Label className="grid gap-2">Xác nhận mật khẩu mới<Input type="password" autoComplete="new-password" {...form.register('confirm')} /></Label>

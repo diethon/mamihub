@@ -36,12 +36,12 @@ export const mockOrderTrackingShippingBabySleepProtectionData: OrderTrackingShip
     address: requireAddress("address-thu-ha-home"),
     totals: mockCheckoutTotals,
 
-    paymentMethod: "Ví Mamihub Escrow / QR Napas 247",
+    paymentMethod: "Ví MamiHub Escrow / QR Napas 247",
     paymentStatus:
-      " Trạng thái: Đã thanh toán & sàn Mamihub đang tạm giữ an toàn ",
+      " Trạng thái: Đã thanh toán & sàn MamiHub đang tạm giữ an toàn ",
     quietHoursLabel: "Đã bật: Bảo vệ cữ ngủ của bé (12h - 14h)",
     deliveryInstructions:
-      " Shipper Mamihub cam kết gọi điện trước 15 phút, không bấm chuông cửa, gõ cửa nhẹ nhàng để tránh đánh thức bé yêu. ",
+      " Shipper MamiHub cam kết gọi điện trước 15 phút, không bấm chuông cửa, gõ cửa nhẹ nhàng để tránh đánh thức bé yêu. ",
   };
 
 export const mockOrderTrackingMultiSellerShipmentsTrackingData: OrderTrackingMultiSellerShipmentsTrackingData =
@@ -60,7 +60,7 @@ export const mockOrderTrackingMultiSellerShipmentsTrackingData: OrderTrackingMul
     thuHangRating: " Mẹ Uy Tín 5★ ",
     thuHangLocation: " Hà Đông, Hà Nội • Cách mẹ 3.2km ",
     expressParcelLabel: "Kiện 1/2",
-    expressService: "Mamihub Express (Hỏa tốc hẹn giờ)",
+    expressService: "MamiHub Express (Hỏa tốc hẹn giờ)",
 
     expressEstimateAt: "2026-10-03T09:00:00+07:00",
     expressEstimateEndAt: "2026-10-03T10:30:00+07:00",
@@ -91,7 +91,7 @@ export const mockOrderTrackingMultiSellerShipmentsTrackingData: OrderTrackingMul
     maiAnhLocation: " Cầu Giấy, Hà Nội • Cách mẹ 1.8km ",
     maiAnhChatLabel: " Nhắn tin cho Mẹ Mai Anh ",
     standardParcelLabel: "Kiện 2/2",
-    standardService: "Giao hàng Tiêu chuẩn Mamihub",
+    standardService: "Giao hàng Tiêu chuẩn MamiHub",
 
     standardEstimateAt: "2026-10-03T14:30:00+07:00",
     standardEstimateEndAt: "2026-10-03T17:00:00+07:00",
@@ -100,7 +100,7 @@ export const mockOrderTrackingMultiSellerShipmentsTrackingData: OrderTrackingMul
       "Người bán đã bấm xác nhận gói hàng sẵn sàng.",
 
     standardProcessingSeller: " Người bán đã chuẩn bị hàng & đóng gói trong ",
-    standardPackaging: "túi zip vô trùng Mamihub Seal",
+    standardPackaging: "túi zip vô trùng MamiHub Seal",
     standardPackingDescription: " kèm thư tay hướng dẫn sử dụng máy hâm sữa. ",
 
     standardPickupDescription:

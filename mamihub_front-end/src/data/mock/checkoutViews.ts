@@ -45,7 +45,7 @@ export const mockCheckoutBPackagesByMotherSplitData: CheckoutBPackagesByMotherSp
     strollerSanitization: " Đã khử trùng UV ",
     strollerAccessories: "Khung nguyên bản, đệm êm, tặng kèm lót điều hòa",
     strollerItem: requireCartItem("product-aprica-karoon"),
-    expressService: "Mamihub Express (Hỏa tốc hẹn giờ)",
+    expressService: "MamiHub Express (Hỏa tốc hẹn giờ)",
     expressEstimateAt: "2026-10-03T09:00:00+07:00",
     expressEstimateEndAt: "2026-10-03T11:00:00+07:00",
     expressFee: 35000,
@@ -75,7 +75,7 @@ export const mockCheckoutBPackagesByMotherSplitData: CheckoutBPackagesByMotherSp
     warmerCondition: " Độ mới 92% ",
     warmerTemperature: " Màn hình LED 37°C chuẩn ",
     warmerItem: requireCartItem("product-mamalove-cart"),
-    standardService: "Giao hàng Tiêu Chuẩn Mamihub",
+    standardService: "Giao hàng Tiêu Chuẩn MamiHub",
     standardEstimateAt: "2026-10-03T14:00:00+07:00",
     standardEstimateEndAt: "2026-10-03T17:00:00+07:00",
     standardFee: 25000,
@@ -85,9 +85,7 @@ export const mockCheckoutBPackagesByMotherSplitData: CheckoutBPackagesByMotherSp
 export const mockCheckoutSummaryData: CheckoutSummaryData = {
   totals: mockCheckoutTotals,
   itemCountLabel: 3,
-  shippingLabel: "Phí vận chuyển (2 kiện)",
-  voucherLabel: " Voucher Mẹ Mới (YÊU THƯƠNG) ",
-  submitLabel: 2005000,
+  shippingLabel: "Phí vận chuyển (2 kiện)",  submitLabel: 2005000,
 };
 
 export const mockCheckoutCPaymentMethodsData: CheckoutCPaymentMethodsData = {

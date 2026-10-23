@@ -23,6 +23,7 @@ enum ListingStatus {
   ACTIVE
   REJECTED
   SOLD
+  RESERVED
   HIDDEN
 }
 
@@ -31,6 +32,29 @@ enum ProductCondition {
   LIKE_NEW
   GOOD
   USED
+}
+
+enum UsageDuration {
+  UNUSED
+  UNDER_3_MONTHS
+  THREE_TO_SIX_MONTHS
+  SIX_TO_TWELVE_MONTHS
+  ONE_TO_TWO_YEARS
+  OVER_TWO_YEARS
+}
+
+enum ListingAccessory {
+  COMPLETE_SET
+  BOX
+  MANUAL
+  RECEIPT
+  EXTRA_ACCESSORIES
+  OTHER
+}
+
+enum WarrantyStatus {
+  NONE
+  ACTIVE
 }
 
 enum ExchangeStatus {
@@ -43,12 +67,17 @@ enum ExchangeStatus {
 
 enum OrderStatus {
   PROCESSING
+  PREPARING
+  SHIPPING
+  RETURN_REQUESTED
+  PARTIALLY_COMPLETED
   DELIVERED
   CANCELLED
 }
 
 enum ReportStatus {
   PENDING
+  PROCESSING
   REVIEWED
   IGNORED
 }
@@ -67,6 +96,8 @@ model User {
   email String @unique
   name String
   role Role @default(USER)
+  couponRedemptions CouponRedemption[]
+  adminAuditLogs AdminAuditLog[]
   passwordHash String?
   googleId String? @unique
   emailVerifiedAt DateTime?
@@ -88,6 +119,10 @@ model User {
   favorites Favorite[]
   cartItems CartItem[]
   orders Order[]
+  purchaseRequestsAsBuyer PurchaseRequest[] @relation("PurchaseRequestBuyer")
+  purchaseRequestsAsSeller PurchaseRequest[] @relation("PurchaseRequestSeller")
+  privateContactSelections PrivateContactSelection[]
+  transactionConsentEvents TransactionConsentEvent[]
   requestedExchanges ExchangeRequest[]
   filedReports Report[] @relation("Reporter")
   receivedReports Report[] @relation("ReportedUser")
@@ -135,7 +170,21 @@ model Category {
   name String
   slug String @unique
   hidden Boolean @default(false)
+  sortOrder Int @default(0)
   listings Listing[]
+}
+
+model ExternalMarketCache {
+  id String @id @default(uuid())
+  cacheKey String
+  provider String
+  query String
+  results Json @db.JsonB
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+  @@unique([cacheKey, provider])
+  @@index([expiresAt])
 }
 
 model Listing {
@@ -145,6 +194,21 @@ model Listing {
   description String @default("")
   price Int
   originalPrice Int @default(0)
+  brand String?
+  model String?
+  usageDuration UsageDuration?
+  hasDefects Boolean?
+  defectDescription String?
+  accessories ListingAccessory[] @default([])
+  accessoriesOther String?
+  warrantyStatus WarrantyStatus?
+  warrantyExpiresAt DateTime? @db.Date
+  negotiable Boolean @default(false)
+  clothingSize String?
+  material String?
+  expiresAt DateTime? @db.Date
+  isSealed Boolean?
+  quantityLabel String?
   stock Int @default(1)
   imageAlt String
   categoryId String
@@ -157,6 +221,7 @@ model Listing {
   status ListingStatus @default(PENDING)
   rejectionReason String?
   location String
+  addressLine String?
   provinceCode String?
   provinceName String?
   wardCode String?
@@ -173,6 +238,7 @@ model Listing {
   cartItems CartItem[]
   orderItems OrderItem[]
   exchanges ExchangeRequest[]
+  purchaseRequests PurchaseRequest[]
   reports Report[]
   conversations Conversation[]
   @@index([status, createdAt])
@@ -247,15 +313,78 @@ model Address {
   quietEnd Int @default(15)
   deletedAt DateTime?
   orders Order[]
+  purchaseRequests PurchaseRequest[] @relation("PurchaseRequestDeliveryAddress")
   @@index([userId])
+}
+
+enum PurchaseRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+enum PurchaseDeliveryMethod {
+  SELLER_DELIVERY
+  MANUAL_CARRIER
+}
+
+// Core metadata only. No request writer or private contact storage is activated.
+model PurchaseRequest {
+  id String @id @default(uuid())
+  buyerId String
+  buyer User @relation("PurchaseRequestBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  sellerId String
+  seller User @relation("PurchaseRequestSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  listingId String
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  quantity Int
+  status PurchaseRequestStatus @default(PENDING)
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime @default(dbgenerated("(timezone('UTC'::text, CURRENT_TIMESTAMP) + '48:00:00'::interval)"))
+  resolvedAt DateTime?
+  resolutionReason String? @db.VarChar(500)
+  version Int @default(1)
+  requestKey String @db.VarChar(128)
+  creationFingerprint String @db.VarChar(64)
+  unitPrice Int
+  productName String
+  image String @default("")
+  quoteRevision Int @default(0)
+  quoteFingerprint String? @db.VarChar(64)
+  buyerConfirmedRevision Int?
+  confirmedAt DateTime?
+  deliveryMethod PurchaseDeliveryMethod?
+  requiresDeliveryAddress Boolean?
+  shippingFee Int?
+  collectionTerms Json? @db.JsonB
+  deliveryProvinceCode String?
+  deliveryWardCode String?
+  deliveryAddressId String?
+  deliveryAddress Address? @relation("PurchaseRequestDeliveryAddress", fields: [deliveryAddressId], references: [id], onDelete: Restrict)
+  order Order? @relation("PurchaseRequestOrder")
+  privateSelections PrivateContactSelection[]
+  consentEvents TransactionConsentEvent[]
+  contactBinding TransactionContactBinding?
+
+  @@unique([buyerId, requestKey])
+  @@index([buyerId, createdAt, id])
+  @@index([sellerId, status, createdAt, id])
+  @@index([listingId, status])
+  @@index([status, expiresAt, id])
 }
 
 model Order {
   id String @id @default(uuid())
   userId String
   user User @relation(fields: [userId], references: [id])
-  addressId String
-  address Address @relation(fields: [addressId], references: [id])
+  addressId String?
+  address Address? @relation(fields: [addressId], references: [id], onDelete: Restrict)
+  purchaseRequestId String? @unique
+  purchaseRequest PurchaseRequest? @relation("PurchaseRequestOrder", fields: [purchaseRequestId], references: [id], onDelete: Restrict)
+  contactBinding TransactionContactBinding?
   addressSnapshot Json
   createdAt DateTime @default(now())
   status OrderStatus @default(PROCESSING)
@@ -263,9 +392,83 @@ model Order {
   subtotal Int
   shipping Int
   total Int
+  couponId String?
+  coupon Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode String?
+  discountAmount Int @default(0)
+  couponRedemption CouponRedemption?
   inspection String?
   items OrderItem[]
   @@index([userId, createdAt])
+}
+
+enum CouponSourceType {
+  PLATFORM
+  SELLER
+}
+enum CouponDiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+enum CouponTargetType {
+  ALL_USERS
+  NEW_USERS
+}
+enum CouponStatus {
+  DRAFT
+  SCHEDULED
+  ACTIVE
+  EXPIRED
+  DISABLED
+}
+model Coupon {
+  id String @id @default(uuid())
+  code String @unique
+  name String
+  sourceType CouponSourceType @default(PLATFORM)
+  discountType CouponDiscountType
+  discountValue Int
+  maxDiscountAmount Int?
+  minOrderAmount Int @default(0)
+  usageLimit Int?
+  usageLimitPerUser Int?
+  usedCount Int @default(0)
+  targetType CouponTargetType @default(ALL_USERS)
+  startAt DateTime
+  endAt DateTime
+  status CouponStatus @default(DRAFT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders Order[]
+  redemptions CouponRedemption[]
+  @@index([status, startAt, endAt])
+}
+model CouponRedemption {
+  id String @id @default(uuid())
+  couponId String
+  coupon Coupon @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  orderId String @unique
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  discountAmount Int
+  createdAt DateTime @default(now())
+  @@index([couponId, userId])
+}
+model AdminAuditLog {
+  id String @id @default(uuid())
+  actorId String?
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName String
+  action String
+  targetType String
+  targetId String
+  targetName String
+  reason String?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@index([targetType, targetId, createdAt])
+  @@index([actorId, action])
 }
 
 model OrderItem {
@@ -279,6 +482,9 @@ model OrderItem {
   image String
   quantity Int
   unitPrice Int
+  status OrderStatus @default(PROCESSING)
+  inspection String?
+  updatedAt DateTime @default(now()) @updatedAt
   @@index([sellerId, orderId])
 }
 
@@ -355,4 +561,104 @@ model ChatMessage {
   createdAt DateTime @default(now())
   @@unique([senderId, clientId])
   @@index([conversationId, createdAt, id])
+}
+
+enum PrivateContactKind {
+  BUYER_DELIVERY
+  SELLER_HANDOVER
+}
+
+enum TransactionConsentType {
+  BUYER_REQUEST
+  SELLER_HANDOVER
+  BUYER_CONFIRMATION
+  WITHDRAWAL
+}
+
+model PrivateContactSelection {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  kind PrivateContactKind
+  version Int @default(1)
+  ciphertext Bytes
+  keyId String @db.VarChar(64)
+  nonce Bytes
+  authTag Bytes
+  formatVersion Int @default(1)
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  boundRequestId String?
+  boundRequest PurchaseRequest? @relation(fields: [boundRequestId], references: [id], onDelete: Restrict)
+  boundAt DateTime?
+  consentEvents TransactionConsentEvent[]
+  buyerBindings TransactionContactBinding[] @relation("BuyerContactSelection")
+  sellerBindings TransactionContactBinding[] @relation("SellerContactSelection")
+
+  @@unique([boundRequestId, kind, version])
+  @@unique([keyId, nonce])
+  @@index([ownerId, createdAt, id])
+}
+
+model TransactionConsentEvent {
+  id String @id @default(uuid())
+  actorId String
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  purchaseRequestId String
+  purchaseRequest PurchaseRequest @relation(fields: [purchaseRequestId], references: [id], onDelete: Restrict)
+  type TransactionConsentType
+  selectionId String
+  selection PrivateContactSelection @relation(fields: [selectionId], references: [id], onDelete: Restrict)
+  policyVersion String? @db.VarChar(64)
+  contentDigest String? @db.VarChar(64)
+  recipientKind String? @db.VarChar(16)
+  quoteRevision Int
+  termsFingerprint String? @db.VarChar(64)
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  predecessorId String?
+  predecessor TransactionConsentEvent? @relation("ConsentPredecessor", fields: [predecessorId], references: [id], onDelete: Restrict)
+  successors TransactionConsentEvent[] @relation("ConsentPredecessor")
+  buyerBindings TransactionContactBinding[] @relation("BuyerContactConsent")
+  sellerBindings TransactionContactBinding[] @relation("SellerContactConsent")
+  confirmationBindings TransactionContactBinding[] @relation("ContactConfirmation")
+
+  @@index([purchaseRequestId, actorId, createdAt, id], map: "ConsentEvent_request_actor_clock_idx")
+  @@index([selectionId])
+  @@index([predecessorId])
+}
+
+model TransactionContactBinding {
+  id String @id @default(uuid())
+  purchaseRequestId String @unique
+  purchaseRequest PurchaseRequest @relation(fields: [purchaseRequestId], references: [id], onDelete: Restrict)
+  orderId String @unique
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  buyerSelectionId String
+  buyerSelection PrivateContactSelection @relation("BuyerContactSelection", fields: [buyerSelectionId], references: [id], onDelete: Restrict)
+  sellerSelectionId String
+  sellerSelection PrivateContactSelection @relation("SellerContactSelection", fields: [sellerSelectionId], references: [id], onDelete: Restrict)
+  buyerConsentId String
+  buyerConsent TransactionConsentEvent @relation("BuyerContactConsent", fields: [buyerConsentId], references: [id], onDelete: Restrict)
+  sellerConsentId String
+  sellerConsent TransactionConsentEvent @relation("SellerContactConsent", fields: [sellerConsentId], references: [id], onDelete: Restrict)
+  confirmationId String
+  confirmation TransactionConsentEvent @relation("ContactConfirmation", fields: [confirmationId], references: [id], onDelete: Restrict)
+  quoteRevision Int
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  completedAt DateTime?
+  cancelledAt DateTime?
+  accessRevokedAt DateTime?
+  retentionAnchorAt DateTime?
+}
+
+model Feedback {
+  id        String   @id @default(uuid())
+  email     String
+  name      String?
+  role      String?
+  category  String?
+  rating    Int?
+  feedback  String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

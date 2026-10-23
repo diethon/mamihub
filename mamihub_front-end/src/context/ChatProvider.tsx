@@ -4,9 +4,11 @@ import { api, accessToken } from '../api/client';
 import { createChatSocket } from '../services/chatSocket';
 import { ChatContext, type ConnectionState } from './ChatContext';
 import { useDemo } from './DemoContext';
+import { useLocation } from 'react-router';
 export function ChatProvider({ children }: { children: ReactNode }) {
   const { user } = useDemo();
-  const userId = user?.id;
+  const { pathname } = useLocation();
+  const userId = pathname === '/admin' || pathname.startsWith('/admin/') ? undefined : user?.id;
   const queryClient = useQueryClient();
   const [socket] = useState(createChatSocket);
   const [connection, setConnection] = useState<ConnectionState>('connecting');

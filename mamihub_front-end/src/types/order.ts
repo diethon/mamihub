@@ -1,6 +1,13 @@
 import type { OrderTotals } from "./cart";
+export type { OrderTotals };
 
 export type PaymentMethod = "ESCROW_QR" | "COD" | "CARD";
+export type OrderStatus = 'PROCESSING' | 'PREPARING' | 'SHIPPING' | 'RETURN_REQUESTED' | 'DELIVERED' | 'CANCELLED' | 'PARTIALLY_COMPLETED';
+export type SellerOrderAction = 'ACCEPT' | 'REJECT' | 'SHIP' | 'RECEIVE_RETURN';
+export interface OrderFulfillment {
+  sellerId: string; status: OrderStatus; inspection: 'ACCEPTED' | 'REJECTED' | null;
+  productIds: string[]; subtotal: number; shipping: number; discountAmount: number; total: number;
+}
 
 export interface ShippingAddress {
   id: string;
@@ -32,16 +39,22 @@ export interface OrderItem {
   productId: string;
   quantity: number;
   unitPrice: number;
+  status?: OrderStatus;
+  inspection?: 'ACCEPTED' | 'REJECTED' | null;
 }
 
 export interface Order {
+  couponCode?: string | null;
+  discountAmount?: number;
   address?: ShippingAddress;
   inspection?: 'ACCEPTED' | 'REJECTED' | null;
   id: string;
   userId: string;
-  addressId: string;
+  addressId: string | null;
   createdAt: string;
-  status: "PROCESSING" | "DELIVERED" | "CANCELLED";
+  status: OrderStatus;
+  fulfillments?: OrderFulfillment[];
+  payableTotal?: number;
   paymentMethod: PaymentMethod;
   items: OrderItem[];
   totals: OrderTotals;
