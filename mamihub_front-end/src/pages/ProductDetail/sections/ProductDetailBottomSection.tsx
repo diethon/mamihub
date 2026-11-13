@@ -1,13 +1,9 @@
 import type { ProductDetailBottomSectionData } from "../../../types/screens";
-import type {
-  SellerProductCardData,
-  RelatedProductCardData,
-} from "../../../types/cards";
+import type { SearchProductCardData } from "../../../types/cards";
 
 import { Icon } from "../../../components/common/Icon";
 import { Link } from "react-router";
-import { SellerProductCard } from "../../../components/product/SellerProductCard";
-import { RelatedProductCard } from "../../../components/product/RelatedProductCard";
+import { ExploreProductCard } from "../../../components/product/ExploreProductCard";
 import { useDemo } from '../../../context/DemoContext';
 export function ProductDetailBottomSection({
   data,
@@ -17,13 +13,13 @@ export function ProductDetailBottomSection({
 }: {
   data: ProductDetailBottomSectionData;
   sellerId: string;
-  sellerProducts: SellerProductCardData[];
-  relatedProducts: RelatedProductCardData[];
+  sellerProducts: SearchProductCardData[];
+  relatedProducts: SearchProductCardData[];
 }) {
   const { mode } = useDemo();
   return (
     <div className="mt-space-xl pt-space-lg flex flex-col gap-space-lg">
-      <div className="flex flex-col gap-space-md">
+      {sellerProducts.length > 0 && <div className="flex flex-col gap-space-md">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-headline-lg text-headline-lg text-on-surface font-bold">
@@ -41,13 +37,13 @@ export function ProductDetailBottomSection({
             <Icon name="arrow_forward" className="text-[16px]" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-space-md">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
           {sellerProducts.map((data) => (
-            <SellerProductCard key={data.id} data={data} />
+            <ExploreProductCard key={data.id} data={data} />
           ))}
         </div>
-      </div>
-      <div className="flex flex-col gap-space-md mb-space-xl">
+      </div>}
+      {relatedProducts.length > 0 && <div className="flex flex-col gap-space-md mb-space-xl">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-headline-lg text-headline-lg text-on-surface font-bold">
@@ -65,12 +61,12 @@ export function ProductDetailBottomSection({
             <Icon name="arrow_forward" className="text-[16px]" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-space-md">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
           {relatedProducts.map((data) => (
-            <RelatedProductCard key={data.id} data={data} />
+            <ExploreProductCard key={data.id} data={data} />
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

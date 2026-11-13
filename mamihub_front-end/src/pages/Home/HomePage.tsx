@@ -25,6 +25,8 @@ import { HomeProductFeed } from "./sections/HomeProductFeed";
 import { HomeCommunityGuarantee } from "./sections/HomeCommunityGuarantee";
 import { HomeTestimonials } from "./sections/HomeTestimonials";
 import { HomeGiveawayPreview } from './sections/HomeGiveawayPreview';
+import { AppHomeView } from './sections/AppHomeView';
+import { isNativeApp } from '../../lib/platform';
 export function HomePage() {
   const { state, account, categories: apiCategories, mode, catalog } = useDemo();
   const cardContext = (id: string) =>
@@ -63,6 +65,23 @@ export function HomePage() {
         "ACTIVE",
     )
     .map((id) => toProductCard(cardContext(id)));
+
+  // Web shows 4 latest (one full row) then the feed, all with the shared listing card.
+  const isActive = (id: string) => state.products.find((product) => product.id === id)?.status === "ACTIVE";
+  const latestCards = (mode === 'api' ? activeIds.slice(0, 4) : flashDealsIds).filter(isActive).map((id) => toSearchProductCard(cardContext(id)));
+  const feedCards = (mode === 'api' ? activeIds.slice(4, 16) : homeProductsIds).filter(isActive).map((id) => toSearchProductCard(cardContext(id)));
+
+  if (isNativeApp) {
+    return (
+      <AppHomeView
+        categories={categories}
+        flashDeals={flashDeals}
+        homeProducts={homeProducts}
+        mode={mode}
+      />
+    );
+  }
+
   return (
     <main className="w-full pt-28 bg-surface">
       <div className="flex flex-col w-full">
@@ -73,12 +92,12 @@ export function HomePage() {
           <HomeCategories categories={categories} />
           <HomeFlashDeals
             data={mockHomeFlashDealsData}
-            flashDeals={flashDeals}
+            flashDeals={latestCards}
           />
           {FREE_EXCHANGE_ENABLED && <HomeGiveawayPreview products={giveawayPreview} />}
           <HomeProductFeed
             data={mockHomeProductFeedData}
-            homeProducts={homeProducts}
+            homeProducts={feedCards}
           />
           <HomeCommunityGuarantee />
           {testimonials.length > 0 && <HomeTestimonials testimonials={testimonials} />}

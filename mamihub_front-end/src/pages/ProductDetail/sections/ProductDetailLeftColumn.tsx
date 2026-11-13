@@ -485,7 +485,8 @@ export function ProductDetailLeftColumn({
             Thông tin sản phẩm
           </h2>
           <p className="text-body-md whitespace-pre-line">
-            {data.product.description ||
+            {/* Sellers mix "-", "*" and "•" bullets; show one style. */}
+            {data.product.description?.replace(/^[ \t]*[-*•][ \t]+/gm, "• ") ||
               data.product.name +
                 ". " +
                 data.product.conditionDescription +

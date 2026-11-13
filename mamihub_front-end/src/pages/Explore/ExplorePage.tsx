@@ -14,6 +14,7 @@ import {
   type ListingFilters,
 } from "../../lib/filterProducts";
 import { toSearchProductCard } from "../../lib/productViews";
+import { EXPLORE_PAGE_SIZE } from "../../lib/filterProducts";
 import { getCardContext as getMockCardContext } from '../../lib/runtimeCardContext';
 import { Icon } from "../../components/common/Icon";
 import { Link, useSearchParams } from "react-router";
@@ -77,7 +78,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
       (FREE_EXCHANGE_ENABLED || product.listingType === 'SALE') && (giveaway ? product.listingType === 'FREE_EXCHANGE' : mode === 'api' || !params.get('listingType') || product.listingType === params.get('listingType')) && (!favoritesView || account.favorites.includes(product.id)),
   );
   const total = mode === 'api' && !favoritesView ? catalog?.total ?? 0 : matched.length;
-  const pageCount = Math.max(1, Math.ceil(total / 9));
+  const pageCount = Math.max(1, Math.ceil(total / EXPLORE_PAGE_SIZE));
   const page = Math.min(
     pageCount,
     Math.max(1, Number(params.get("page")) || 1),
@@ -88,7 +89,7 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
     setParams(next);
   };
   const searchProducts = matched
-    .slice(mode === 'api' && !favoritesView ? 0 : (page - 1) * 9, mode === 'api' && !favoritesView ? 9 : page * 9)
+    .slice(mode === 'api' && !favoritesView ? 0 : (page - 1) * EXPLORE_PAGE_SIZE, mode === 'api' && !favoritesView ? EXPLORE_PAGE_SIZE : page * EXPLORE_PAGE_SIZE)
     .map((product) =>
       toSearchProductCard(
         getMockCardContext(
@@ -116,9 +117,9 @@ export function ExplorePage({ preset }: { preset?: 'giveaway' }) {
     maximumPriceLabel: filters.max,
     conditionLabel: filters.conditions.join(", ") || "Mọi tình trạng",
     rangeLabel: total
-      ? String((page - 1) * 9 + 1) +
+      ? String((page - 1) * EXPLORE_PAGE_SIZE + 1) +
         "–" +
-        Math.min(page * 9, total) +
+        Math.min(page * EXPLORE_PAGE_SIZE, total) +
         " / " +
         total
       : "0 sản phẩm",

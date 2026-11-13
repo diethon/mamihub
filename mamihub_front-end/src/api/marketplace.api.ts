@@ -8,6 +8,40 @@ export interface Page<T> { items: T[]; total: number; page: number; limit: numbe
 export interface ApiProduct extends Product { seller?: User; stock: number; uploads: { id: string | null; url: string }[] }
 export interface Upload { id: string; url: string }
 export interface AuthResult { accessToken: string; refreshToken: string; user: User }
+export interface ListingQuota {
+  plan: 'BASIC' | 'PLUS';
+  limit: number;
+  used: number;
+  remaining: number;
+  canCreate: boolean;
+  isGracePeriod?: boolean;
+  daysRemaining?: number;
+  graceDaysRemaining?: number;
+  planExpiresAt?: string | null;
+  planGracePeriodExpiresAt?: string | null;
+  lockedListingsCount?: number;
+}
+export interface PlusPaymentInfo {
+  paymentId: string;
+  paymentCode: string;
+  amount: number;
+  bankName: string;
+  accountNo: string;
+  accountName: string;
+  qrUrl: string;
+  status: 'PENDING' | 'PAID' | 'EXPIRED';
+  expiresAt?: string;
+}
+export interface PaymentStatusResponse {
+  paymentId: string;
+  status: 'PENDING' | 'PAID' | 'EXPIRED';
+  paidAt?: string | null;
+  planStatus: {
+    plan: 'BASIC' | 'PLUS';
+    isGracePeriod: boolean;
+    daysRemaining?: number;
+  };
+}
 export interface SellerOrder { id: string; status: Order['status']; inspection?: 'ACCEPTED' | 'REJECTED' | null; total?: number; subtotal: number; shipping: number; discountAmount: number; createdAt: string; items: OrderItem[] }
 export interface SellerOrderDetail extends SellerOrder {
   delivery: { available: true; address: { recipientName: string; phone: string; address: string; instructions?: string } }
@@ -58,6 +92,10 @@ export const marketplace = {
   products: (query = '') => api<Page<ApiProduct>>(`/products?${query}`),
   product: (id: string) => api<ApiProduct>(`/products/${encodeURIComponent(id)}`),
   ownProducts: () => allPages<ApiProduct>('/users/me/products'),
+  listingQuota: () => api<ListingQuota>('/users/me/products/quota'),
+  registerPlus: () => api<PlusPaymentInfo>('/subscriptions/plus/register', { method: 'POST' }),
+  getPlusPaymentStatus: (id: string) => api<PaymentStatusResponse>(`/subscriptions/plus/payment/${encodeURIComponent(id)}`),
+  getMyPlan: () => api<any>('/subscriptions/my-plan'),
   favorites: () => api<ApiProduct[]>('/favorites'),
   cart: () => api<{ items: (CartItem & { product: ApiProduct })[]; unavailableItems?: CartItem[]; totals: OrderTotals }>('/cart'),
   addresses: () => api<ShippingAddress[]>('/addresses'),

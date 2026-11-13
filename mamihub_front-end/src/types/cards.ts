@@ -84,47 +84,6 @@ export interface GuestProductCardData extends ProductCardLink {
   originalPrice: number;
 }
 
-export interface SellerProductCardData extends ProductCardLink {
-  id: string;
-  product: Product;
-  imageDescription: string;
-  image: string;
-  imageAlt: string;
-  condition: string;
-  title: string;
-  price: number;
-  originalPrice: number;
-  icon: IconName;
-  note: string;
-}
-
-export interface RelatedProductCardData extends ProductCardLink {
-  id: string;
-  product: Product;
-  imageDescription: string;
-  image: string;
-  imageAlt: string;
-  condition: string;
-  location: string;
-  title: string;
-  price: number;
-  originalPrice: number;
-  rating: string;
-  weight: string;
-}
-
-export interface RecommendedProductCardData extends ProductCardLink {
-  id: string;
-  product: Product;
-  imageAlt: string;
-  image: string;
-  condition: string;
-  sellerLocation: string;
-  title: string;
-  price: number;
-  originalPrice: number;
-}
-
 export interface CardPresentation {
   verification?: string | null;
   verificationIcon?: IconName | null;

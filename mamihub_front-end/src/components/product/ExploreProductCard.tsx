@@ -1,16 +1,16 @@
 import { Gift, Heart, MapPin } from 'lucide-react';
 import { Link } from 'react-router';
-import { useDemo } from '../../../context/DemoContext';
-import { ListingImage } from '../../../components/common/ListingImage';
-import type { SearchProductCardData } from '../../../types/cards';
-import { formatCurrency } from '../../../utils/formatCurrency';
+import { useDemo } from '../../context/DemoContext';
+import { ListingImage } from '../common/ListingImage';
+import type { SearchProductCardData } from '../../types/cards';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 export function ExploreProductCard({ data }: { data: SearchProductCardData }) {
   const { account } = useDemo();
   const favorite = account.favorites.includes(data.product.id);
   const free = data.product.listingType === 'FREE_EXCHANGE';
   return (
-    <article className="explore-product-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-secondary-container motion-reduce:transform-none motion-reduce:transition-none">
+    <article className="explore-product-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface shadow-[0_2px_8px_rgb(15_23_42/0.025)] hover:shadow-[0_8px_22px_rgb(15_23_42/0.065)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-secondary-container motion-reduce:transform-none motion-reduce:transition-none">
       <div className="relative aspect-square overflow-hidden bg-surface-container-low">
         <Link to={data.detailHref} className="block h-full p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
           <ListingImage src={data.image} alt={data.imageAlt} loading="lazy" className="h-full w-full rounded-xl object-cover" />

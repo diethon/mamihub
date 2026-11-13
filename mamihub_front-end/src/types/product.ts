@@ -22,6 +22,7 @@ export interface Product extends ListingMetadata {
   conditionDescription: string;
   status: ProductStatus;
   rejectionReason?: string | null;
+  isPlanLocked?: boolean;
   listingType: ListingType;
   location: string;
   addressLine?: string | null;

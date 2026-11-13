@@ -7,7 +7,7 @@ import {
   mockCartCrossSellRecommendationSectionData,
 } from "../../data/mock/cartViews";
 import { cartRecommendationsIds } from "../../data/mock/feeds";
-import { toRecommendedProductCard } from "../../lib/productViews";
+import { toSearchProductCard } from "../../lib/productViews";
 import { getCardContext as getMockCardContext } from '../../lib/runtimeCardContext';
 import { Icon } from "../../components/common/Icon";
 import { Link } from "react-router";
@@ -39,10 +39,10 @@ export function CartPage() {
   const cartRecommendations = (mode === 'api' ? catalog?.productIds ?? [] : cartRecommendationsIds)
     .filter(
       (id) =>
-        state.products.some((product) => product.id === id && product.status === 'ACTIVE' && product.listingType === 'SALE'),
+        state.products.some((product) => product.id === id && product.status === 'ACTIVE' && product.listingType === 'SALE') && !account.cart.some(item => item.productId === id),
     )
     .slice(0, items.length ? 8 : 4)
-    .map((id) => toRecommendedProductCard(cardContext(id)));
+    .map((id) => toSearchProductCard(cardContext(id)));
   return (
     <main className="cart-page w-full pt-28 bg-surface">
       <div className="flex flex-col w-full">

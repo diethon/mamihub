@@ -1,6 +1,6 @@
 import type { SearchProductCardData } from "../../../types/cards";
 import { SearchProductCard } from "../../../components/product/SearchProductCard";
-import { ExploreProductCard } from './ExploreProductCard';
+import { ExploreProductCard } from '../../../components/product/ExploreProductCard';
 export function SearchResults({
   searchProducts,
   variant,

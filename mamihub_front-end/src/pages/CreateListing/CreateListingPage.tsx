@@ -17,6 +17,9 @@ import {
   mockListingPreviewData,
 } from "../../data/mock/createListingViews";
 import { Icon } from "../../components/common/Icon";
+import { Button } from '../../components/ui/button';
+import { PlusUpgradeDialog } from '../../components/subscription/PlusUpgradeDialog';
+import { Sparkles } from 'lucide-react';
 import { ListingForm } from "./sections/ListingForm";
 import { ListingPreview } from "./sections/ListingPreview";
 import { locations } from '../../api/locations.api';
@@ -35,13 +38,32 @@ function ListingEditor() {
   const demo = useDemo();
   const categories = demo.categories ?? mockCategories;
   const queryClient = useQueryClient();
-  const mutation = useMutation({ mutationFn: ({ values, status }: { values: ListingValues; status: 'DRAFT' | 'PENDING' }) => marketplace.saveListing({ ...listingMetadataInput(values, categories.find(category => category.id === values.categoryId)), name: values.name, description: values.description, addressLine: values.addressLine, categoryId: values.categoryId, condition: values.condition, listingType: values.listingType, price: values.price, originalPrice: values.originalPrice, stock: values.stock, ...(existing ? { expectedStock } : {}), provinceCode: values.provinceCode, wardCode: values.wardCode, location: [values.district, values.city].filter(Boolean).join(', '), allowCod: values.listingType === 'SALE' && values.allowCod, allowInspection: values.allowInspection, ageMin: values.ageMin, ageMax: values.ageMax, ...(!existing || images.join('\n') !== existing.images.join('\n') ? { uploadIds } : {}), status }, existing?.id) });
-  const navigate = useNavigate();
   const [params] = useSearchParams();
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const editId = params.get("edit");
   const existing = demo.state.products.find(
     (product) => product.id === editId && product.sellerId === demo.user?.id,
   );
+  const quotaQuery = useQuery({
+    queryKey: ['listing-quota', demo.user?.id],
+    queryFn: marketplace.listingQuota,
+    enabled: Boolean(demo.user && demo.mode === 'api'),
+  });
+  const demoActiveListingsCount = demo.state.products.filter(
+    (product) => product.sellerId === demo.user?.id && !['SOLD', 'HIDDEN'].includes(product.status),
+  ).length;
+  const quota = demo.mode === 'api'
+    ? quotaQuery.data
+    : {
+        plan: 'BASIC' as const,
+        limit: 10,
+        used: demoActiveListingsCount,
+        remaining: Math.max(0, 10 - demoActiveListingsCount),
+        canCreate: demoActiveListingsCount < 10,
+      };
+  const isFullQuota = Boolean(!existing && quota && !quota.canCreate);
+  const mutation = useMutation({ mutationFn: ({ values, status }: { values: ListingValues; status: 'DRAFT' | 'PENDING' }) => marketplace.saveListing({ ...listingMetadataInput(values, categories.find(category => category.id === values.categoryId)), name: values.name, description: values.description, addressLine: values.addressLine, categoryId: values.categoryId, condition: values.condition, listingType: values.listingType, price: values.price, originalPrice: values.originalPrice, stock: values.stock, ...(existing ? { expectedStock } : {}), provinceCode: values.provinceCode, wardCode: values.wardCode, location: [values.district, values.city].filter(Boolean).join(', '), allowCod: values.listingType === 'SALE' && values.allowCod, allowInspection: values.allowInspection, ageMin: values.ageMin, ageMax: values.ageMax, ...(!existing || images.join('\n') !== existing.images.join('\n') ? { uploadIds } : {}), status }, existing?.id) });
+  const navigate = useNavigate();
   const initialListingType: ListingType = FREE_EXCHANGE_ENABLED && params.get('listingType') === 'FREE_EXCHANGE' ? 'FREE_EXCHANGE' : 'SALE';
   // Keep the inventory baseline tied to this form, not a later query refetch.
   const [expectedStock] = useState(existing?.stock);
@@ -163,12 +185,16 @@ function ListingEditor() {
       toast.error("Danh mục không hợp lệ.");
       return;
     }
+    if (!existing && quota && !quota.canCreate) {
+      toast.error(`Bạn đã đạt giới hạn ${quota.limit} tin đăng của gói ${quota.plan === 'PLUS' ? 'Plus' : 'Cơ bản'}. Vui lòng xóa bớt tin không còn nhu cầu hoặc đánh dấu đã bán để tiếp tục.`);
+      return;
+    }
     if (demo.mode === 'api') {
       if (status !== 'DRAFT' && status !== 'PENDING') return;
       if ((!existing || images.join('\n') !== existing.images.join('\n')) && (uploadIds.length !== images.length || uploadIds.some(id => !id))) { toast.error('Khi thay ảnh mẫu, hãy xóa ảnh cũ và tải ảnh mới để xác nhận quyền sở hữu.'); return; }
       try {
         await mutation.mutateAsync({ values, status });
-        await Promise.all(['own-products', 'products'].map(key => queryClient.invalidateQueries({ queryKey: [key] })));
+        await Promise.all(['own-products', 'products', 'listing-quota'].map(key => queryClient.invalidateQueries({ queryKey: [key] })));
         toast.success(status === 'DRAFT' ? 'Đã lưu bản nháp.' : 'Tin đang chờ quản trị viên duyệt.');
         navigate('/profile');
       } catch (error) { toast.error(error instanceof Error ? error.message : 'Không thể lưu tin đăng.'); }
@@ -231,11 +257,96 @@ function ListingEditor() {
                 </span>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-primary font-label-md text-label-md bg-surface-container-lowest px-space-md py-1.5 rounded-full shadow-xs">
-              <Icon name="verified_user" className="text-[18px]" />
-              <span>{"Tin đăng được admin xét duyệt"}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {quota && (
+                <div
+                  className={`flex items-center gap-2 font-label-md text-label-md px-space-md py-1.5 rounded-full shadow-xs border ${
+                    quota.remaining === 0
+                      ? 'bg-amber-100 text-amber-900 border-amber-300'
+                      : quota.plan === 'PLUS'
+                      ? 'bg-purple-50 text-purple-700 border-purple-200'
+                      : 'bg-surface-container-lowest text-primary border-secondary-container/40'
+                  }`}
+                >
+                  <Icon name={quota.remaining === 0 ? "info" : "inventory_2"} className="text-[18px]" />
+                  <span>
+                    Gói {quota.plan === 'PLUS' ? 'Plus' : 'Cơ bản'}: {quota.used}/{quota.limit} tin
+                    {quota.remaining > 0 ? ` (còn ${quota.remaining})` : ' (đã đạt tối đa)'}
+                  </span>
+                </div>
+              )}
+              {quota?.plan === 'BASIC' && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setUpgradeOpen(true)}
+                  className="rounded-full h-8 px-3 text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 font-medium flex items-center gap-1"
+                >
+                  <Sparkles className="size-3.5 text-amber-600" />
+                  <span>Lên Plus (20 tin) - 49k</span>
+                </Button>
+              )}
+              <div className="flex items-center gap-2 text-primary font-label-md text-label-md bg-surface-container-lowest px-space-md py-1.5 rounded-full shadow-xs">
+                <Icon name="verified_user" className="text-[18px]" />
+                <span>{"Tin đăng được admin xét duyệt"}</span>
+              </div>
             </div>
           </div>
+          {quota?.isGracePeriod && (
+            <div
+              role="alert"
+              className="mb-space-lg rounded-3xl border border-amber-400 bg-amber-100/90 p-5 md:p-6 text-amber-950 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+            >
+              <div className="flex items-start gap-3">
+                <span className="p-2.5 rounded-2xl bg-amber-200 text-amber-900 shrink-0">
+                  <Icon name="info" className="text-[26px]" />
+                </span>
+                <div>
+                  <h3 className="font-semibold text-lg text-amber-950">
+                    Gói Plus của bạn đã hết hạn - Đang trong 3 ngày ân hạn (còn {quota.graceDaysRemaining} ngày)
+                  </h3>
+                  <p className="text-sm text-amber-900 mt-1">
+                    Vui lòng quét QR gia hạn 49k để tiếp tục giữ 20 tin đăng hoạt động. Sau thời gian này, gói Plus sẽ bị hủy và 10 tin đăng mới nhất sẽ tạm khóa.
+                  </p>
+                </div>
+              </div>
+              <Button onClick={() => setUpgradeOpen(true)} className="shrink-0 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium">
+                Gia hạn Gói Plus ngay
+              </Button>
+            </div>
+          )}
+          {isFullQuota && (
+            <div
+              role="alert"
+              className="mb-space-lg rounded-3xl border border-amber-300 bg-amber-50 p-5 md:p-6 text-amber-950 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+            >
+              <div className="flex items-start gap-3">
+                <span className="p-2.5 rounded-2xl bg-amber-200/80 text-amber-800 shrink-0">
+                  <Icon name="info" className="text-[26px]" />
+                </span>
+                <div>
+                  <h3 className="font-semibold text-lg text-amber-950">
+                    Bạn đã đạt giới hạn 10 tin đăng của Gói Cơ bản (10/10)
+                  </h3>
+                  <p className="text-sm text-amber-800 mt-1">
+                    Để đăng thêm tin, bạn có thể xóa bớt tin cũ, đánh dấu đã bán trong trang cá nhân hoặc nâng cấp lên Gói Plus để có ngay 20 tin đăng.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+                <Button
+                  onClick={() => setUpgradeOpen(true)}
+                  className="rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium flex items-center gap-1.5"
+                >
+                  <Sparkles className="size-4" />
+                  <span>Nâng cấp Gói Plus (20 tin)</span>
+                </Button>
+                <Button asChild variant="outline" className="rounded-xl border-amber-400 bg-white hover:bg-amber-100 text-amber-900 font-medium">
+                  <Link to="/profile">Về tin đăng của tôi</Link>
+                </Button>
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
             <ListingForm
               key={editId ?? "new"}
@@ -243,6 +354,7 @@ function ListingEditor() {
               form={form}
               categories={categories}
               onSave={save}
+              disabled={isFullQuota}
               pending={uploading || mutation.isPending}
               uploading={uploading}
               onUpload={(files) => {
@@ -290,6 +402,7 @@ function ListingEditor() {
           </div>
         </div>
       </div>
+      <PlusUpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </main>
   );
 }

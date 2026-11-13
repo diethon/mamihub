@@ -315,15 +315,27 @@ export function DemoProvider({
     },
     saveProduct(product: Product) {
       if (!requireSession() || product.sellerId !== user?.id) return;
-      setState((current) => ({
-        ...current,
-        sequence: current.sequence + 1,
-        products: current.products.some((item) => item.id === product.id)
-          ? current.products.map((item) =>
-              item.id === product.id ? product : item,
-            )
-          : [...current.products, product],
-      }));
+      setState((current) => {
+        const isExisting = current.products.some((item) => item.id === product.id);
+        if (!isExisting) {
+          const activeCount = current.products.filter(
+            (p) => p.sellerId === user.id && !['SOLD', 'HIDDEN'].includes(p.status)
+          ).length;
+          if (activeCount >= 10) {
+            toast.error("Bạn đã đạt giới hạn 10 tin đăng của gói Cơ bản. Vui lòng xóa bớt tin hoặc đánh dấu đã bán để tiếp tục.");
+            return current;
+          }
+        }
+        return {
+          ...current,
+          sequence: current.sequence + 1,
+          products: isExisting
+            ? current.products.map((item) =>
+                item.id === product.id ? product : item,
+              )
+            : [...current.products, product],
+        };
+      });
     },
     updateUser(values) {
       if (!user) return;

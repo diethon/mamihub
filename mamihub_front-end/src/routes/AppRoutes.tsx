@@ -6,6 +6,8 @@ import { Header } from "../components/common/Header";
 import { Footer } from "../components/common/Footer";
 import { AuthHeader } from "../components/common/AuthHeader";
 import { AuthFooter } from "../components/common/AuthFooter";
+import { MobileBottomNav } from "../components/common/MobileBottomNav";
+import { isNativeApp } from "../lib/platform";
 import type { ReactNode } from "react";
 import { PageLoading, type ScreenKind } from "../components/common/PageLoading";
 import { PageLoadBoundary } from "../components/common/PageLoadBoundary";
@@ -113,14 +115,17 @@ function ScreenLayout({
       <div className="bg-background font-body-md text-body-md text-on-surface min-h-screen flex flex-col justify-between selection:bg-secondary-container selection:text-on-secondary-container">
         <AuthHeader />
         {content}
-        <AuthFooter />
+        {!isNativeApp && <AuthFooter />}
       </div>
     );
   return (
-    <div className="bg-surface font-body-md text-body-md text-on-surface antialiased">
+    <div className="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col">
       <Header user={user} />
-      {content}
-      <Footer />
+      <div className={`flex-1 ${isNativeApp ? 'pb-20 native-content' : 'marketplace-content'}`}>
+        {content}
+      </div>
+      {!isNativeApp && <Footer />}
+      {isNativeApp && <MobileBottomNav />}
     </div>
   );
 }

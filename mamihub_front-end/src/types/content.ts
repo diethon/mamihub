@@ -6,6 +6,7 @@ export interface CategoryCardData extends CategoryAppearance {
   href: string;
   name: string;
   listingCount: string;
+  empty?: boolean;
 }
 
 export interface ReviewCardData {

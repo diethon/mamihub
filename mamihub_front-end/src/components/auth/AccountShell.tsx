@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import { BrandLogo } from "../common/BrandLogo";
+import { isNativeApp } from "../../lib/platform";
 
 export function AccountShell({ children }: { children: ReactNode }) {
   return (
@@ -24,9 +25,11 @@ export function AccountShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       {children}
-      <footer className="px-5 py-5 text-center text-xs leading-5 text-on-surface-variant">
-        © {new Date().getFullYear()} MamiHub
-      </footer>
+      {!isNativeApp && (
+        <footer className="px-5 py-5 text-center text-xs leading-5 text-on-surface-variant">
+          © {new Date().getFullYear()} MamiHub
+        </footer>
+      )}
     </div>
   );
 }

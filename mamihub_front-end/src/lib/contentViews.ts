@@ -20,7 +20,8 @@ export function toCategoryCard(
     id: category.id,
     name: category.name,
     href: `/products?category=${category.slug}`,
-    listingCount: `${count} tin đăng`,
+    listingCount: category.listingCount > 0 ? `${count} tin đăng` : "Chưa có tin",
+    empty: category.listingCount === 0,
     ...appearance,
   };
 }

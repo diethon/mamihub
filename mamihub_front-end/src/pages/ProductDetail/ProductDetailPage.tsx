@@ -6,10 +6,7 @@ import {
   mockProductDetailBottomSectionData,
 } from "../../data/mock/productDetailViews";
 import { sellerProductsIds, relatedProductsIds } from "../../data/mock/feeds";
-import {
-  toSellerProductCard,
-  toRelatedProductCard,
-} from "../../lib/productViews";
+import { toSearchProductCard } from "../../lib/productViews";
 
 import { getCardContext as getMockCardContext } from '../../lib/runtimeCardContext';
 import { Icon } from "../../components/common/Icon";
@@ -74,35 +71,35 @@ export function ProductDetailPage() {
         state.products.find((item) => item.id === id)?.sellerId ===
         product.sellerId,
     )
-    .map((id) => toSellerProductCard(cardContext(id)));
+    .slice(0, 4)
+    .map((id) => toSearchProductCard(cardContext(id)));
   const relatedProducts = (mode === 'api' ? state.products.filter(item => item.id !== product.id && item.status === 'ACTIVE').map(item => item.id) : relatedProductsIds)
     .filter(
       (id) =>
         state.products.find((item) => item.id === id)?.categoryId ===
         product.categoryId,
     )
-    .map((id) => toRelatedProductCard(cardContext(id)));
+    .slice(0, 4)
+    .map((id) => toSearchProductCard(cardContext(id)));
   return (
     <main className="w-full pt-28 bg-surface">
       <div className="flex flex-col w-full">
         <div className="relative w-full max-w-[1320px] mx-auto px-4 md:px-6 py-6 md:py-8">
           <div className="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
             <nav className="flex min-w-0 flex-wrap items-center gap-space-xs text-sm text-secondary">
-              <Link className="hover:text-primary transition-colors" to="/">
+              <Link className="inline-flex min-h-11 items-center hover:text-primary transition-colors" to="/">
                 {"Trang chủ"}
               </Link>
               <Icon
                 name="chevron_right"
                 className="text-[16px] text-outline-variant"
               />
-              <a
-                className="hover:text-primary transition-colors"
-                href="#"
-                data-demo-action="navigate"
-                data-demo-id={"/products"}
+              <Link
+                className="inline-flex min-h-11 items-center hover:text-primary transition-colors"
+                to={`/products?category=${encodeURIComponent(product.categoryId)}`}
               >
                 {data.categoryLabel}
-              </a>
+              </Link>
               <Icon
                 name="chevron_right"
                 className="text-[16px] text-outline-variant"
@@ -116,9 +113,6 @@ export function ProductDetailPage() {
                 <Icon name="visibility" className="text-[14px]" />
                 {" " + String(data.viewerCountLabel) + " mẹ đang xem "}
               </span>}
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-container-low rounded-full text-outline">
-                {data.listingCodeLabel}
-              </span>
             </div>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
@@ -127,7 +121,7 @@ export function ProductDetailPage() {
           </div>
           <ProductDetailBottomSection
             sellerId={product.sellerId}
-            data={{ ...mockProductDetailBottomSectionData, sellerListingCountLabel: sellerProducts.length, sellerListingsDescription: mode === 'api' ? 'Các tin đang hiển thị của người bán này' : mockProductDetailBottomSectionData.sellerListingsDescription }}
+            data={{ ...mockProductDetailBottomSectionData, sellerListingsTitle: mode === 'api' ? `Đồ dùng khác từ ${seller?.name ?? 'người bán này'}` : mockProductDetailBottomSectionData.sellerListingsTitle, sellerListingCountLabel: sellerProducts.length, sellerListingsDescription: mode === 'api' ? 'Các tin đang hiển thị của người bán này' : mockProductDetailBottomSectionData.sellerListingsDescription }}
             sellerProducts={sellerProducts}
             relatedProducts={relatedProducts}
           />

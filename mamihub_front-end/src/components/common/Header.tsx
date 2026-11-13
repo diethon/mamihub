@@ -7,12 +7,59 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { Navbar } from './Navbar';
 import { SearchBar } from './SearchBar';
 import { BrandLogo } from './BrandLogo';
+import { isNativeApp } from '../../lib/platform';
 import type { User } from '../../types/user';
 
 export function Header({ user }: { user: User | undefined }) {
   const { logout, account } = useDemo();
   const count = account.cart.reduce((total, item) => total + item.quantity, 0);
-  return <header className="mamihub-header fixed inset-x-0 top-0 z-50 border-b border-border bg-white shadow-sm">
+
+  if (isNativeApp) {
+    return (
+      <header className="mamihub-header fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-white/95 backdrop-blur-md shadow-xs pt-[env(safe-area-inset-top,0px)]">
+        <div className="flex items-center gap-2.5 px-3 py-2">
+          <Link to="/" className="shrink-0 flex items-center" aria-label="MamiHub — Trang chủ">
+            <BrandLogo className="h-6 w-auto" />
+          </Link>
+          <div className="flex-1 min-w-0">
+            <SearchBar />
+          </div>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <Link
+              to="/cart"
+              aria-label="Giỏ hàng"
+              title="Giỏ hàng"
+              className="relative p-2 text-secondary hover:text-primary active:scale-95 transition-transform"
+            >
+              <ShoppingBag size={21} />
+              {count > 0 && (
+                <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-action text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                  {count > 99 ? '99+' : count}
+                </span>
+              )}
+            </Link>
+            {user ? (
+              <Link to="/profile" aria-label="Tài khoản" className="p-1 active:scale-95 transition-transform">
+                {user.avatar ? (
+                  <img src={user.avatar} alt="" className="size-7 rounded-full object-cover" />
+                ) : (
+                  <span className="flex size-7 items-center justify-center rounded-full bg-secondary-container font-semibold text-xs text-primary">
+                    {user.name.charAt(0)}
+                  </span>
+                )}
+              </Link>
+            ) : (
+              <Link to="/login" aria-label="Đăng nhập" className="p-2 text-secondary hover:text-primary active:scale-95 transition-transform">
+                <UserRound size={21} />
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  return <header className="mamihub-header fixed inset-x-0 top-0 z-50 border-b border-border bg-white shadow-xs pt-[env(safe-area-inset-top,0px)]">
     <div className="mx-auto max-w-[1320px] px-4 md:px-6">
       <div className="mamihub-topbar grid items-center gap-3 py-3 md:gap-5">
       <Link to="/" className="inline-flex items-center" aria-label="MamiHub — Trang chủ"><BrandLogo className="h-auto w-[132px] md:w-[168px]" /></Link>

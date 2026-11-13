@@ -1,5 +1,8 @@
 import { Icon } from "./Icon";
+import { isNativeApp } from "../../lib/platform";
+
 export function AuthFooter() {
+  if (isNativeApp) return null;
   return (
     <footer className="w-full bg-surface-container-low shadow-[0_-2px_12px_rgba(241,120,153,0.04)]">
       <div className="max-w-7xl mx-auto px-margin py-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md text-center md:text-left">

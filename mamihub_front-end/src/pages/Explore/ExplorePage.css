@@ -1,7 +1,5 @@
 .explore-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
 .explore-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.explore-product-card { box-shadow: 0 2px 8px rgb(15 23 42 / 0.025); }
-.explore-product-card:hover { box-shadow: 0 8px 22px rgb(15 23 42 / 0.065); }
 .explore-filter-group > summary { list-style: none; }
 .explore-filter-group > summary::-webkit-details-marker { display: none; }
 .explore-filter-group[open] > summary svg { transform: rotate(180deg); }

@@ -1,15 +1,15 @@
 import { useState } from "react";
 import type { HomeProductFeedData } from "../../../types/screens";
-import type { ProductCardData } from "../../../types/cards";
+import type { SearchProductCardData } from "../../../types/cards";
 import { Icon } from "../../../components/common/Icon";
-import { ProductCard } from "../../../components/product/ProductCard";
+import { ExploreProductCard } from "../../../components/product/ExploreProductCard";
 import { useDemo } from '../../../context/DemoContext';
 export function HomeProductFeed({
   data,
   homeProducts,
 }: {
   data: HomeProductFeedData;
-  homeProducts: ProductCardData[];
+  homeProducts: SearchProductCardData[];
 }) {
   const [tab, setTab] = useState("ALL");
   const { mode } = useDemo();
@@ -37,39 +37,17 @@ export function HomeProductFeed({
           className="inline-flex p-1 bg-surface-container rounded-full stitch-space-x-1"
           id="feed-filter-tabs"
         >
-          <button
-            className="feed-tab px-4 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-primary shadow-xs font-semibold transition-all"
-            type="button"
-            aria-pressed={tab === "ALL"}
-            onClick={() => setTab("ALL")}
-          >
-            {"Tất cả"}
-          </button>
-          <button
-            className="feed-tab px-4 py-1.5 rounded-full font-label-md text-label-md text-secondary hover:text-on-surface transition-all"
-            type="button"
-            aria-pressed={tab === "NEAR"}
-            onClick={() => setTab("NEAR")}
-            disabled={mode === 'api'}
-          >
-            {"Gần bạn"}
-          </button>
-          <button
-            className="feed-tab px-4 py-1.5 rounded-full font-label-md text-label-md text-secondary hover:text-on-surface transition-all"
-            type="button"
-            aria-pressed={tab === "NEWEST"}
-            onClick={() => setTab("NEWEST")}
-          >
-            {"Mới đăng"}
-          </button>
-          <button
-            className="feed-tab px-4 py-1.5 rounded-full font-label-md text-label-md text-secondary hover:text-on-surface transition-all"
-            type="button"
-            aria-pressed={tab === "PRICE"}
-            onClick={() => setTab("PRICE")}
-          >
-            {"Giá tốt"}
-          </button>
+          {([["ALL", "Tất cả"], ...(mode === 'api' ? [] : [["NEAR", "Gần bạn"]]), ["NEWEST", "Mới đăng"], ["PRICE", "Giá tốt"]] as const).map(([value, label]) => (
+            <button
+              key={value}
+              className="feed-tab min-h-11 px-4 rounded-full font-label-md text-label-md text-secondary hover:text-on-surface transition-all aria-pressed:bg-surface-container-lowest aria-pressed:text-primary aria-pressed:shadow-xs aria-pressed:font-semibold"
+              type="button"
+              aria-pressed={tab === value}
+              onClick={() => setTab(value)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
@@ -82,7 +60,7 @@ export function HomeProductFeed({
           </p>
         )}
         {visible.map((data) => (
-          <ProductCard key={data.id} data={data} />
+          <ExploreProductCard key={data.id} data={data} />
         ))}
       </div>
       <div className="flex justify-center mt-space-lg">

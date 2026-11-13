@@ -8,7 +8,7 @@ export function CategoryCard({ data }: { data: CategoryCardData }) {
   const hasImage = data.image && failedImage !== data.image;
   return (
     <Link
-      className="category-card group flex min-w-0 flex-col items-center rounded-[22px] border border-border/60 bg-white px-3 py-5 text-center font-sans outline-none transition-[transform,box-shadow,border-color] duration-[225ms] hover:border-primary/35 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 motion-safe:hover:-translate-y-[3px] sm:px-4 sm:py-6 motion-reduce:transition-none"
+      className={`category-card group flex ${data.empty ? "opacity-60" : ""} min-w-0 flex-col items-center rounded-[22px] border border-border/60 bg-white px-3 py-5 text-center font-sans outline-none transition-[transform,box-shadow,border-color] duration-[225ms] hover:border-primary/35 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 motion-safe:hover:-translate-y-[3px] sm:px-4 sm:py-6 motion-reduce:transition-none`}
       to={data.href}
       data-category-id={data.id}
     >

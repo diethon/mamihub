@@ -280,12 +280,15 @@
 /* Shared marketplace navigation: two rows on desktop, search below on mobile. */
 [hidden] { display: none !important; }
 .mamihub-topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
-.mamihub-header + main { padding-top: 128px; }
+/* Web header is fixed; main sits inside the layout div, so offset it here. */
+.marketplace-content > main { padding-top: 128px; }
+/* Native header is a single compact row (matches AppHomeView). */
+.native-content > main { padding-top: calc(3.5rem + env(safe-area-inset-top, 0px)); }
 @media (max-width: 767px) {
   .mamihub-topbar { grid-template-columns: 1fr auto; }
   .mamihub-search { grid-column: 1 / -1; grid-row: 2; }
   .mamihub-actions { grid-column: 2; grid-row: 1; }
-  .mamihub-header + main { padding-top: 172px; }
+  .marketplace-content > main { padding-top: 172px; }
 }
 
 /* Fit the source layout on small screens without changing desktop geometry. */

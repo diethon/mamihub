@@ -1,4 +1,7 @@
 import type { Product, ProductCondition, User } from "../types";
+
+// Divisible by 2, 3 and 4 so every responsive grid ends on a full row.
+export const EXPLORE_PAGE_SIZE = 12;
 export interface ListingFilters {
   categories: string[];
   conditions: ProductCondition[];

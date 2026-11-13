@@ -63,7 +63,7 @@ export function Navbar() {
           </DrawerContent>
         </Drawer>
         {FREE_EXCHANGE_ENABLED && <Link to="/giveaway" aria-current={isActive('/giveaway') ? 'page' : undefined} className={linkClass(isActive('/giveaway'))}><Gift size={16} aria-hidden="true" />Cho tặng 0đ</Link>}
-        <Link to="/listings/new" className={`inline-flex items-center gap-1 font-semibold text-action ${focusClass}`}><Plus size={16} aria-hidden="true" />Đăng bán</Link>
+        <Link to="/listings/new" className={`inline-flex min-h-11 items-center gap-1 rounded-lg px-1 font-semibold text-action ${focusClass}`}><Plus size={16} aria-hidden="true" />Đăng bán</Link>
       </div>
     </nav>
   );

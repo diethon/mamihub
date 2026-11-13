@@ -26,7 +26,7 @@ function PriceFilters({ filters, onChange }: { filters: ListingFilters; onChange
       <legend className="mb-3 text-sm font-semibold">Khoảng giá (VNĐ)</legend>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2"><Label className="text-xs text-secondary" htmlFor={`${priceId}-min`}>Từ</Label><Input className="h-10 rounded-xl shadow-none" id={`${priceId}-min`} inputMode="numeric" {...form.register('min')} /></div>
-        <div className="space-y-2"><Label className="text-xs text-secondary" htmlFor={`${priceId}-max`}>Đến</Label><Input className="h-10 rounded-xl shadow-none" id={`${priceId}-max`} inputMode="numeric" placeholder="Không giới hạn" {...form.register('max')} /></div>
+        <div className="space-y-2"><Label className="text-xs text-secondary" htmlFor={`${priceId}-max`}>Đến</Label><Input className="h-10 rounded-xl shadow-none" id={`${priceId}-max`} inputMode="numeric" placeholder="Tối đa" {...form.register('max')} /></div>
       </div>
     </fieldset>
     {(form.formState.errors.min || form.formState.errors.max) && <p role="alert" className="text-sm text-danger">{form.formState.errors.min?.message ?? form.formState.errors.max?.message}</p>}

@@ -1,14 +1,14 @@
 import type { CartCrossSellRecommendationSectionData } from "../../../types/screens";
-import type { RecommendedProductCardData } from "../../../types/cards";
+import type { SearchProductCardData } from "../../../types/cards";
 import { Icon } from "../../../components/common/Icon";
-import { RecommendedProductCard } from "../../../components/product/RecommendedProductCard";
+import { ExploreProductCard } from "../../../components/product/ExploreProductCard";
 import { Link } from 'react-router';
 export function CartCrossSellRecommendationSection({
   data,
   cartRecommendations,
 }: {
   data: CartCrossSellRecommendationSectionData;
-  cartRecommendations: RecommendedProductCardData[];
+  cartRecommendations: SearchProductCardData[];
 }) {
   if (!cartRecommendations.length) return null;
   return (
@@ -30,9 +30,9 @@ export function CartCrossSellRecommendationSection({
           <Icon name="chevron_right" className="text-[16px]" />
         </Link>
       </div>
-      <div className="cart-recommendations">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
         {cartRecommendations.map((data) => (
-          <RecommendedProductCard key={data.id} data={data} />
+          <ExploreProductCard key={data.id} data={data} />
         ))}
       </div>
     </section>

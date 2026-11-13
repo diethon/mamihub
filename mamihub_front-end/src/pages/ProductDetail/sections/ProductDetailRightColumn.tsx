@@ -1,3 +1,4 @@
+import { FREE_EXCHANGE_ENABLED } from '../../../lib/features';
 import { useDemo } from "../../../context/DemoContext";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import type { ProductDetailRightColumnData } from "../../../types/screens";
@@ -27,6 +28,6 @@ export function ProductDetailRightColumn({
       {data.product.status === 'RESERVED' && <p role="status" className="text-sm text-secondary">Sản phẩm đang được giữ cho người mua đã đặt trước. Hiện chưa thể đặt mua.</p>}
       <ReportButton productId={data.product.id} />
     </section>
-    <p className="px-2 text-sm leading-relaxed text-secondary">Thanh toán khi nhận hàng với tin bán. Tin tặng 0đ được xử lý qua yêu cầu nhận riêng.</p>
+    <p className="px-2 text-sm leading-relaxed text-secondary">Thanh toán khi nhận hàng (COD).{FREE_EXCHANGE_ENABLED && ' Tin tặng 0đ được xử lý qua yêu cầu nhận riêng.'}</p>
   </div>;
 }

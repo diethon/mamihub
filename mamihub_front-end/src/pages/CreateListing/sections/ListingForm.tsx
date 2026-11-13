@@ -28,6 +28,7 @@ export function ListingForm({
   onRemovePhoto,
   pending,
   uploading = false,
+  disabled = false,
 }: {
   data: ListingFormData;
   form: UseFormReturn<ListingInput, unknown, ListingValues>;
@@ -38,6 +39,7 @@ export function ListingForm({
   onRemovePhoto: (index: number) => void;
   pending?: boolean;
   uploading?: boolean;
+  disabled?: boolean;
 }) {
   const { mode } = useDemo();
   const photoInput = useRef<HTMLInputElement>(null);
@@ -369,16 +371,16 @@ export function ListingForm({
             className="w-full sm:flex-1 h-12 rounded-xl"
             id="btn-submit"
             type="submit"
-            disabled={isSubmitting || pending}
+            disabled={isSubmitting || pending || disabled}
           >
             <Icon name="send" className="text-[24px]" />
-            <span>{pending ? "Đang xử lý..." : "Đăng tin ngay"}</span>
+            <span>{disabled ? "Đã đạt giới hạn tin đăng" : pending ? "Đang xử lý..." : "Đăng tin ngay"}</span>
           </Button>
           <button
-            className="w-full sm:w-auto h-14 px-6 bg-surface-container text-secondary rounded-2xl font-label-lg text-label-lg hover:bg-secondary-container transition-colors"
+            className="w-full sm:w-auto h-14 px-6 bg-surface-container text-secondary rounded-2xl font-label-lg text-label-lg hover:bg-secondary-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             type="button"
             onClick={handleSubmit((values) => onSave(values, "DRAFT"))}
-            disabled={isSubmitting || pending}
+            disabled={isSubmitting || pending || disabled}
           >
             {" Lưu bản nháp "}
           </button>

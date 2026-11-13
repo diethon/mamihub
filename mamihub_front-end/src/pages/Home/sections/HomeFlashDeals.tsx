@@ -1,19 +1,19 @@
 import type { HomeFlashDealsData } from "../../../types/screens";
-import type { FlashDealCardData } from "../../../types/cards";
+import type { SearchProductCardData } from "../../../types/cards";
 import { Icon } from "../../../components/common/Icon";
-import { FlashDealCard } from "../../../components/product/FlashDealCard";
+import { ExploreProductCard } from "../../../components/product/ExploreProductCard";
 import { useDemo } from '../../../context/DemoContext';
 export function HomeFlashDeals({
   data,
   flashDeals,
 }: {
   data: HomeFlashDealsData;
-  flashDeals: FlashDealCardData[];
+  flashDeals: SearchProductCardData[];
 }) {
   const { mode } = useDemo();
   return (
     <section className="max-w-[1200px] mx-auto px-margin py-space-lg">
-      <div className="bg-surface-container-low rounded-3xl p-6 md:p-8 shadow-xs">
+      <div className="bg-surface-container-low rounded-3xl p-4 md:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center">
@@ -46,10 +46,10 @@ export function HomeFlashDeals({
             </div>
           </div>}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
           {!flashDeals.length && <p role="status" className="col-span-full text-center text-secondary">Chưa có tin được duyệt.</p>}
           {flashDeals.map((data) => (
-            <FlashDealCard key={data.id} data={data} />
+            <ExploreProductCard key={data.id} data={data} />
           ))}
         </div>
       </div>

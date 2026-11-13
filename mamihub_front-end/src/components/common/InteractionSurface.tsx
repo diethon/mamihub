@@ -1,6 +1,6 @@
 import { ProfileEditForm } from '../profile/ProfileEditForm';
 import { SavedAddresses } from '../address/SavedAddresses';
-import { useState, type ReactNode, type MouseEvent } from "react";
+import { useRef, useState, type ReactNode, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useDemo } from "../../context/DemoContext";
@@ -19,6 +19,7 @@ import {
   type ActionField,
 } from "./DemoActionForm";
 import { formatCurrency } from "../../utils/formatCurrency";
+import { canonicalShareUrl, facebookShareUrl } from "../../lib/socialSharing";
 
 interface ActionDialog {
   action: string;
@@ -37,9 +38,11 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [dialog, setDialog] = useState<ActionDialog | null>(null);
   const [copied, setCopied] = useState(false);
+  const shareTrigger = useRef<HTMLElement | null>(null);
   const orderId = location.pathname.split("/")[2] ?? "";
   async function share(url = window.location.href) {
-    setDialog({ action: "share", title: "Chia sẻ liên kết", id: url });
+    const canonical = canonicalShareUrl(url, window.location.origin, import.meta.env.VITE_SITE_URL || window.location.origin);
+    setDialog({ action: "share", title: "Chia sẻ liên kết", id: canonical });
     setCopied(false);
   }
   function handleClick(event: MouseEvent<HTMLDivElement>) {
@@ -67,6 +70,7 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
       return;
     }
     if (action === "share") {
+      shareTrigger.current = target;
       const product = demo.state.products.find((product) => product.id === id);
       void share(
         product
@@ -256,30 +260,47 @@ export function InteractionSurface({ children }: { children: ReactNode }) {
           if (!open) setDialog(null);
         }}
       >
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent
+          className="max-h-[85vh] overflow-y-auto sm:max-w-lg"
+          onCloseAutoFocus={(event) => {
+            if (shareTrigger.current?.isConnected) {
+              event.preventDefault();
+              shareTrigger.current.focus();
+            }
+            shareTrigger.current = null;
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{dialog?.title}</DialogTitle>
             <DialogDescription>
-              {demo.mode === 'api' ? 'Cập nhật thông tin hiển thị trên hồ sơ của bạn.' : 'Thao tác trong bản demo, không gọi dịch vụ thật.'}
+              {dialog?.action === 'share' ? 'Sao chép liên kết hoặc mở Facebook để chia sẻ.' : demo.mode === 'api' ? 'Cập nhật thông tin hiển thị trên hồ sơ của bạn.' : 'Thao tác trong bản demo, không gọi dịch vụ thật.'}
             </DialogDescription>
           </DialogHeader>
           {dialog?.action === "share" ? (
             <div className="space-y-3">
               <Input aria-label="Liên kết chia sẻ" readOnly value={dialog.id} />
-              <Button
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(dialog.id);
-                    setCopied(true);
-                  } catch {
-                    toast.info(
-                      "Hãy chọn và sao chép liên kết trong ô phía trên.",
-                    );
-                  }
-                }}
-              >
-                {copied ? "Đã sao chép" : "Sao chép liên kết"}
-              </Button>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button asChild>
+                  <a href={facebookShareUrl(dialog.id)} target="_blank" rel="noopener noreferrer">
+                    Chia sẻ Facebook (mở tab mới)
+                  </a>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(dialog.id);
+                      setCopied(true);
+                    } catch {
+                      toast.info(
+                        "Hãy chọn và sao chép liên kết trong ô phía trên.",
+                      );
+                    }
+                  }}
+                >
+                  {copied ? "Đã sao chép" : "Sao chép liên kết"}
+                </Button>
+              </div>
             </div>
           ) : dialog?.action === "media" ? (
             dialog.id.startsWith("data:video") ? (

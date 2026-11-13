@@ -11,6 +11,7 @@ import type { DemoState } from '../types/demo';
 import type { OrderTotals, Product, ShippingAddress, User } from '../types';
 import { authDestination, authLink } from '../lib/authRedirect';
 import { MAX_LISTING_PRICE, listingFilterPrice } from '../lib/listingPrice';
+import { EXPLORE_PAGE_SIZE } from '../lib/filterProducts';
 
 const emptyTotals: OrderTotals = { subtotal: 0, shipping: 0, shippingDiscount: 0, voucherDiscount: 0, total: 0, savings: 0 };
 export function MarketplaceProvider({ children }: { children: ReactNode }) {
@@ -18,7 +19,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selectedAddressId, setSelectedAddressId] = useState<string>();
-  const [selected, setSelected] = useState<string[]>([]);
+  // null = buyer has not changed the selection yet, so every available cart item is selected.
+  const [selected, setSelected] = useState<string[] | null>(null);
   const [preferences, setPreferences] = useState<Record<string, string>>({});
   const [authError, setAuthError] = useState<string>();
   const params = new URLSearchParams(location.search);
@@ -46,7 +48,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const search = new URLSearchParams();
   const giveaway = location.pathname === '/giveaway';
   const browsing = location.pathname === '/products' || giveaway;
-  search.set('limit', browsing ? '9' : '24');
+  search.set('limit', String(browsing ? EXPLORE_PAGE_SIZE : 24));
   search.set('page', params.get('page') ?? '1');
   if (params.get('q')) search.set('search', params.get('q') ?? '');
   for (const key of ['category', 'condition', 'location', 'listingType', 'provinceCode']) if (params.get(key)) search.set(key, params.get(key) ?? '');
@@ -74,7 +76,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const orders = useQuery({ queryKey: ['orders', user?.id], queryFn: marketplace.orders, enabled: Boolean(user && !adminArea) });
   const orderId = /^\/orders\/([^/]+)(?:\/inspection)?$/.exec(location.pathname)?.[1];
   const order = useQuery({ queryKey: ['order', user?.id, orderId], queryFn: () => marketplace.order(orderId ?? ''), enabled: Boolean(user && orderId), retry: false });
-  const selectedIds = selected.filter(id => cart.data?.items.some(item => item.productId === id));
+  const selectedIds = (selected ?? cart.data?.items.map(item => item.productId) ?? []).filter(id => cart.data?.items.some(item => item.productId === id));
   const quote = useQuery({ queryKey: ['quote', user?.id, selectedIds], queryFn: () => marketplace.quote(selectedIds), enabled: Boolean(user && selectedIds.length), retry: false });
   const products = new Map<string, ApiProduct>();
   for (const product of [...(catalog.data?.items ?? []), ...(own.data?.items ?? []), ...(favorites.data ?? []), ...(cart.data?.items.map(item => item.product) ?? []), ...(detail.data ? [detail.data] : [])]) products.set(product.id, product);
@@ -139,7 +141,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       setSession(null); navigate('/login');
       if (token) void authApi.logout(token).catch(() => { /* Local session is already revoked. */ });
     },
-    addCart(id, buyNow) { if (!requireSession()) return; void perform(() => marketplace.putCart(id, 1), ['cart'], 'Đã thêm vào giỏ hàng.').then(result => { if (result) { setSelected(current => [...new Set([...current, id])]); if (buyNow) { setSelected([id]); navigate('/checkout'); } } }); },
+    addCart(id, buyNow) { if (!requireSession()) return; void perform(() => marketplace.putCart(id, 1), ['cart'], 'Đã thêm vào giỏ hàng.').then(result => { if (result) { setSelected(current => current && [...new Set([...current, id])]); if (buyNow) { setSelected([id]); navigate('/checkout'); } } }); },
     updateCart(id, quantity) { if (requireSession()) void perform(() => marketplace.putCart(id, quantity), ['cart', 'quote']); },
     removeCart(ids) { if (requireSession()) void perform(() => Promise.all(ids.map(id => marketplace.removeCart(id))), ['cart', 'quote']); },
     selectAddress: setSelectedAddressId,
@@ -150,7 +152,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     async saveProduct(product: Product) {
       const ownProduct = products.get(product.id);
       if (!ownProduct || !requireSession()) return;
-      if (product.status === 'SOLD' || product.status === 'HIDDEN') await perform(() => marketplace.setProductState(product.id, product.status === 'SOLD' ? 'SOLD' : 'HIDDEN'), ['own-products', 'products'], 'Đã cập nhật tin đăng.');
+      if (product.status === 'SOLD' || product.status === 'HIDDEN') await perform(() => marketplace.setProductState(product.id, product.status === 'SOLD' ? 'SOLD' : 'HIDDEN'), ['own-products', 'products', 'listing-quota'], 'Đã cập nhật tin đăng.');
       else unsupported();
     },
     async updateUser(values) { if (!requireSession()) return false; return Boolean(await perform(() => marketplace.updateProfile(values), ['session'], 'Đã cập nhật hồ sơ.')); },

@@ -6,9 +6,6 @@ import type {
   FlashDealCardData,
   SearchProductCardData,
   GuestProductCardData,
-  SellerProductCardData,
-  RelatedProductCardData,
-  RecommendedProductCardData,
   CardPresentation,
 } from "../types/cards";
 
@@ -129,35 +126,5 @@ export function toGuestProductCard(
       presentation.dateFormat === "TODAY"
         ? "Hôm nay"
         : formatRelativeDate(context.product.createdAt, context.referenceTime),
-  };
-}
-
-export function toSellerProductCard(
-  context: ProductViewContext,
-): SellerProductCardData {
-  return {
-    ...base(context),
-    icon: context.presentation.icon ?? "verified",
-    note: context.presentation.note ?? "",
-  };
-}
-
-export function toRelatedProductCard(
-  context: ProductViewContext,
-): RelatedProductCardData {
-  return {
-    ...base(context),
-    location: context.presentation.location ?? context.product.location,
-    rating: context.presentation.rating == null ? '' : context.presentation.rating.toFixed(1),
-    weight: context.presentation.weightKg == null ? '' : `${context.presentation.weightKg.toFixed(1)} kg`,
-  };
-}
-
-export function toRecommendedProductCard(
-  context: ProductViewContext,
-): RecommendedProductCardData {
-  return {
-    ...base(context),
-    sellerLocation: `${context.seller.name} • ${context.product.distanceKm == null ? context.product.location : `${context.product.distanceKm.toFixed(1)}km`}`,
   };
 }

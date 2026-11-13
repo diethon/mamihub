@@ -2,6 +2,7 @@ import { FREE_EXCHANGE_ENABLED } from '../../lib/features';
 import { Link } from 'react-router';
 import { Icon } from './Icon';
 import { SupportEmailLink } from './SupportEmailLink';
+import { isNativeApp } from '../../lib/platform';
 
 const navigationGroups = [
   { title: 'Khám phá', links: [
@@ -43,7 +44,6 @@ function publicUrl(value: unknown): string | undefined {
 // The installed Lucide version has no brand logos; these small SVGs stay local.
 const socialChannels = [
   { name: 'Facebook', href: publicUrl(import.meta.env.VITE_FACEBOOK_URL), path: 'M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.5c-.6-.1-1.8-.3-3-.3-3 0-5 1.8-5 5.1V9H7v4h3v8z' },
-  { name: 'Instagram', href: publicUrl(import.meta.env.VITE_INSTAGRAM_URL), path: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z' },
   { name: 'TikTok', href: publicUrl(import.meta.env.VITE_TIKTOK_URL), path: 'M14 2h3c.3 2.5 1.7 4 4 4.3v3a9 9 0 0 1-4-1.3v8a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3V2z' },
 ];
 const legalLinks = [
@@ -55,6 +55,7 @@ const linkStyle = 'inline-flex min-h-6 rounded-sm transition-colors duration-200
 const socialStyle = 'inline-flex size-9 items-center justify-center rounded-[10px] border border-secondary-container bg-surface text-secondary transition-colors duration-200 hover:border-primary-container hover:bg-surface-container-low hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary motion-reduce:transition-none';
 
 export function Footer() {
+  if (isNativeApp) return null;
   return (
     <footer className="mt-space-xl w-full border-t border-secondary-container bg-linear-to-b from-[#FFF9FB] to-[#FFF5F8] font-sans text-on-surface">
       <div className="mx-auto max-w-[1320px] px-4 pb-6 pt-10 md:px-6 md:pt-12 lg:px-8">
@@ -71,7 +72,7 @@ export function Footer() {
             </p>
             <div className="mt-3 flex gap-2" role="group" aria-label="Mạng xã hội MamiHub">
               {socialChannels.map(({ name, href, path }) => {
-                const iconColor = name === 'Facebook' ? 'text-[#1877F2]' : name === 'Instagram' ? 'text-[#C13584]' : 'text-black';
+                const iconColor = name === 'Facebook' ? 'text-[#1877F2]' : 'text-black';
                 const glyph = <svg viewBox="0 0 24 24" className={`size-4 ${iconColor}`} fill="currentColor" aria-hidden="true" focusable="false"><path d={path} /></svg>;
                 return href ? (
                   <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${name} MamiHub (mở trong tab mới)`} className={socialStyle}>{glyph}</a>
