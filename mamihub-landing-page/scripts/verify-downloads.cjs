@@ -17,8 +17,8 @@ const digest = file => createHash('sha256').update(fs.readFileSync(file)).digest
     assert.equal(response.status, 200);
     const release = await response.json();
     assert.equal(release.channel, 'preview');
-    assert.equal(release.bytes, 18891737);
-    assert.equal(release.url, 'https://mamihub.shop/downloads/MamiHub-1.0.0-debug.apk');
+    assert.equal(release.bytes, 18922178);
+    assert.equal(release.url, 'https://mamihub.shop/downloads/MamiHub.apk');
     report.release = release;
     if (!local) {
       const headers = await fetch(release.url, { method: 'HEAD' });

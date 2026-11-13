@@ -278,7 +278,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       .click();
     await expect(page.getByRole("dialog")).toContainText("Bản cài thử MamiHub 1.0.0");
     await expect(page.getByRole("dialog").getByRole("link", { name: "Tải ứng dụng Android" }))
-      .toHaveAttribute("href", "https://mamihub.shop/downloads/MamiHub-1.0.0-debug.apk");
+      .toHaveAttribute("href", /https:\/\/mamihub\.shop\/downloads\/MamiHub.*\.apk$/);
     for (let n = 0; n < 6; n++) {
       await page.keyboard.press("Tab");
       assert(

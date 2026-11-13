@@ -74,13 +74,36 @@ function productionMetadata(
           tag: "meta",
           attrs: {
             property: "og:image",
-            content: `${site}/assets/brand/logos/LOGO%20MAMIHUB-04.webp`,
+            content: `${site}/assets/images/Tho.png`,
           },
           injectTo: "head",
         },
         {
           tag: "meta",
-          attrs: { property: "og:image:alt", content: "Logo MamiHub" },
+          attrs: { property: "og:image:alt", content: "Linh vật thỏ MamiHub" },
+          injectTo: "head",
+        },
+        ...Object.entries({
+          "og:image:secure_url": `${site}/assets/images/Tho.png`,
+          "og:image:type": "image/png",
+          "og:image:width": "2000",
+          "og:image:height": "2000",
+        }).map(([property, content]) => ({
+          tag: "meta",
+          attrs: { property, content },
+          injectTo: "head" as const,
+        })),
+        {
+          tag: "meta",
+          attrs: {
+            name: "twitter:image",
+            content: `${site}/assets/images/Tho.png`,
+          },
+          injectTo: "head",
+        },
+        {
+          tag: "meta",
+          attrs: { name: "twitter:image:alt", content: "Linh vật thỏ MamiHub" },
           injectTo: "head",
         },
       ];

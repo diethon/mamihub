@@ -2,9 +2,9 @@
 export const androidRelease = {
   version: "1.0.0",
   channel: "preview",
-  filename: "MamiHub-1.0.0-debug.apk",
-  url: "https://mamihub.shop/downloads/MamiHub-1.0.0-debug.apk",
+  filename: "MamiHub.apk",
+  url: "https://mamihub.shop/downloads/MamiHub.apk",
   minimumAndroid: "7.0",
-  bytes: 18891737,
-  sha256: "134206327d281fd8168d488a990802564aa7f56170443e006b5a169ce483a63c",
+  bytes: 18922178,
+  sha256: "f0f4606251f70a1cc1628e7c99228f6edb415f8ddedac3cba8ee38701c9fbd29",
 } as const;
