@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "origin": "https://app.mamihub.shop",
+  "previews": [
+    {
+      "id": "b5f797e5-d42a-4240-99b1-756bea8ba7aa",
+      "canonical": "https://app.mamihub.shop/products/b5f797e5-d42a-4240-99b1-756bea8ba7aa",
+      "title": "Xe trượt scooter cho bé BBT Global bánh sáng KM982 · 300.000 ₫ | MamiHub",
+      "image": "https://res.cloudinary.com/uyost7ym/image/upload/c_pad,w_1200,h_630,b_white/f_jpg,q_85/v1791908189/mamihub/abccc612-60da-4a6a-921b-57eb692fe00e/giizwufjdyj5jsin3a2t.jpg",
+      "imageBytes": 95377
+    },
+    {
+      "id": "catalog-antilop",
+      "canonical": "https://app.mamihub.shop/products/ghe-an-dam-ikea-antilop-trang",
+      "title": "Ghế ăn dặm IKEA ANTILOP màu trắng · 450.000 ₫ | MamiHub",
+      "image": "https://app.mamihub.shop/assets/catalog/catalog-antilop/1.jpg",
+      "imageBytes": 18643
+    }
+  ],
+  "agents": [
+    "facebookexternalhit/1.1",
+    "Facebot",
+    "Zalo",
+    "Mozilla/5.0"
+  ],
+  "missingProduct": 404,
+  "protectedApi": 401,
+  "deployment": {
+    "release": "20261024-social-sharing",
+    "releasePath": "/home/mamihubadmin/mamihub-releases/20261024-social-sharing",
+    "backup": "/home/mamihubadmin/mamihub-backups/20261024-social-sharing",
+    "rollback": "/home/mamihubadmin/mamihub-backups/20261024-social-sharing/rollback.sh",
+    "productionMigrationsRun": false,
+    "containers": [
+      {
+        "container": "/mamihub-backend-1",
+        "image": "mamihub-backend:20261024-social-sharing",
+        "health": "healthy"
+      },
+      {
+        "container": "/mamihub-frontend-1",
+        "image": "mamihub-frontend:20261024-social-sharing",
+        "health": "healthy"
+      }
+    ],
+    "privateListingQa": {
+      "privateListingSamples": [
+        {
+          "listingStatus": "PENDING",
+          "httpStatus": 404,
+          "noPrivateMetadata": true
+        },
+        {
+          "listingStatus": "HIDDEN",
+          "httpStatus": 404,
+          "noPrivateMetadata": true
+        }
+      ],
+      "readOnlyDatabaseCheck": true
+    },
+    "payloadFiles": 27,
+    "landingPreserved": true,
+    "dependenciesPreserved": true
+  },
+  "browserQa": {
+    "desktopAndMobileShareDialog": true,
+    "mobileWidth": 375,
+    "horizontalOverflow": false,
+    "consoleErrors": 0,
+    "screenshots": [
+      "output/playwright/social-production-desktop.png",
+      "output/playwright/social-production-mobile.png"
+    ]
+  },
+  "landing": {
+    "url": "https://mamihub.shop",
+    "status": 200,
+    "sha256": "a59b038df608cf800bc5aa2d8d348540c71aced7001e167f09cc3c0378207498",
+    "apks": [],
+    "unchangedAfterDeployment": true
+  },
+  "apk": {
+    "path": "https://mamihub.shop/downloads/MamiHub-1.0.0-debug.apk",
+    "status": 200,
+    "contentType": "application/vnd.android.package-archive",
+    "contentDisposition": "attachment",
+    "bytes": 18891737
+  }
+}

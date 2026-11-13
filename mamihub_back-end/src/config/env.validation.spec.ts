@@ -18,6 +18,13 @@ export function testEnvironment(): Record<string, string> {
 }
 
 describe('startup environment validation', () => {
+  it('allows an optional internal social-preview shell URL and rejects unsafe configuration without exposing it', () => {
+    expect(validateEnvironment(testEnvironment()).SOCIAL_PREVIEW_TEMPLATE_URL).toBeUndefined();
+    expect(validateEnvironment({ ...testEnvironment(), SOCIAL_PREVIEW_TEMPLATE_URL: 'http://frontend:8080/index.html' }).SOCIAL_PREVIEW_TEMPLATE_URL).toBe('http://frontend:8080/index.html');
+    for (const source of ['file:///private/index.html', 'http://secret:password@frontend/index.html', 'http://frontend/index.html?secret=value', 'http://frontend/index.html#fragment', 42, 0, false, null]) {
+      expect(() => validateEnvironment({ ...testEnvironment(), SOCIAL_PREVIEW_TEMPLATE_URL: source })).toThrow('SOCIAL_PREVIEW_TEMPLATE_URL must be an HTTP(S) URL without credentials, query or fragment');
+    }
+  });
   it('keeps new reply/support settings optional and normalizes only single configured mailboxes', () => {
     expect(validateEnvironment(testEnvironment())).toMatchObject({ MAIL_REPLY_TO: undefined, SUPPORT_EMAIL: undefined });
     expect(validateEnvironment({ ...testEnvironment(), MAIL_REPLY_TO: '', SUPPORT_EMAIL: '  ' })).toMatchObject({ MAIL_REPLY_TO: undefined, SUPPORT_EMAIL: undefined });

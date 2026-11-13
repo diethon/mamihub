@@ -55,6 +55,15 @@ export function validateEnvironment(input: Record<string, unknown>): Record<stri
     errors.push('FRONTEND_URL must be an origin without credentials, path, query or fragment');
   }
   if (config.NODE_ENV === 'production' && frontend?.protocol !== 'https:') errors.push('FRONTEND_URL must use HTTPS in production');
+  const templateSource = input.SOCIAL_PREVIEW_TEMPLATE_URL;
+  config.SOCIAL_PREVIEW_TEMPLATE_URL = templateSource === undefined || templateSource === '' ? undefined : templateSource;
+  if (config.SOCIAL_PREVIEW_TEMPLATE_URL !== undefined) {
+    try {
+      if (typeof config.SOCIAL_PREVIEW_TEMPLATE_URL !== 'string') throw new Error();
+      const template = new URL(config.SOCIAL_PREVIEW_TEMPLATE_URL);
+      if (!['http:', 'https:'].includes(template.protocol) || template.username || template.password || template.search || template.hash) throw new Error();
+    } catch { errors.push('SOCIAL_PREVIEW_TEMPLATE_URL must be an HTTP(S) URL without credentials, query or fragment'); }
+  }
   const access = required('JWT_ACCESS_SECRET');
   const refresh = required('JWT_REFRESH_SECRET');
   for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
