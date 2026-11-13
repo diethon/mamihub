@@ -21,6 +21,7 @@ export function productView(product: Listing & { images: ListingImage[]; seller?
     imageAlt: product.imageAlt, categoryId: product.categoryId, sellerId: product.sellerId,
     condition: product.condition, conditionDescription: product.conditionDescription,
     listingType: product.listingType, status: product.status, rejectionReason: product.rejectionReason, location: product.location,
+    isPlanLocked: Boolean(product.isPlanLocked),
     provinceCode: product.provinceCode, provinceName: product.provinceName, wardCode: product.wardCode, wardName: product.wardName,
     allowCod: product.allowCod, allowInspection: product.allowInspection,
     createdAt: product.createdAt.toISOString(),

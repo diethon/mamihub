@@ -12,6 +12,18 @@ enum Role {
   ADMIN
 }
 
+enum PlanType {
+  BASIC
+  PLUS
+}
+
+enum SubscriptionStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+}
+
 enum ListingType {
   SALE
   FREE_EXCHANGE
@@ -129,6 +141,10 @@ model User {
   uploads Upload[]
   chatParticipants ConversationParticipant[]
   chatMessages ChatMessage[]
+  plan PlanType @default(BASIC)
+  planExpiresAt DateTime?
+  planGracePeriodExpiresAt DateTime?
+  subscriptions SubscriptionPayment[]
 }
 
 model Session {
@@ -233,6 +249,7 @@ model Listing {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
+  isPlanLocked Boolean @default(false)
   images ListingImage[]
   favorites Favorite[]
   cartItems CartItem[]
@@ -661,4 +678,22 @@ model Feedback {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model SubscriptionPayment {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan PlanType @default(PLUS)
+  amount Int @default(49000)
+  status SubscriptionStatus @default(PENDING)
+  paymentCode String @unique
+  sepayTransactionId String?
+  metadata Json?
+  createdAt DateTime @default(now())
+  paidAt DateTime?
+  expiresAt DateTime?
+
+  @@index([userId, status])
+  @@index([paymentCode])
 }

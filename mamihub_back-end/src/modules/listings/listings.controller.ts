@@ -20,4 +20,5 @@ export class ListingsController {
 export class OwnListingsController {
   constructor(private readonly listings: ListingsService) {}
   @Get() list(@CurrentUser() user: AuthUser, @Query() query: PaginationDto) { return this.listings.own(user.id, query); }
+  @Get('quota') quota(@CurrentUser() user: AuthUser) { return this.listings.quota(user.id); }
 }

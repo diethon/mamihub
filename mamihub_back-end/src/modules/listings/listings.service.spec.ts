@@ -6,11 +6,19 @@ import { validate } from 'class-validator';
 import { Prisma } from '../../generated/prisma/client.js';
 vi.mock('../../common/serializers.js',()=>({ productView: (value: unknown)=>value }));
 const core = {name:'Ghế ăn cho bé',description:'Ghế còn tốt và sạch sẽ.',price:100000,categoryId:'category',condition:'GOOD',listingType:'SALE',location:'Hà Nội',uploadIds:['upload']} satisfies CreateListingDto;
-function fixture(previous: object | null = null) {
-  const tx={listing:{findFirst:vi.fn().mockResolvedValue(previous),create:vi.fn().mockImplementation(({data}: {data: object})=>Promise.resolve(data)),updateMany:vi.fn().mockResolvedValue({count:1}),update:vi.fn().mockImplementation(({data}: {data: object})=>Promise.resolve({id:'listing',...data})),findUniqueOrThrow:vi.fn().mockResolvedValue({id:'listing'})},category:{findFirst:vi.fn().mockResolvedValue({id:'category'})},orderItem:{count:vi.fn().mockResolvedValue(0)},exchangeRequest:{count:vi.fn().mockResolvedValue(0)},upload:{findMany:vi.fn().mockResolvedValue([{id:'upload',url:'/image',publicId:'owned'}])},listingImage:{deleteMany:vi.fn(),createMany:vi.fn()}};
-  const db={$transaction:vi.fn().mockImplementation((operation:(transaction:typeof tx)=>Promise<unknown>)=>operation(tx))};
+function fixture(previous: object | null = null, activeListingsCount = 0, userPlan: 'BASIC' | 'PLUS' = 'BASIC') {
+  const tx={listing:{findFirst:vi.fn().mockResolvedValue(previous),count:vi.fn().mockResolvedValue(activeListingsCount),create:vi.fn().mockImplementation(({data}: {data: object})=>Promise.resolve(data)),updateMany:vi.fn().mockResolvedValue({count:1}),update:vi.fn().mockImplementation(({data}: {data: object})=>Promise.resolve({id:'listing',...data})),findUniqueOrThrow:vi.fn().mockResolvedValue({id:'listing'})},category:{findFirst:vi.fn().mockResolvedValue({id:'category'})},orderItem:{count:vi.fn().mockResolvedValue(0)},exchangeRequest:{count:vi.fn().mockResolvedValue(0)},upload:{findMany:vi.fn().mockResolvedValue([{id:'upload',url:'/image',publicId:'owned'}])},listingImage:{deleteMany:vi.fn(),createMany:vi.fn()}};
+  const db={$transaction:vi.fn().mockImplementation((operation:(transaction:typeof tx)=>Promise<unknown>)=>operation(tx)),listing:{count:vi.fn().mockResolvedValue(activeListingsCount)}};
+  const subscriptions = {
+    syncUserPlan: vi.fn().mockResolvedValue({
+      plan: userPlan,
+      isGracePeriod: false,
+      daysRemaining: userPlan === 'PLUS' ? 30 : undefined,
+      lockedListingsCount: 0,
+    }),
+  };
   // Minimal transaction doubles isolate database writes while exercising the real save service.
-  return {tx,db,service:new ListingsService(db as unknown as PrismaService,{} as VietnamLocationsService)};
+  return {tx,db,subscriptions,service:new ListingsService(db as unknown as PrismaService,{} as VietnamLocationsService, subscriptions as any)};
 }
 describe('listing save metadata and existing business rules',()=>{
   it('preserves existing quantity limits and rejects invalid baselines', async () => {
@@ -71,5 +79,66 @@ describe('listing save metadata and existing business rules',()=>{
   it('rejects ownership and image violations before writing',async()=>{
     const foreign=fixture();await expect(foreign.service.save('other',new UpdateListingDto(),'listing')).rejects.toThrow('Listing not found');expect(foreign.tx.listing.updateMany).not.toHaveBeenCalled();
     const images=fixture();images.tx.upload.findMany.mockResolvedValue([]);await expect(images.service.save('seller',core)).rejects.toThrow('Images must belong');expect(images.tx.listing.create).not.toHaveBeenCalled();
+  });
+  it('enforces basic plan limit of 10 active listings and allows editing existing ones', async () => {
+    // Under limit (9 active listings) -> can create the 10th listing
+    const underLimit = fixture(null, 9);
+    await underLimit.service.save('seller', core);
+    expect(underLimit.tx.listing.create).toHaveBeenCalled();
+
+    // Reached limit (10 active listings) -> rejects new listing creation
+    const atLimit = fixture(null, 10);
+    await expect(atLimit.service.save('seller', core)).rejects.toThrow('giới hạn 10 tin đăng');
+    expect(atLimit.tx.listing.create).not.toHaveBeenCalled();
+
+    // Editing existing listing does not get blocked even if user has 10 active listings
+    const editing = fixture({ ...core, id: 'listing', sellerId: 'seller', status: 'ACTIVE' }, 10);
+    await editing.service.save('seller', { name: 'Cập nhật tên sản phẩm' }, 'listing');
+    expect(editing.tx.listing.updateMany).toHaveBeenCalledWith({
+      where: expect.objectContaining({ id: 'listing', sellerId: 'seller' }),
+      data: expect.objectContaining({ name: 'Cập nhật tên sản phẩm' }),
+    });
+  });
+  it('returns accurate quota info for basic plan', async () => {
+    const { service } = fixture(null, 9);
+    const quota = await service.quota('seller');
+    expect(quota).toEqual(expect.objectContaining({
+      plan: 'BASIC',
+      limit: 10,
+      used: 9,
+      remaining: 1,
+      canCreate: true,
+    }));
+
+    const full = fixture(null, 10);
+    const fullQuota = await full.service.quota('seller');
+    expect(fullQuota).toEqual(expect.objectContaining({
+      plan: 'BASIC',
+      limit: 10,
+      used: 10,
+      remaining: 0,
+      canCreate: false,
+    }));
+  });
+  it('enforces plus plan limit of 20 active listings', async () => {
+    // Plus plan user with 19 active listings can create the 20th
+    const underLimit = fixture(null, 19, 'PLUS');
+    await underLimit.service.save('seller', core);
+    expect(underLimit.tx.listing.create).toHaveBeenCalled();
+
+    // Plus plan user with 20 active listings gets blocked
+    const atLimit = fixture(null, 20, 'PLUS');
+    await expect(atLimit.service.save('seller', core)).rejects.toThrow('giới hạn 20 tin đăng của gói Plus');
+    expect(atLimit.tx.listing.create).not.toHaveBeenCalled();
+
+    // Plus plan quota info returns 20 limit
+    const plusQuota = await underLimit.service.quota('seller');
+    expect(plusQuota).toEqual(expect.objectContaining({
+      plan: 'PLUS',
+      limit: 20,
+      used: 19,
+      remaining: 1,
+      canCreate: true,
+    }));
   });
 });

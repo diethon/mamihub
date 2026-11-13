@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { VietnamLocationsService } from '../locations/vietnam-locations.service.js';
+import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../database/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
@@ -13,11 +14,36 @@ import type { OrderStatus } from '../../generated/prisma/enums.js';
 const completedItemStatuses: OrderStatus[] = ['DELIVERED', 'CANCELLED'];
 
 const conditionLabels = { NEW: 'Mới 100%', LIKE_NEW: 'Như mới', GOOD: 'Còn tốt', USED: 'Đã sử dụng' };
-export const publicListingWhere: Prisma.ListingWhereInput = { status: 'ACTIVE', deletedAt: null, category: { hidden: false }, seller: { suspendedAt: null } };
+export const publicListingWhere: Prisma.ListingWhereInput = { status: 'ACTIVE', deletedAt: null, isPlanLocked: false, category: { hidden: false }, seller: { suspendedAt: null } };
+
+export const BASIC_LISTING_LIMIT = 10;
+export const PLUS_LISTING_LIMIT = 20;
+
+export function getPlanListingLimit(plan: 'BASIC' | 'PLUS'): number {
+  return plan === 'PLUS' ? PLUS_LISTING_LIMIT : BASIC_LISTING_LIMIT;
+}
+
+export interface ListingQuotaResponse {
+  plan: 'BASIC' | 'PLUS';
+  limit: number;
+  used: number;
+  remaining: number;
+  canCreate: boolean;
+  isGracePeriod?: boolean;
+  daysRemaining?: number;
+  graceDaysRemaining?: number;
+  planExpiresAt?: string | null;
+  planGracePeriodExpiresAt?: string | null;
+  lockedListingsCount?: number;
+}
 
 @Injectable()
 export class ListingsService {
-  constructor(private readonly db: PrismaService, private readonly locations: VietnamLocationsService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly locations: VietnamLocationsService,
+    private readonly subscriptions: SubscriptionsService,
+  ) {}
   async list(query: ListingQueryDto) {
     if (query.min !== undefined && query.max !== undefined && query.min > query.max) throw new BadRequestException('Invalid price range');
     const where: Prisma.ListingWhereInput = {
@@ -50,6 +76,33 @@ export class ListingsService {
     ]);
     return { items: items.map(product => ({ ...productView(product), addressLine: product.addressLine })), total, page: query.page, limit: query.limit };
   }
+  async quota(userId: string): Promise<ListingQuotaResponse> {
+    const planStatus = await this.subscriptions.syncUserPlan(userId);
+    const plan = planStatus.plan;
+    const limit = getPlanListingLimit(plan);
+    const used = await this.db.listing.count({
+      where: {
+        sellerId: userId,
+        deletedAt: null,
+        isPlanLocked: false,
+        status: { notIn: ['SOLD', 'HIDDEN'] },
+      },
+    });
+    const remaining = Math.max(0, limit - used);
+    return {
+      plan,
+      limit,
+      used,
+      remaining,
+      canCreate: used < limit,
+      isGracePeriod: planStatus.isGracePeriod,
+      daysRemaining: planStatus.daysRemaining,
+      graceDaysRemaining: planStatus.graceDaysRemaining,
+      planExpiresAt: planStatus.planExpiresAt,
+      planGracePeriodExpiresAt: planStatus.planGracePeriodExpiresAt,
+      lockedListingsCount: planStatus.lockedListingsCount,
+    };
+  }
   async save(userId: string, dto: CreateListingDto | UpdateListingDto, id?: string) {
     const input: UpdateListingDto = dto;
     if (dto.stock !== undefined && (!Number.isInteger(dto.stock) || dto.stock < 1 || dto.stock > 999)) throw new BadRequestException('Invalid available stock');
@@ -78,6 +131,25 @@ export class ListingsService {
       const { uploadIds, expectedStock, ...data } = input;
       const generatedId = id ?? randomUUID();
       const prepared = { ...data, ...normalizeListingMetadata(values), ...(structured ? { ...structured, location } : {}), imageAlt: values.name, conditionDescription: values.condition ? conditionLabels[values.condition] : undefined, status: dto.status ?? 'PENDING', rejectionReason: null };
+      const isActivatingHidden = previous && previous.status === 'HIDDEN';
+      if (!previous || isActivatingHidden) {
+        const planStatus = await this.subscriptions.syncUserPlan(userId);
+        const limit = getPlanListingLimit(planStatus.plan);
+        const activeCount = await tx.listing.count({
+          where: {
+            sellerId: userId,
+            deletedAt: null,
+            isPlanLocked: false,
+            status: { notIn: ['SOLD', 'HIDDEN'] },
+            ...(previous ? { id: { not: previous.id } } : {}),
+          },
+        });
+        if (activeCount >= limit) {
+          throw new BadRequestException(
+            `Bạn đã đạt giới hạn ${limit} tin đăng của gói ${planStatus.plan === 'PLUS' ? 'Plus' : 'Cơ bản'}. Vui lòng xóa bớt tin không còn nhu cầu hoặc đánh dấu đã bán để tiếp tục đăng bài.`
+          );
+        }
+      }
       let saved;
       if (previous) {
         const changed = await tx.listing.updateMany({ where: { id: generatedId, sellerId: userId, deletedAt: null, status: previous.status,
