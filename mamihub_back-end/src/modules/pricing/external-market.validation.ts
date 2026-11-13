@@ -45,6 +45,13 @@ const tokens = (text: string) => [
 ];
 const contains = (text: string, value: string) =>
   ` ${matchText(text)} `.includes(` ${matchText(value)} `);
+const compact = (text: string) => matchText(text).replace(/\s+/gu, '');
+// Sellers write "Fatzbaby" for "Fatz Baby" and "Spin 360" for "i-Spin 360"; short words stay word-exact.
+const looselyContains = (text: string, value: string) => {
+  const key = compact(value);
+  return contains(text, value) || (key.length >= 4 && compact(text).includes(key)) ||
+    (/^[a-z]-/u.test(normalizePricingText(value)) && key.length >= 5 && compact(text).includes(key.slice(1)));
+};
 
 // Product/description vocabulary, never a brand/model whitelist. Without declared
 // model metadata, distinctive words such as Dreamer must not match Serina just
@@ -78,9 +85,12 @@ export function isAccessoryReference(
   title: string,
   query: MarketSearchQuery,
 ): boolean {
-  const component = ['van', 'pheu', 'num ty', 'num ti', 'ong hut', 'day hut', 'dieu khien', 'bo dieu khien', 'pin', 'ac quy', 'bo sac', 'banh xe', 'dong co', 'khung xe', 'lop xe'].find(term =>
+  const component = ['van', 'pheu', 'num ty', 'num ti', 'ong hut', 'day hut', 'dieu khien', 'bo dieu khien', 'pin', 'ac quy', 'bo sac', 'banh xe', 'dong co', 'khung xe', 'lop xe', 'de binh', 'de sac'].find(term =>
     matchText(title).startsWith(`${term} `));
   if (component && !matchText(query.title).startsWith(`${component} `)) return true;
+  // "Bình sữa Hegen 240ml núm ti size M" is a bottle described by its teat, not a teat sold alone.
+  const head = matchText(query.title).split(' ').slice(0, 2).join(' ');
+  if (head.includes(' ') && matchText(title).startsWith(`${head} `) && !contains(title, 'thay the')) return false;
   // Accessory listings are only comparable when the product being sold is that accessory.
   return PRICING_POLICY.externalAccessoryTerms.some(
     (term) =>
@@ -326,13 +336,13 @@ export function externalReferenceMatches(
   if (
     query.brand &&
     !contains(reference.brand ?? '', query.brand) &&
-    !contains(reference.title, query.brand)
+    !looselyContains(reference.title, query.brand)
   )
     return false;
   if (
     query.model &&
     !contains(reference.model ?? '', query.model) &&
-    !contains(reference.title, query.model)
+    !looselyContains(reference.title, query.model)
   )
     return false;
   if (query.brand && query.model) return true;
@@ -345,7 +355,13 @@ export function externalReferenceMatches(
     if (core.length >= 2) return core.filter(token => actual.has(token)).length / core.length >= 0.8;
   }
   const titleTokens = new Set(tokens(reference.title));
-  if (distinctiveTitleTokens(query).some(token => !titleTokens.has(token))) return false;
+  const wanted = distinctiveTitleTokens(query);
+  const missing = wanted.filter(token => !titleTokens.has(token) && !(token.length >= 4 && compact(reference.title).includes(token)));
+  // One descriptive word may differ ("phát sáng" vs "bánh sáng") only when the candidate
+  // names no other distinctive identity of its own (Dreamer Luxe must not match Serina Luxe).
+  const extra = distinctiveTitleTokens({ ...query, title: reference.title, brand: reference.brand ?? query.brand, model: reference.model ?? query.model })
+    .filter(token => !wanted.includes(token));
+  if (missing.length > (wanted.length >= 3 && !extra.length ? 1 : 0)) return false;
   const expected = tokens(query.title);
   const actual = new Set(tokens(reference.title));
   const score = expected.length
@@ -508,9 +524,8 @@ export function normalizeExternalReferences(
     const merchant = sourceUrl
       ? new URL(sourceUrl).hostname.replace(/^www\./, '')
       : normalizePricingText(reference.source);
-    const identity =
-      sourceUrl ??
-      `${merchant}|${matchText(reference.title)}|${reference.price}`;
+    // A classifieds page lists several different items under one URL.
+    const identity = `${sourceUrl ?? merchant}|${matchText(reference.title)}|${sourceUrl ? '' : reference.price}`;
     const merchantProduct = `${merchant}|${query.brand && query.model ? `${query.brand}|${query.model}` : matchText(query.title)}|${reference.price}`;
     if (seen.has(identity) || seen.has(merchantProduct)) continue;
     seen.add(identity);

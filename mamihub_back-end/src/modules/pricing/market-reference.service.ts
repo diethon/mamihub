@@ -84,7 +84,7 @@ export class MarketReferenceService {
           searchLatencyMs = Date.now() - searchStarted;
           const validationStarted = Date.now();
           matchedProducts = normalizeMatchedProducts(results.matchedProducts, query).slice(0, settings.maxResults);
-          const normalized = normalizeExternalReferences(results.references, query).slice(0, settings.maxResults);
+          const normalized = normalizeExternalReferences(results.references, query).slice(0, PRICING_POLICY.externalReferenceLimit);
           references = retainReferencePrices(normalized);
           outlierCount = normalized.length - references.length;
           if (timer) { clearTimeout(timer); timer = undefined; }

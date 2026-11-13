@@ -49,12 +49,12 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
     .map(value => [value.toLowerCase().replace(/[\s_-]/gu, ''), value])).values()].join(' · ');
   if (values.listingType !== 'SALE') return null;
 
-  return <section aria-label="Gợi ý giá từ MamiHub AI" aria-busy={mutation.isPending} className="space-y-4 rounded-xl border border-secondary-container bg-surface-container-low p-4 text-sm text-on-surface">
-    <div className="flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-action" aria-hidden="true" />Gợi ý giá từ MamiHub AI</div>
-    {result?.status !== 'AVAILABLE' && <p className="text-secondary leading-6">Phân tích thông tin sản phẩm và các tin đăng tương tự để tham khảo mức giá phù hợp.</p>}
-    <Button type="button" variant={result?.status === 'AVAILABLE' ? 'outline' : 'secondary'} className={result?.status === 'AVAILABLE' ? 'h-8' : undefined} aria-label="Phân tích giá với MamiHub AI" disabled={!ready || mutation.isPending} onClick={() => mutation.mutate(input)}>
+  return <section aria-label="Gợi ý giá MamiHub" aria-busy={mutation.isPending} className="space-y-4 rounded-xl border border-secondary-container bg-surface-container-low p-4 text-sm text-on-surface">
+    <div className="flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-action" aria-hidden="true" />Gợi ý giá MamiHub</div>
+    {result?.status !== 'AVAILABLE' && <p className="text-secondary leading-6">Đối chiếu tin đăng tương tự trên MamiHub và giá rao bán trên web để tham khảo mức giá phù hợp.</p>}
+    <Button type="button" variant={result?.status === 'AVAILABLE' ? 'outline' : 'secondary'} className={result?.status === 'AVAILABLE' ? 'h-8' : undefined} aria-label="Phân tích giá thị trường" disabled={!ready || mutation.isPending} onClick={() => mutation.mutate(input)}>
       {mutation.isPending && <LoadingMark className="size-4  " aria-hidden="true" />}
-      {mutation.isPending ? 'Đang phân tích giá...' : result?.status === 'AVAILABLE' ? 'Phân tích lại' : 'Phân tích giá với MamiHub AI'}
+      {mutation.isPending ? 'Đang phân tích giá...' : result?.status === 'AVAILABLE' ? 'Phân tích lại' : 'Phân tích giá thị trường'}
     </Button>
     {!ready && <p className="text-secondary">Nhập tên, danh mục, tình trạng và giá bán hợp lệ. Nếu có khuyết điểm, hãy mô tả để phân tích chính xác hơn.</p>}
     {ready && (!input.brand || !input.model || input.brand.toLocaleLowerCase('vi') === input.model.toLocaleLowerCase('vi')) && <p className="text-sm leading-6 text-secondary">Có thể tìm bằng tên sản phẩm; mã rõ ràng trong tên sẽ được dùng để đối chiếu. Bổ sung hãng/model nếu bạn biết. Hiện MamiHub chưa nhận diện qua ảnh.</p>}
@@ -74,13 +74,13 @@ export function PricingSuggestionCard({ form }: { form: UseFormReturn<ListingInp
       {insufficient?.reasons.map(reason => <p key={reason}>{reason}</p>)}
       <p>Bạn có thể bổ sung giá mua mới và thời gian sử dụng để MamiHub ước tính theo tình trạng sản phẩm.</p><p>Bạn vẫn có thể đăng sản phẩm với mức giá đã chọn.</p></div>}
     {result?.status === 'AVAILABLE' && <div role="status" className="space-y-4">
-      <p className="font-semibold">{result.source === 'BASELINE' ? 'Gợi ý ước tính' : 'MamiHub AI'}</p>
+      <p className="font-semibold">{result.source === 'AI' ? 'Phân tích bởi MamiHub AI' : 'Gợi ý ước tính'}</p>
       {display?.searchMessage && <p className="text-secondary">{display.searchMessage}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div><p className="text-xs text-secondary">{display?.rangeLabel}</p><p className="mt-1 font-semibold text-base">{money(result.minPrice)} – {money(result.maxPrice)}</p></div>
         <div><p className="text-xs text-secondary">GIÁ ĐỀ XUẤT</p><p className="mt-1 text-xl font-semibold text-action">{money(result.recommendedPrice)}</p></div>
       </div>
-      <p>{display?.summary}</p>
+      <p>{result.aiSummary ?? display?.summary}</p>
       {Boolean(result.referenceProducts?.length) && <details className="rounded-lg border border-border bg-white p-3">
         <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-action">Xem nguồn giá đối chiếu</summary>
         <p className="mt-2 text-sm leading-6 text-secondary">Đây là giá tại nguồn trước khi điều chỉnh theo tình trạng và thời gian sử dụng của sản phẩm bạn bán.</p>

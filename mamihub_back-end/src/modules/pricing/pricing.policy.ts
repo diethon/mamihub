@@ -11,6 +11,8 @@ export const PRICING_POLICY = {
   outlierMinSamples: 6, outlierIqrMultiplier: 1.5,
   maxReasons: 4, maxReasonLength: 200,
   externalMaxResults: 50, externalMinimumTitleScore: 0.6,
+  // Used + new searches, several classified listings per page.
+  externalReferenceLimit: 16,
   externalOutlierMinSamples: 5,
   externalAccessoryTerms: ['phu kien', 'tray', 'cover', 'replacement', 'spare part', 'adapter', 'cushion', 'khay', 'dem lot', 'vo boc',
     'van may hut sua', 'van hut sua', 'van chan khong', 'van silicon', 'van silicone', 'pump valve', 'duckbill',
@@ -19,6 +21,7 @@ export const PRICING_POLICY = {
   internalWeight: { one: 0.3, two: 0.45, several: 0.65, enough: 0.8 }, sparseInternalWeightCap: 0.5,
   confidenceRange: { LOW: 0.3, MEDIUM: 0.18, HIGH: 0.1 },
   assessmentTolerance: { LOW: 0.25, MEDIUM: 0.18, HIGH: 0.15 },
+  // With fewer than two comparables only prices off by 2x or more (e.g. a missing/extra zero) are called high/low.
   confidence: { minTotal: 5, minInternal: 2, highTotal: 8, highInternal: 3, highScore: 78, mediumScore: 50, highSpread: 0.45, lowSpread: 0.9,
     minimumMatch: 0.6, highMatch: 0.85, highCondition: 0.85, highKnownCondition: 0.8, highRecent: 0.8, minimumSources: 2, highSources: 3,
     weights: { count: 25, internal: 15, match: 20, condition: 10, freshness: 10, spread: 10, sources: 5, original: 5 } },
@@ -39,7 +42,9 @@ export function assessPrice(price: number, range: PriceRange): PriceAssessment {
   return price < range.minPrice ? 'LOW' : price > range.maxPrice ? 'HIGH' : 'FAIR';
 }
 export function sellerPriceDifference(price: number, range: PriceRange): number { return Math.round((price - range.recommendedPrice) / range.recommendedPrice * 1000) / 10; }
-export function assessSuggestedPrice(price: number, range: PriceRange, confidence: PricingConfidence): PriceAssessment {
+export function assessSuggestedPrice(price: number, range: PriceRange, confidence: PricingConfidence, comparableCount = Infinity): PriceAssessment {
+  // One source (possibly broken or mislabelled) is not enough to call a seller's price high or low.
+  if (comparableCount < 2) return 'FAIR';
   const tolerance = PRICING_POLICY.assessmentTolerance[confidence];
   const difference = (price - range.recommendedPrice) / range.recommendedPrice;
   if (price >= range.minPrice && price <= range.maxPrice) return 'FAIR';

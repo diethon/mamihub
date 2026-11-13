@@ -77,13 +77,14 @@ export interface PricingAiContext {
   market: MarketStatistics & { internalComparableCount?: number; externalComparableCount?: number; internalMedian?: number | null; externalMedian?: number | null;
     newReferenceCount?: number; usedReferenceCount?: number; externalRetailMedian?: number | null };
   baseline: PriceRange;
+  references?: Array<{ title: string; price: number; condition: ReferenceCondition; source: string }>;
   explanation?: { summary: string; warnings: string[]; candidates: Array<{ code: PricingReasonCode; text: string }>; confidence: PricingConfidence };
 }
-export interface AiPricingResult extends PriceRange { priceAssessment: PriceAssessment; reasons: string[]; reasonCodes?: PricingReasonCode[] }
+export interface AiPricingResult extends PriceRange { priceAssessment: PriceAssessment; reasons: string[]; reasonCodes?: PricingReasonCode[]; summary?: string }
 export interface AvailablePricingSuggestion extends AiPricingResult, PricingSourceMetadata {
   status: 'AVAILABLE'; sellerPrice: number; confidence: PricingConfidence;
   similarListingCount: number; source: 'AI' | 'BASELINE'; marketSources?: MarketSources;
-  summary?: string; warnings?: string[]; differencePercent?: number; confidenceScore?: number;
+  summary?: string; aiSummary?: string; warnings?: string[]; differencePercent?: number; confidenceScore?: number;
   priceStatus?: 'BELOW_REFERENCE' | 'NEAR_REFERENCE' | 'ABOVE_REFERENCE';
   marketDetails?: { newCount: number; usedCount: number; unknownCount: number; independentSources: number };
 }

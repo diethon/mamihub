@@ -9,7 +9,9 @@ import { PricingBaselineService } from './pricing-baseline.service.js';
 import { assessSuggestedPrice, pricingConfidence, confidenceScore, sellerPriceDifference, PRICING_POLICY } from './pricing.policy.js';
 import { insufficientPricingReasons, pricingNarrative } from './pricing-explanation.js';
 import { pricingConfig } from './pricing.config.js';
-import { validateAiPricing } from './pricing-ai.validation.js';
+import { openRouterReady } from './openrouter-json.js';
+import { normalizeProductIdentity } from './product-identity.js';
+import { acceptedAiSummary, validateAiPricing } from './pricing-ai.validation.js';
 import { OpenRouterRequestError, openRouterFailureMetadata } from './openrouter-error.js';
 import { buildMarketSearchQuery, publicProductText } from './external-market.validation.js';
 import { safeMarketSourceUrl } from './market-search-diagnostics.js';
@@ -30,6 +32,8 @@ export class PricingSuggestionService {
     if (input.hasDefects && (input.defectDescription?.trim().length ?? 0) < 3) throw new BadRequestException('Vui lòng mô tả khuyết điểm của sản phẩm.');
     const started = Date.now();
     const settings = pricingConfig(this.config);
+    // Clean noisy seller titles ("THANH LÝ xe day ... cu") before matching and searching; declared brand+model need no cleanup.
+    if (openRouterReady(this.config) && !(input.brand?.trim() && input.model?.trim())) input = await normalizeProductIdentity(this.config, input, Math.min(settings.timeoutMs, 6000));
     let aiPricingLatencyMs = 0;
     let aiAttempted = false;
     let aiFailure: ReturnType<typeof openRouterFailureMetadata> | undefined;
@@ -86,10 +90,11 @@ export class PricingSuggestionService {
     const result = baseline;
     const confidence = pricingConfidence(input, reference);
     const differencePercent = sellerPriceDifference(input.sellerPrice, result);
-    const priceAssessment = assessSuggestedPrice(input.sellerPrice, result, confidence);
+    const priceAssessment = assessSuggestedPrice(input.sellerPrice, result, confidence, count);
     const narrative = pricingNarrative(input, reference, confidence, priceAssessment, differencePercent);
     let selectedReasons = narrative.candidates.slice(0, PRICING_POLICY.maxReasons);
     let source: 'AI' | 'BASELINE' = 'BASELINE';
+    let aiSummary: string | undefined;
     if (settings.enabled && count >= 2) {
       aiAttempted = true;
       // Whitelist rather than forwarding request/entity objects. No images or private user fields.
@@ -105,6 +110,7 @@ export class PricingSuggestionService {
           usedReferenceCount: reference.summary?.external.evidence?.usedCount ?? 0,
           externalRetailMedian: reference.summary?.external.retailMedian ?? null },
         baseline: { recommendedPrice: baseline.recommendedPrice, minPrice: baseline.minPrice, maxPrice: baseline.maxPrice },
+        references: referenceProducts.map(item => ({ title: item.title, price: item.price, condition: item.condition, source: new URL(item.sourceUrl).hostname.replace(/^www\./u, '') })),
         explanation: { summary: narrative.summary, warnings: narrative.warnings, candidates: narrative.candidates, confidence },
       };
       const aiStarted = Date.now();
@@ -117,13 +123,14 @@ export class PricingSuggestionService {
         if (validateAiPricing(analysis, context)) {
           // The LLM may order approved Vietnamese facts; it never controls prices, range, confidence or warnings.
           selectedReasons = analysis.reasonCodes?.flatMap(code => narrative.candidates.filter(item => item.code === code)) ?? selectedReasons;
+          aiSummary = acceptedAiSummary(analysis.summary, context);
           source = 'AI';
         } else aiFailure = { failureReason: 'INVALID_RESPONSE' };
       } catch (error) { aiFailure = openRouterFailureMetadata(error); }
       finally { aiPricingLatencyMs = Date.now() - aiStarted; if (timer) clearTimeout(timer); }
     }
     log(source, count, true);
-    return { ...result, ...sourceMetadata, reasons: selectedReasons.map(item => item.text), reasonCodes: selectedReasons.map(item => item.code), summary: narrative.summary,
+    return { ...result, ...sourceMetadata, reasons: selectedReasons.map(item => item.text), reasonCodes: selectedReasons.map(item => item.code), summary: narrative.summary, ...(aiSummary ? { aiSummary } : {}),
       warnings: narrative.warnings, differencePercent, confidenceScore: confidenceScore(input, reference),
       priceStatus: priceAssessment === 'HIGH' ? 'ABOVE_REFERENCE' : priceAssessment === 'LOW' ? 'BELOW_REFERENCE' : 'NEAR_REFERENCE',
       marketDetails: { newCount: reference.summary?.external.evidence?.newCount ?? 0, usedCount: reference.summary?.external.evidence?.usedCount ?? 0,

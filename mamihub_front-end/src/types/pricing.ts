@@ -21,7 +21,7 @@ export interface AvailablePricingSuggestion extends PricingSourceMetadata {
   status: 'AVAILABLE'; recommendedPrice: number; minPrice: number; maxPrice: number;
   sellerPrice: number; priceAssessment: 'LOW' | 'FAIR' | 'HIGH'; confidence: 'LOW' | 'MEDIUM' | 'HIGH';
   similarListingCount: number; reasons: string[]; source: 'AI' | 'BASELINE'; marketSources?: MarketSources;
-  reasonCodes?: PricingReasonCode[]; summary?: string; warnings?: string[]; differencePercent?: number; confidenceScore?: number;
+  reasonCodes?: PricingReasonCode[]; summary?: string; aiSummary?: string; warnings?: string[]; differencePercent?: number; confidenceScore?: number;
   priceStatus?: 'BELOW_REFERENCE' | 'NEAR_REFERENCE' | 'ABOVE_REFERENCE';
   marketDetails?: { newCount: number; usedCount: number; unknownCount: number; independentSources: number };
 }

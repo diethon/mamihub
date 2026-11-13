@@ -22,6 +22,17 @@ describe('identity and pricing regression cases from review', () => {
     expect(externalReferenceMatches({ title }, query)).toBe(false);
     expect(normalizeExternalReferences([{ title, price: 45000, currency: 'VND', source: 'Fixture', condition: 'NEW' }], query)).toEqual([]);
   });
+  it('excludes a kettle base sold alone even when brand and model match', () => {
+    const warmer = buildMarketSearchQuery({ name: 'Máy hâm sữa Moaz Bébé MB-002', brand: 'Moaz Bébé', model: 'MB-002' }, 'Thiết bị cho bé');
+    expect(externalReferenceMatches({ title: 'Đế bình điện Moaz Bébé MB-002 Trắng' }, warmer)).toBe(false);
+    expect(externalReferenceMatches({ title: 'Máy hâm sữa Moaz Bébé MB-002 có đế bình' }, warmer)).toBe(true);
+  });
+  it('keeps a whole bottle whose title mentions its teat size, but not a replacement teat', () => {
+    const bottle = buildMarketSearchQuery({ name: 'Bình sữa Hegen PPSU 240ml', brand: 'Hegen' }, 'Đồ sơ sinh');
+    expect(externalReferenceMatches({ title: 'Bình sữa Hegen PPSU 240ml núm ti size M từ 3 - 6 tháng' }, bottle)).toBe(true);
+    expect(externalReferenceMatches({ title: 'Bình sữa Hegen PPSU 240ml núm ti thay thế' }, bottle)).toBe(false);
+    expect(externalReferenceMatches({ title: 'Núm ti bình sữa Hegen PPSU 240ml' }, bottle)).toBe(false);
+  });
   it('separates bottle teats from bottles but still prices the requested accessory', () => {
     const bottle = buildMarketSearchQuery({ name: 'Bình sữa Philips Avent 260ml', brand: 'Philips', model: 'Avent' }, 'Bình sữa');
     expect(externalReferenceMatches({ title: 'Núm ty bình sữa Philips Avent 260ml' }, bottle)).toBe(false);
@@ -43,6 +54,22 @@ describe('identity and pricing regression cases from review', () => {
     const unknown = buildMarketSearchQuery({ name }, '');
     expect(externalReferenceMatches({ title: wrong }, unknown)).toBe(false);
     expect(externalReferenceMatches({ title: name }, unknown)).toBe(true);
+  });
+  it('matches joined brand names and models written without a one-letter prefix', () => {
+    const warmer = buildMarketSearchQuery({ name: 'Máy hâm sữa Fatz Baby FB3003SL', brand: 'Fatz Baby', model: 'FB3003SL' }, '');
+    expect(externalReferenceMatches({ title: 'Máy hâm sữa Fatzbaby FB3003SL 3 chức năng' }, warmer)).toBe(true);
+    const seat = buildMarketSearchQuery({ name: 'Ghế ngồi ô tô Joie i-Spin 360', brand: 'Joie', model: 'i-Spin 360' }, '');
+    expect(externalReferenceMatches({ title: 'Ghế ô tô trẻ em Joie Spin 360 Xanh đậm' }, seat)).toBe(true);
+    expect(externalReferenceMatches({ title: 'Ghế ô tô trẻ em Joie Every Stage' }, seat)).toBe(false);
+    expect(externalReferenceMatches({ title: 'Ghế ô tô Joie i-Spin 360 Max' }, seat)).toBe(false);
+  });
+  it('tolerates one differing descriptive word but not a different named variant', () => {
+    const scooter = buildMarketSearchQuery({ name: 'Xe trượt scooter 3 bánh phát sáng' }, '');
+    expect(externalReferenceMatches({ title: 'Xe trượt scooter cho bé BBT Global bánh sáng KM982', brand: 'BBT Global', model: 'BBT Global' }, scooter)).toBe(true);
+    const branded = buildMarketSearchQuery({ name: 'Xe trượt scooter cho bé phát sáng', brand: 'BBT Global' }, '');
+    expect(externalReferenceMatches({ title: 'Xe trượt scooter cho bé BBT Global bánh sáng KM982', brand: 'BBT Global', model: 'BBT Global' }, branded)).toBe(true);
+    const luxe = buildMarketSearchQuery({ name: 'Ghế rung Joie Dreamer Luxe' }, '');
+    expect(externalReferenceMatches({ title: 'Ghế rung Joie Serina Luxe' }, luxe)).toBe(false);
   });
   it('checks identity before choosing the strongest internal matching tier', async () => {
     const db = { $queryRaw: vi.fn().mockResolvedValue([

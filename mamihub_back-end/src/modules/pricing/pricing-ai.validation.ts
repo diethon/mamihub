@@ -1,5 +1,6 @@
 import type { AiPricingResult, PricingAiContext } from './pricing.types.js';
 import { PRICING_POLICY } from './pricing.policy.js';
+import { amountsInText } from './market-listing-extraction.js';
 
 export function isAiPricingResult(value: unknown): value is AiPricingResult {
   if (!value || typeof value !== 'object') return false;
@@ -15,4 +16,13 @@ export function validateAiPricing(value: unknown, context: PricingAiContext): va
   if (!context.explanation || !Array.isArray(value.reasonCodes) || value.reasonCodes.length !== value.reasons.length || new Set(value.reasonCodes).size !== value.reasonCodes.length) return false;
   return value.recommendedPrice === context.baseline.recommendedPrice && value.minPrice === context.baseline.minPrice && value.maxPrice === context.baseline.maxPrice &&
     value.reasonCodes.every((code, index) => context.explanation?.candidates.some(candidate => candidate.code === code && candidate.text === value.reasons[index]));
+}
+/** Free text is shown only if every money amount in it is one the backend computed or a verified source stated. */
+export function acceptedAiSummary(summary: unknown, context: PricingAiContext): string | undefined {
+  if (typeof summary !== 'string' || summary.trim().length < 20 || summary.length > 400 || /%/u.test(summary)) return undefined;
+  const allowed = [context.baseline.recommendedPrice, context.baseline.minPrice, context.baseline.maxPrice, context.product.sellerPrice, context.product.originalPrice,
+    context.market.medianPrice, context.market.minPrice, context.market.maxPrice, ...(context.references ?? []).map(item => item.price)].filter((value): value is number => typeof value === 'number' && value > 0);
+  // 1% tolerance covers rounded wording such as "1,85 triệu" for 1.846.000đ.
+  const known = (amount: number) => allowed.some(value => Math.abs(value - amount) <= value * 0.01);
+  return [...amountsInText(summary)].every(amount => amount < 1000 || known(amount)) ? summary.trim() : undefined;
 }
