@@ -29,6 +29,12 @@ import /etc/caddy/Caddyfile.domains
         }
     }
 
+    @productDetail path_regexp productDetail ^/products/([^/]+)/?$
+    handle @productDetail {
+        rewrite * /api/social/products/{re.productDetail.1}
+        reverse_proxy backend:3000
+    }
+
     handle {
         root * /srv-ip
         header Cache-Control "no-cache"

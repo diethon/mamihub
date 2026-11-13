@@ -9,6 +9,8 @@ services:
     pull_policy: never
     environment:
       FRONTEND_URL: https://app.mamihub.shop
+      # The pinned release also runs against an older base Compose on the VPS.
+      SOCIAL_PREVIEW_TEMPLATE_URL: http://frontend:8080/index.html
       MAIL_FROM_NAME: MamiHub
 
   migrate:
@@ -23,6 +25,9 @@ services:
       context: ${MAMIHUB_RELEASE_DIR:?Set the absolute release directory}/marketplace-source
       args:
         VITE_API_URL: /api
+        VITE_SITE_URL: https://app.mamihub.shop
+        VITE_FACEBOOK_URL: ${VITE_FACEBOOK_URL:-https://www.facebook.com/mamihub.official}
+        VITE_TIKTOK_URL: ${VITE_TIKTOK_URL:-https://www.tiktok.com/@mamihub.official}
     environment:
       APP_DOMAIN: app.mamihub.shop
     volumes:

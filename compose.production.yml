@@ -27,6 +27,7 @@ services:
       NODE_ENV: production
       PORT: "3000"
       FRONTEND_URL: https://${APP_DOMAIN:?Set APP_DOMAIN in .env.production}
+      SOCIAL_PREVIEW_TEMPLATE_URL: http://frontend:8080/index.html
       TRUST_PROXY_HOPS: "1"
       MARKET_SEARCH_DEBUG: "false"
     expose: ["3000"]
@@ -46,10 +47,10 @@ services:
     build:
       context: ./mamihub_front-end
       args:
+        VITE_SITE_URL: https://${APP_DOMAIN:?Set APP_DOMAIN in .env.production}
         VITE_API_URL: https://${API_DOMAIN:-api.${APP_DOMAIN}}/api
         VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env.production}
         VITE_FACEBOOK_URL: ${VITE_FACEBOOK_URL:-}
-        VITE_INSTAGRAM_URL: ${VITE_INSTAGRAM_URL:-}
         VITE_TIKTOK_URL: ${VITE_TIKTOK_URL:-}
         VITE_TERMS_URL: ${VITE_TERMS_URL:-}
         VITE_PRIVACY_URL: ${VITE_PRIVACY_URL:-}

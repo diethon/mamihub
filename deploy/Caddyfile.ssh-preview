@@ -21,10 +21,27 @@
         }
     }
 
+    @productDetail path_regexp productDetail ^/products/([^/]+)/?$
+    handle @productDetail {
+        rewrite * /api/social/products/{re.productDetail.1}
+        reverse_proxy backend:3000
+    }
+
     handle {
         root * /srv
         header Cache-Control "no-cache"
         try_files {path} /index.html
         file_server
+    }
+}
+
+http://:8080 {
+    handle /index.html {
+        root * /srv
+        header Cache-Control "no-store"
+        file_server
+    }
+    handle {
+        respond 404
     }
 }

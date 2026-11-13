@@ -1,5 +1,10 @@
 # MamiHub — current local UI release, 23 October 2026
 
+Update 24 October: marketplace/backend now run `20261024-social-sharing`, with
+the existing APK/QR landing preserved. See the
+[production deployment and rollback report](reports/2026-10-24-social-sharing.md).
+The remainder below records the preceding UI release.
+
 Live release: `20261022-local-ui` (prepared before midnight). Landing is at
 https://mamihub.shop; the current marketplace is at https://app.mamihub.shop.
 Public build evidence: https://app.mamihub.shop/release-info.json.
