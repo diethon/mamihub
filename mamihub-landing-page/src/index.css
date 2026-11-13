@@ -66,8 +66,9 @@ button:disabled {
   color: #626570;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
+  text-transform: uppercase;
   letter-spacing: 1.6px;
   color: #b83661;
   display: inline-flex;
@@ -241,6 +242,7 @@ button:disabled {
   z-index: 2;
 }
 .hero-copy .eyebrow {
+  text-transform: none;
   letter-spacing: 0.2px;
   font-size: 11px;
   color: #ad365d;
@@ -273,7 +275,7 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  font-size: 10px;
+  font-size: 12px;
   color: #6d6570;
 }
 .hero-notes span {
@@ -439,11 +441,11 @@ button:disabled {
   justify-content: space-between;
   gap: 16px;
   padding-block: 22px;
-  font-size: 10px;
+  font-size: 12px;
   color: #71676e;
 }
 .hero-bottom > span {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.5px;
 }
 .hero-bottom a,
@@ -539,14 +541,14 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 1px;
   color: #78646b;
 }
 .category-number {
   color: #8d7479;
-  font-size: 10px;
+  font-size: 11px;
 }
 .category-card h3 {
   font-size: 27px;
@@ -573,7 +575,7 @@ button:disabled {
   gap: 12px;
   padding-top: 17px;
   border-top: 1px solid #cbb9ba66;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .category-card > a::after {
@@ -730,7 +732,7 @@ button:disabled {
 }
 .download-card .eyebrow {
   color: #f3b6cd;
-  font-size: 9px;
+  font-size: 11px;
 }
 .download-card h2 {
   font-size: clamp(36px, 3.6vw, 49px);
@@ -746,7 +748,7 @@ button:disabled {
 }
 .download-card small {
   color: #a8b7be;
-  font-size: 10px;
+  font-size: 12px;
   display: block;
   max-width: 350px;
 }
@@ -925,7 +927,7 @@ button:disabled {
 }
 .site-footer {
   background: #f9e8ed;
-  padding: 60px 0 25px;
+  padding: 60px 0 96px;
   border-top: 1px solid #efdae1;
 }
 .footer-top {
@@ -960,7 +962,7 @@ button:disabled {
   object-fit: contain;
 }
 .footer-brand span {
-  font-size: 9px;
+  font-size: 11px;
   color: #79626d;
   display: block;
   margin-top: 8px;
@@ -968,10 +970,10 @@ button:disabled {
 .footer-bottom nav {
   display: flex;
   gap: 24px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .footer-bottom small {
-  font-size: 10px;
+  font-size: 12px;
   color: #79626d;
 }
 @keyframes rabbit-arrive {
@@ -1019,7 +1021,7 @@ button:disabled {
   }
   .hero-notes {
     gap: 10px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .story-grid,
   .why-grid {
@@ -1092,7 +1094,7 @@ button:disabled {
     letter-spacing: -0.7px;
   }
   .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 1.1px;
   }
   .nav-bar {
@@ -1108,7 +1110,7 @@ button:disabled {
   }
   .nav-download {
     min-height: 40px;
-    font-size: 10px;
+    font-size: 12px;
     padding: 10px 13px;
   }
   .nav-download svg {
@@ -1129,7 +1131,7 @@ button:disabled {
     padding-top: 0;
   }
   .hero-copy .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
   }
   .hero-copy h1 {
     font-size: clamp(42px, 8.8vw, 60px);
@@ -1154,7 +1156,7 @@ button:disabled {
   .hero-copy .button-secondary {
     padding: 13px 16px;
     min-height: 46px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 6px;
   }
   .hero-copy .button-primary svg,
@@ -1165,7 +1167,7 @@ button:disabled {
     display: flex;
     justify-content: center;
     gap: 12px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .hero-notes svg {
     width: 12px;
@@ -1275,7 +1277,7 @@ button:disabled {
     font-size: 11px;
   }
   .values-strip small {
-    font-size: 9px;
+    font-size: 11px;
     display: block;
     line-height: 1.8;
     margin-top: 4px;
@@ -1316,7 +1318,7 @@ button:disabled {
   }
   .category-card > a {
     margin-top: auto;
-    font-size: 10px;
+    font-size: 12px;
   }
   .journey-switch {
     width: 100%;
@@ -1324,7 +1326,7 @@ button:disabled {
   }
   .journey-switch button {
     width: 50%;
-    font-size: 10px;
+    font-size: 12px;
     padding: 11px 7px;
     gap: 6px;
     min-height: 44px;
@@ -1350,7 +1352,7 @@ button:disabled {
     display: none;
   }
   .journey-note {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.9;
     gap: 5px;
   }
@@ -1383,14 +1385,14 @@ button:disabled {
     font-size: 37px;
   }
   .download-card .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
   }
   .download-card p {
     font-size: 12px;
     margin-inline: auto;
   }
   .download-card small {
-    font-size: 9px;
+    font-size: 11px;
     margin-inline: auto;
   }
   .download-card .button-primary {
@@ -1447,10 +1449,10 @@ button:disabled {
   .footer-bottom nav {
     flex-wrap: wrap;
     gap: 18px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .footer-bottom small {
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 @media (max-width: 360px) {
@@ -1467,7 +1469,7 @@ button:disabled {
     font-size: 39px;
   }
   .hero-notes {
-    font-size: 8px;
+    font-size: 11px;
     gap: 6px;
   }
   .orbit-two {
@@ -1587,7 +1589,7 @@ button:disabled {
   justify-content: space-between;
   gap: 20px;
   margin-top: 16px;
-  font-size: 10px;
+  font-size: 12px;
   color: #7a6d72;
 }
 .slider-footnote .text-link {
@@ -1638,7 +1640,7 @@ button:disabled {
   .slider-footnote {
     flex-direction: column;
     gap: 8px;
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 @media (max-width: 360px) {
