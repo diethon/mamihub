@@ -167,9 +167,17 @@ export class AuthService {
     let user = await this.db.user.findUnique({ where: { googleId: identity.sub } });
     if (!user) {
       const existing = await this.db.user.findUnique({ where: { email } });
-      // Explicit linking after password login is needed to avoid account takeover.
-      if (existing) throw new ConflictException('Email already registered; sign in with your existing account');
-      user = await this.db.user.create({ data: { email, googleId: identity.sub, name: identity.name ?? email.split('@')[0], avatar: identity.picture, emailVerifiedAt: new Date() } });
+      if (existing?.googleId) throw new ConflictException('Email already linked to another Google account');
+      if (existing) {
+        // Google proved inbox ownership. If we never verified it, a password may belong to whoever pre-registered this email: drop it.
+        const unverified = !existing.emailVerifiedAt;
+        user = await this.db.$transaction(async tx => {
+          if (unverified) await tx.session.updateMany({ where: { userId: existing.id, revokedAt: null }, data: { revokedAt: new Date() } });
+          return tx.user.update({ where: { id: existing.id }, data: { googleId: identity.sub, emailVerifiedAt: existing.emailVerifiedAt ?? new Date(), ...(unverified ? { passwordHash: null } : {}) } });
+        });
+      } else {
+        user = await this.db.user.create({ data: { email, googleId: identity.sub, name: identity.name ?? email.split('@')[0], avatar: identity.picture, emailVerifiedAt: new Date() } });
+      }
     }
     if (user.suspendedAt) throw new UnauthorizedException();
     return this.createSession(user);

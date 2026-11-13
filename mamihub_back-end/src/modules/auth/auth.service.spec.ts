@@ -75,6 +75,24 @@ describe('authentication verification and Google password setup', () => {
     await expect(f.service.resetPassword(token, 'another-password')).rejects.toThrow('Reset token already used');
   });
 
+  it.each([true, false])('links Google to an existing password account with the same email (verified=%s)', async verified => {
+    const f = fixture({ emailVerifiedAt: verified ? new Date() : null });
+    f.db.user.findUnique.mockResolvedValueOnce(null);
+    vi.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockImplementation(() => Promise.resolve(new LoginTicket('', { sub: 'new-google', email: f.user.email.toUpperCase(), email_verified: true, aud: 'test-client', iss: 'accounts.google.com', iat: 0, exp: 9999999999 })));
+    expect((await f.service.googleLogin('mock-google-token')).user.id).toBe(f.user.id);
+    expect(f.user.googleId).toBe('new-google');
+    expect(f.user.emailVerifiedAt).toBeInstanceOf(Date);
+    expect(f.user.passwordHash).toBe(verified ? passwordHash : null);
+    expect(f.db.user.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects Google login when the email is linked to a different Google account', async () => {
+    const f = fixture({ googleId: 'other-google' });
+    f.db.user.findUnique.mockResolvedValueOnce(null);
+    vi.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockImplementation(() => Promise.resolve(new LoginTicket('', { sub: 'new-google', email: f.user.email, email_verified: true, aud: 'test-client', iss: 'accounts.google.com', iat: 0, exp: 9999999999 })));
+    await expect(f.service.googleLogin('mock-google-token')).rejects.toThrow('another Google account');
+  });
+
   it.each(['unknown', 'suspended', 'unverified Google'])('keeps recovery response generic and sends no reset for %s', async scenario => {
     const f = fixture({ passwordHash: null, googleId: 'google-account', ...(scenario === 'suspended' ? { suspendedAt: new Date() } : {}), ...(scenario === 'unverified Google' ? { emailVerifiedAt: null } : {}) });
     if (scenario === 'unknown') f.db.user.findUnique.mockResolvedValue(null);
