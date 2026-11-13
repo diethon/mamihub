@@ -22,6 +22,12 @@
         }
     }
 
+    @productDetail path_regexp productDetail ^/products/([^/]+)/?$
+    handle @productDetail {
+        rewrite * /api/social/products/{re.productDetail.1}
+        reverse_proxy backend:3000
+    }
+
     handle /assets/* {
         root * /srv
         header Cache-Control "public, max-age=31536000, immutable"
@@ -33,6 +39,19 @@
         header Cache-Control "no-cache"
         try_files {path} /index.html
         file_server
+    }
+}
+
+# Docker-internal only: the backend reads the deployed SPA shell here.
+# Do not publish port 8080 to the host.
+http://:8080 {
+    handle /index.html {
+        root * /srv
+        header Cache-Control "no-store"
+        file_server
+    }
+    handle {
+        respond 404
     }
 }
 

@@ -14,6 +14,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "test:social": "npm run build && node scripts/verify-social-metadata.mjs && playwright test --config playwright.social.config.ts",
     "test:e2e": "node scripts/test-api.mjs",
     "test:pricing": "npm run build && playwright test --config playwright.pricing.config.ts",
     "test:orders": "npm run build && playwright test --config playwright.orders.config.ts"

@@ -1,6 +1,7 @@
 # Mamihub frontend
 
 VPS deployment: [Docker Compose, HTTPS and production configuration](../deploy/README.md).
+Facebook preview: [configuration, routing and verification](../deploy/SOCIAL_SHARING.md).
 
 React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, Lucide, Sonner, TanStack
 Query, React Hook Form and Zod. Existing Stitch typography, palette and page
@@ -15,7 +16,8 @@ npm run dev
 ```
 
 Start the backend with the exact frontend origin in `FRONTEND_URL`. Frontend env
-contains only `VITE_API_URL` (ending `/api`) and `VITE_GOOGLE_CLIENT_ID`; no
+contains public settings such as `VITE_API_URL` (ending `/api`),
+`VITE_GOOGLE_CLIENT_ID` and `VITE_SITE_URL` (marketplace origin for share links); no
 database/JWT/SMTP/Cloudinary/Supabase service credentials. Auth stores JWTs in
 sessionStorage and clears cached private data on logout. `api/client.ts`
 centralizes HTTP errors and refresh rotation; TanStack Query owns server state.

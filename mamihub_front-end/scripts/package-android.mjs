@@ -17,9 +17,11 @@ if (process.platform === 'win32') {
   execFileSync('./android/gradlew', ['-p', 'android', 'assembleDebug', '--no-daemon', '--max-workers=2'], { stdio: 'inherit' });
 }
 mkdirSync('artifacts', { recursive: true });
-const apk = 'artifacts/MamiHub-1.0.0-debug.apk';
+const apk = 'artifacts/MamiHub.apk';
 copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', apk);
+copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', 'artifacts/MamiHub-1.0.0-debug.apk');
 const bytes = readFileSync(apk);
 const sha256 = createHash('sha256').update(bytes).digest('hex');
-writeFileSync(`${apk}.sha256`, `${sha256}  MamiHub-1.0.0-debug.apk\n`);
+writeFileSync(`${apk}.sha256`, `${sha256}  MamiHub.apk\n`);
+writeFileSync('artifacts/MamiHub-1.0.0-debug.apk.sha256`, `${sha256}  MamiHub-1.0.0-debug.apk\n`);
 console.log(JSON.stringify({ apk, bytes: bytes.length, sha256, signing: 'Android debug key; installable test build, not a Play Store release' }, null, 2));
